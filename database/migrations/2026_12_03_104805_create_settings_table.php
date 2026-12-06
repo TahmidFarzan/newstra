@@ -8,22 +8,17 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('themes', function (Blueprint $table) {
+        Schema::create('settings', function (Blueprint $table) {
             $table->id();
-            $table->string('group', 255);
-            $table->string('label', 255);
-            $table->string('type', 255);
-            $table->text('value')->nullable();
+            $table->string('name', 255)->unique();
             $table->string('slug', 255)->unique();
-
-            $table->unique(['group', 'label']);
-            $table->index('group');
+            $table->json('options')->nullable();
             $table->timestamps();
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('themes');
+        Schema::dropIfExists('settings');
     }
 };

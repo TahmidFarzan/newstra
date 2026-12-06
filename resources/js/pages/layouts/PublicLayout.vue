@@ -27,7 +27,7 @@ import {
 
 import { fetchFromApi } from '@/composables/useApiClient'
 import { apiCacheKey, apiCacheTTL } from '@/composables/useApiCache'
-import { useTheme } from '@/composables/useTheme'
+import { useTheme } from '@/composables/useSetting'
 import { loweriseText } from '@/composables/useStringFormat'
 
 import {
@@ -59,7 +59,7 @@ const headerNavbar = ref(null)
 const footerRef = ref(null)
 const isHeaderSticky = ref(false)
 
-const siteThemes = ref([])
+const themeSettingGroups = ref([])
 
 const defaultLanguage = ref({})
 const currentLanguage = ref({})
@@ -96,8 +96,8 @@ const firstPathSegment = computed(() => {
     }
 })
 
-const loadSiteThemes = async () => {
-    const apiUrl = route('site.themes')
+const loadThemeSetting = async () => {
+    const apiUrl = route('site.setting-themes')
 
     const response = await fetchFromApi(
         apiUrl,
@@ -108,9 +108,9 @@ const loadSiteThemes = async () => {
         }
     )
 
-    siteThemes.value = Array.isArray(response)
-        ? response
-        : response?.data ?? []
+    themeSettingGroups.value = Array.isArray(response?.options)
+        ? response.options
+        : []
 }
 
 const loadDefaultLanguage = async () => {
@@ -163,18 +163,10 @@ const loadLanguageByFirstPathSegment = async () => {
     }
 }
 
-const getTheme = (field, group = null) => {
-    return siteThemes.value.find((theme) => {
-        const matchedField =
-            loweriseText(theme?.name) === loweriseText(field) ||
-            loweriseText(theme?.slug) === loweriseText(field)
-
-        const matchedGroup =
-            !group ||
-            loweriseText(theme?.group) === loweriseText(group)
-
-        return matchedField && matchedGroup
-    }) ?? null
+const getTheme = (field) => {
+    return themeSettingGroups.value.find(
+        (group) => loweriseText(group?.name) === loweriseText(field)
+    ) ?? null
 }
 
 const getThemeOption = (theme, option) => {
@@ -386,7 +378,7 @@ onMounted(async () => {
 
     await loadDefaultLanguage()
     await loadLanguageByFirstPathSegment()
-    await loadSiteThemes()
+    await loadThemeSetting()
 })
 
 watch(

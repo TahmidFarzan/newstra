@@ -17,7 +17,6 @@ export const groups = {
     News: 'News',
     Page: 'Page',
     Tag: 'Tag',
-    Theme: 'Theme',
     Trend: 'Trend',
     User: 'User',
     Survey: 'Survey',
@@ -197,9 +196,6 @@ export const canAccessMenuItem = async (authUser) => hasPermission(authUser, gro
 export const canCreateMenuItem = async (authUser) => hasPermission(authUser, groups.MenuItem, access.Create)
 export const canUpdateMenuItem = async (authUser, menuItem) => hasPermission(authUser, groups.MenuItem, access.Update)
 export const canDeleteMenuItem = async (authUser, menuItem) => hasPermission(authUser, groups.MenuItem, access.Delete)
-
-export const canAccessTheme = async (authUser) => hasPermission(authUser, groups.Theme, access.ViewAny)
-export const canUpdateTheme = async (authUser, theme) => hasPermission(authUser, groups.Theme, access.Update)
 
 export const canAccessLanguage = async (authUser) => hasPermission(authUser, groups.Language, access.ViewAny)
 export const canUpdateLanguage = async (authUser, language) => hasPermission(authUser, groups.Language, access.Update)

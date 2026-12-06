@@ -128,12 +128,20 @@ class SiteController extends Controller
         );
     }
 
-    public function themes(): JsonResponse
+    public function settings(): JsonResponse
     {
         return response()->json(
-            $this->siteService->themes()
+            $this->siteService->settings()
         );
     }
+
+    public function settingThemes(): JsonResponse
+    {
+        return response()->json(
+            $this->siteService->settingThemes()
+        );
+    }
+
 
     public function languages(Request $request): JsonResponse
     {

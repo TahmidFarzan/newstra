@@ -2,13 +2,13 @@
 
 namespace Database\Factories;
 
-use App\Models\Theme;
+use App\Models\Setting;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<Theme>
+ * @extends Factory<Setting>
  */
-class ThemeFactory extends Factory
+class SettingFactory extends Factory
 {
     /**
      * Define the model's default state.

@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
-use App\Helpers\ThemeHelper;
-use App\Observers\ThemeObserver;
-use App\Policies\ThemePolicy;
+use App\Helpers\SettingHelper;
+use App\Observers\SettingObserver;
+use App\Policies\SettingPolicy;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -20,15 +20,15 @@ use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
 use Illuminate\Support\Str;
 
-#[Table('themes')]
+#[Table('settings')]
 #[Fillable([
     'name',
     'slug',
     'options',
 ])]
-#[UsePolicy(ThemePolicy::class)]
-#[ObservedBy([ThemeObserver::class])]
-class Theme extends Model
+#[UsePolicy(SettingPolicy::class)]
+#[ObservedBy([SettingObserver::class])]
+class Setting extends Model
 {
     use HasFactory, LogsActivity, HasSlug;
 
@@ -51,7 +51,7 @@ class Theme extends Model
                 'slug',
                 'options',
             ])
-            ->useLogName('Theme')
+            ->useLogName('Setting')
             ->setDescriptionForEvent(
                 fn (string $eventName) => "The record has been {$eventName}."
             )

@@ -1,12 +1,14 @@
 <?php
 namespace App\Http\Controllers\BackOffice;
 
+use App\Http\Requests\SettingRequest;
 use App\Http\Controllers\Controller;
 use App\Services\BackOffice\SettingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
+use Illuminate\Support\Facades\Gate;
 
 class SettingController extends Controller
 {
@@ -19,7 +21,10 @@ class SettingController extends Controller
 
     public function index(): InertiaResponse
     {
-        return Inertia::render('back-office/settings/Index');
+        $themeSetting = $this->settingService->findTheme();
+        return Inertia::render('back-office/settings/Index', [
+            'themeSetting' => $themeSetting,
+        ]);
     }
 
     public function robotsTxtEdit(): InertiaResponse
@@ -39,6 +44,18 @@ class SettingController extends Controller
             'adsTxt' => $adsTxt,
         ]);
     }
+
+    public function themeSettingEdit(): InertiaResponse
+    {
+        $setting = $this->settingService->findTheme();
+
+        Gate::authorize('update', $setting);
+
+        return Inertia::render('back-office/settings/ThemeEdit', [
+            'setting' => $setting,
+        ]);
+    }
+
 
     public function queueStart(): RedirectResponse
     {
@@ -138,6 +155,17 @@ class SettingController extends Controller
     public function adsTxtSave(Request $request): RedirectResponse
     {
         $result = $this->settingService->saveAdsTxt($request);
+
+        return to_route('back-office.settings.index')->with('flash_message', $result);
+    }
+
+    public function themeSettingSave(SettingRequest $request): RedirectResponse
+    {
+        $setting = $this->settingService->findTheme();
+
+        Gate::authorize('update', $setting);
+
+        $result = $this->settingService->saveThemeSetting($request, $setting);
 
         return to_route('back-office.settings.index')->with('flash_message', $result);
     }

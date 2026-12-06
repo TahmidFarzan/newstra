@@ -797,14 +797,17 @@
                     "feedsRssLinks": "ফিড ও আরএসএস লিঙ্ক",
                     "feedsRssPatternsAreDynamic": "এই ফিড ইউআরএলগুলি গতিশীল প্যাটার্ন। ব্যবহারের আগে প্লেসহোল্ডারগুলিকে প্রকৃত মান দিয়ে প্রতিস্থাপন করুন।",
                     "robotsTxtEditDescription": "এখান থেকে আপনার Robots.txt ফাইল সম্পাদনা করুন।",
-                    "adsTxtEditDescription": "এখান থেকে আপনার Ads.txt ফাইল সম্পাদনা করুন।"
+                    "adsTxtEditDescription": "এখান থেকে আপনার Ads.txt ফাইল সম্পাদনা করুন।",
+                    "themeEdit": "থিম সেটিং সম্পাদনা করুন",
+                    "themeEditDescription": "পাবলিক সাইটে ব্যবহৃত থিম অপশনগুলি সম্পাদনা করুন।"
                 },
                 "tabs": {
                     "queue": "কিউ",
                     "schedule": "শিডিউল",
                     "feedsRss": "ফিড ও আরএসএস",
                     "robotsTxt": "Robots.txt",
-                    "adsTxt": "Ads.txt"
+                    "adsTxt": "Ads.txt",
+                    "theme": "থিম"
                 },
                 "queueActions": {
                     "startQueue": "কিউ শুরু করুন",

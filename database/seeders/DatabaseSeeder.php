@@ -16,7 +16,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call(UserSeeder::class);
 
-        $this->call(ThemeSeeder::class);
+        $this->call(SettingSeeder::class);
 
         $this->call(LanguageSeeder::class);
         $this->call(UpdateLanguageDefaultSeeder::class);

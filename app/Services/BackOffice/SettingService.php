@@ -2,6 +2,9 @@
 
 namespace App\Services\BackOffice;
 
+use App\Http\Requests\SettingRequest;
+use App\Models\Setting;
+use App\Helpers\SettingHelper;
 use App\Helpers\ArtisanCommandHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -11,6 +14,39 @@ use Exception;
 
 class SettingService
 {
+        public function new(): Setting
+    {
+        return new Setting();
+    }
+
+    public function find(string $slug): Setting
+    {
+        return Setting::with([
+            'activityLogs' => fn($query) => $query->latest()->limit(10),
+            'activityLogs.causer',
+
+            'latestActivityLog',
+            'latestActivityLog.causer',
+        ])->where('slug', $slug)->firstOrFail();
+    }
+
+    public function findByName(string $name): Setting
+    {
+        return Setting::with([
+            'activityLogs' => fn($query) => $query->latest()->limit(10),
+            'activityLogs.causer',
+
+            'latestActivityLog',
+            'latestActivityLog.causer',
+        ])->where('name', $name)->firstOrFail();
+    }
+
+
+    public function findTheme(): Setting
+    {
+        return $this->findByName(SettingHelper::NAME_THEME_SETTING);
+    }
+
     public function queueStart(): array
     {
         try {
@@ -275,5 +311,65 @@ class SettingService
         return Storage::exists('public/robots.txt')
             ? Storage::get('public/robots.txt')
             : '';
+    }
+
+        public function saveThemeSetting(SettingRequest $request, Setting $themeSetting): array
+    {
+        try {
+            $themeSetting->options = $this->compareAndUpdateThemeOptions($themeSetting->options ?? [], $request->validated());
+            $themeSetting->save();
+
+            return [
+                'status' => 'success',
+                'message' => __('status-messages.theme.update.success'),
+            ];
+        } catch (Exception $exception) {
+            Log::error('Failed to save theme setting.', [
+                'exception' => $exception->getMessage(),
+            ]);
+
+            return [
+                'status' => 'error',
+                'message' => __('status-messages.theme.update.failed'),
+            ];
+        }
+    }
+
+    private static function compareAndUpdateThemeOptions(array $currentOptions, array $validatedData): array
+    {
+        $defaultOptions = SettingHelper::themeOptions();
+
+        foreach ($defaultOptions as $defaultGroup) {
+            $groupIndex = null;
+
+            foreach ($currentOptions as $index => $group) {
+                if (($group['name'] ?? null) === $defaultGroup['name']) {
+                    $groupIndex = $index;
+                    break;
+                }
+            }
+
+            if ($groupIndex === null) {
+                $currentOptions[] = $defaultGroup;
+                $groupIndex = array_key_last($currentOptions);
+            }
+
+            $currentOptions[$groupIndex]['options'] = array_replace_recursive(
+                $defaultGroup['options'],
+                $currentOptions[$groupIndex]['options'] ?? []
+            );
+
+            foreach ($currentOptions[$groupIndex]['options'] as $optionName => &$option) {
+                $requestKey = str_replace('-', '_', $optionName);
+
+                if (array_key_exists($requestKey, $validatedData)) {
+                    $option['value'] = $validatedData[$requestKey];
+                }
+            }
+
+            unset($option);
+        }
+
+        return array_values($currentOptions);
     }
 }

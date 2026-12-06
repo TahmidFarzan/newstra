@@ -1,7 +1,7 @@
 <?php
 namespace App\Jobs;
 
-use App\Models\Theme;
+use App\Models\Setting;
 use Exception;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -13,20 +13,20 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use romanzipp\QueueMonitor\Traits\IsMonitored;
 
-class DeleteThemeRelationsJob implements ShouldQueue, ShouldBeUnique
+class DeleteSettingRelationsJob implements ShouldQueue, ShouldBeUnique
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels, IsMonitored;
 
-    public int $themeId;
+    public int $settingId;
 
-    public function __construct(int $themeId)
+    public function __construct(int $settingId)
     {
-        $this->themeId = $themeId;
+        $this->settingId = $settingId;
     }
 
     public function uniqueId(): string
     {
-        return "delete-theme-{$this->themeId}-relations";
+        return "delete-setting-{$this->settingId}-relations";
     }
 
     public function retryAfter()
@@ -41,19 +41,19 @@ class DeleteThemeRelationsJob implements ShouldQueue, ShouldBeUnique
 
     public function handle(): void
     {
-        $theme = Theme::find($this->themeId);
+        $setting = Setting::find($this->settingId);
 
-        if ($theme && ($theme->activityLogs()->exists())) {
+        if ($setting && ($setting->activityLogs()->exists())) {
             try {
 
-                DB::transaction(function () use ($theme) {
-                    if ($theme->activityLogs()->exists()) {
-                        $theme->activityLogs()->delete();
+                DB::transaction(function () use ($setting) {
+                    if ($setting->activityLogs()->exists()) {
+                        $setting->activityLogs()->delete();
                     }
                 });
 
             } catch (Exception $ex) {
-                Log::error("Fail to delete theme relations.", [
+                Log::error("Fail to delete setting relations.", [
                     'exception' => $ex,
                 ]);
 

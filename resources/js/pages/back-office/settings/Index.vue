@@ -27,10 +27,9 @@ import {
     faTriangleExclamation,
 } from '@fortawesome/free-solid-svg-icons'
 
-import { languages, useTranslate } from '@/composables/useTranslate'
-
 import { fetchFromApi } from '@/composables/useApiClient'
 import { apiCacheKey, apiCacheTTL } from '@/composables/useApiCache'
+import { useTheme } from '@/composables/useSetting'
 
 
 FontAwesomeLibrary.add(
@@ -55,7 +54,18 @@ FontAwesomeLibrary.add(
 
 defineOptions({ layout: Layout })
 
-const { t } = useTranslate()
+const { themeSetting } = defineProps({
+    themeSetting: {
+        type: Object,
+        default: null,
+    },
+})
+
+const {
+    getThemeNameLabel,
+    getThemeOptionLabel,
+    isTruthyValue,
+} = useTheme()
 
 const appUrl = String(import.meta.env.VITE_APP_URL || '').replace(/\/$/, '')
 
@@ -68,33 +78,38 @@ const defaultLanguage = ref(null)
 const tabs = computed(() => [
     {
         key: 'queue',
-        label: t('admin.settings.index.tabs.queue'),
+        label: 'Queue',
         icon: faClock,
     },
     {
         key: 'schedule',
-        label: t('admin.settings.index.tabs.schedule'),
+        label: 'Schedule',
         icon: faCalendarDays,
     },
     {
         key: 'sitemap',
-        label: t('common.messages.sitemap'),
+        label: 'Sitemap',
         icon: faSitemap,
     },
     {
         key: 'feeds_rss',
-        label: t('admin.settings.index.tabs.feedsRss'),
+        label: 'Feeds & RSS',
         icon: faRss,
     },
     {
         key: 'robots_txt',
-        label: t('admin.settings.index.tabs.robotsTxt'),
+        label: 'Robots.txt',
         icon: faGlobe,
     },
     {
         key: 'ads_txt',
-        label: t('admin.settings.index.tabs.adsTxt'),
+        label: 'Ads.txt',
         icon: faFileCode,
+    },
+    {
+        key: 'theme',
+        label: 'Theme',
+        icon: faPenToSquare,
     },
 ])
 
@@ -105,37 +120,37 @@ const activeTabKey = computed(() => {
 const queueActions = computed(() => [
     {
         key: 'queue_start',
-        title: t('admin.settings.index.queueActions.startQueue'),
+        title: 'Start Queue',
         url: route('back-office.settings.queue.start'),
         icon: faPlay,
     },
     {
         key: 'queue_restart',
-        title: t('admin.settings.index.queueActions.restartQueue'),
+        title: 'Restart Queue',
         url: route('back-office.settings.queue.restart'),
         icon: faRotateRight,
     },
     {
         key: 'queue_clear',
-        title: t('admin.settings.index.queueActions.clearQueue'),
+        title: 'Clear Queue',
         url: route('back-office.settings.queue.clear'),
         icon: faBroom,
     },
     {
         key: 'queue_flush',
-        title: t('admin.settings.index.queueActions.flushQueue'),
+        title: 'Flush Queue',
         url: route('back-office.settings.queue.flush'),
         icon: faTrashCan,
     },
     {
         key: 'queue_monitor_stale',
-        title: t('admin.settings.index.queueActions.monitorStale'),
+        title: 'Monitor Stale Jobs',
         url: route('back-office.settings.queue.monitor.stale'),
         icon: faTriangleExclamation,
     },
     {
         key: 'queue_monitor_purge',
-        title: t('admin.settings.index.queueActions.monitorPurge'),
+        title: 'Purge Monitor',
         url: route('back-office.settings.queue.monitor.purge'),
         icon: faShieldHalved,
     },
@@ -144,13 +159,13 @@ const queueActions = computed(() => [
 const scheduleActions = computed(() => [
     {
         key: 'schedule_start',
-        title: t('admin.settings.index.scheduleActions.startSchedule'),
+        title: 'Start Schedule',
         url: route('back-office.settings.schedule.start'),
         icon: faPlay,
     },
     {
         key: 'schedule_stop',
-        title: t('admin.settings.index.scheduleActions.stopSchedule'),
+        title: 'Stop Schedule',
         url: route('back-office.settings.schedule.stop'),
         icon: faStop,
     },
@@ -158,77 +173,134 @@ const scheduleActions = computed(() => [
 
 const robotsTxtAction = computed(() => ({
     key: 'robots_txt_edit',
-    title: t('common.labels.editRobotsTxt'),
+    title: 'Edit Robots.txt',
     url: route('back-office.settings.robots-txt.edit'),
     icon: faPenToSquare,
 }))
 
 const adsTxtAction = computed(() => ({
     key: 'ads_txt_edit',
-    title: t('common.labels.editAdsTxt'),
+    title: 'Edit Ads.txt',
     url: route('back-office.settings.ads-txt.edit'),
     icon: faPenToSquare,
 }))
 
+const themeAction = computed(() => ({
+    key: 'theme_edit',
+    title: 'Edit Theme Setting',
+    url: route('back-office.settings.theme.edit'),
+    icon: faPenToSquare,
+}))
+
+const themeSections = computed(() => {
+    if (!Array.isArray(themeSetting?.options)) {
+        return []
+    }
+
+    return themeSetting.options.map((section) => ({
+        key: section.name,
+        title: getThemeNameLabel(section.name),
+        options: Object.entries(section.options || {}).map(([key, option]) => ({
+            key,
+            label: getThemeOptionLabel(key),
+            valueType: option?.valueType || 'text',
+            value: option?.value ?? null,
+        })),
+    }))
+})
+
+const displayThemeValue = (option) => {
+    if (option.valueType === 'boolean') {
+        return isTruthyValue(option.value) ? 'Yes' : 'No'
+    }
+
+    if (
+        option.value === null ||
+        option.value === undefined ||
+        option.value === ''
+    ) {
+        return 'Not set'
+    }
+
+    if (typeof option.value === 'object') {
+        return JSON.stringify(option.value, null, 2)
+    }
+
+    return String(option.value)
+}
+
+const isUrlValue = (option) => {
+    if (option.valueType !== 'url' || !option.value) {
+        return false
+    }
+
+    try {
+        const url = new URL(option.value)
+        return ['http:', 'https:'].includes(url.protocol)
+    } catch {
+        return false
+    }
+}
+
 const sitemapPatterns = [
     {
         key: 'sitemaps_index',
-        title: () => t('admin.settings.index.sitemapLinks.sitemapIndex'),
+        title: () => 'Sitemap Index',
         path: '/sitemaps.xml',
     },
     {
         key: 'sitemaps_categories',
-        title: () => t('admin.settings.index.sitemapLinks.categoriesSitemap'),
+        title: () => 'Categories Sitemap',
         path: '/sitemaps/categories.xml',
     },
     {
         key: 'sitemaps_tags',
-        title: () => t('admin.settings.index.sitemapLinks.tagsSitemap'),
+        title: () => 'Tags Sitemap',
         path: '/sitemaps/tags.xml',
     },
     {
         key: 'sitemaps_events',
-        title: () => t('admin.settings.index.sitemapLinks.eventsSitemap'),
+        title: () => 'Events Sitemap',
         path: '/sitemaps/events.xml',
     },
     {
         key: 'sitemaps_contributors',
-        title: () => t('admin.settings.index.sitemapLinks.contributorsSitemap'),
+        title: () => 'Contributors Sitemap',
         path: '/sitemaps/contributors.xml',
     },
     {
         key: 'sitemaps_news',
-        title: () => t('admin.settings.index.sitemapLinks.newsSitemap'),
+        title: () => 'News Sitemap',
         path: '/sitemaps/news.xml',
     },
     {
         key: 'sitemaps_latest_news',
-        title: () => t('admin.settings.index.sitemapLinks.latestNewsSitemap'),
+        title: () => 'Latest News Sitemap',
         path: '/sitemaps/latest-news.xml',
     },
     {
         key: 'dynamic_categories_news',
-        title: () => t('admin.settings.index.sitemapLinks.categoryNewsPattern'),
+        title: () => 'Category News Sitemap Pattern',
         path: '/categories/{slugTree}/news.xml',
     },
     {
         key: 'dynamic_locations_news',
-        title: () => t('admin.settings.index.sitemapLinks.locationNewsPattern'),
+        title: () => 'Location News Sitemap Pattern',
         path: '/locations/{slugTree}/news.xml',
     },
     {
         key: 'dynamic_events_news',
-        title: () => t('admin.settings.index.sitemapLinks.eventNewsPattern'),
+        title: () => 'Event News Sitemap Pattern',
         path: '/events/{slug}/news.xml',
     },
     {
         key: 'dynamic_tags_news',
-        title: () => t('admin.settings.index.sitemapLinks.tagNewsPattern'),
+        title: () => 'Tag News Sitemap Pattern',
         path: '/tags/{slug}/news.xml',
     },
     {
         key: 'dynamic_contributors_news',
-        title: () => t('admin.settings.index.sitemapLinks.contributorNewsPattern'),
+        title: () => 'Contributor News Sitemap Pattern',
         path: '/contributors/{slug}/news.xml',
     },
 ]
@@ -250,12 +322,12 @@ const sitemapLinks = computed(() => {
 const feedTypes = [
     {
         key: 'rss',
-        title: () => t('admin.settings.index.feedLinks.rssFeeds'),
+        title: () => 'RSS Feeds',
         icon: faRss,
     },
     {
         key: 'atom',
-        title: () => t('admin.settings.index.feedLinks.atomFeeds'),
+        title: () => 'Atom Feeds',
         icon: faAtom,
     },
 ]
@@ -263,37 +335,37 @@ const feedTypes = [
 const feedPatterns = [
     {
         key: 'news',
-        title: () => t('admin.settings.index.feedLinks.newsFeedPattern'),
+        title: () => 'News Feed Pattern',
         path: '/feeds/{type}/news.xml',
     },
     {
         key: 'latest_news',
-        title: () => t('admin.settings.index.feedLinks.latestNewsFeedPattern'),
+        title: () => 'Latest News Feed Pattern',
         path: '/feeds/{type}/latest-news.xml',
     },
     {
         key: 'category_news',
-        title: () => t('admin.settings.index.feedLinks.categoryNewsFeedPattern'),
+        title: () => 'Category News Feed Pattern',
         path: '/feeds/{type}/categories/{slugTree}/news.xml',
     },
     {
         key: 'location_news',
-        title: () => t('admin.settings.index.feedLinks.locationNewsFeedPattern'),
+        title: () => 'Location News Feed Pattern',
         path: '/feeds/{type}/locations/{slugTree}/news.xml',
     },
     {
         key: 'event_news',
-        title: () => t('admin.settings.index.feedLinks.eventNewsFeedPattern'),
+        title: () => 'Event News Feed Pattern',
         path: '/feeds/{type}/events/{slug}/news.xml',
     },
     {
         key: 'tag_news',
-        title: () => t('admin.settings.index.feedLinks.tagNewsFeedPattern'),
+        title: () => 'Tag News Feed Pattern',
         path: '/feeds/{type}/tags/{slug}/news.xml',
     },
     {
         key: 'contributor_news',
-        title: () => t('admin.settings.index.feedLinks.contributorNewsFeedPattern'),
+        title: () => 'Contributor News Feed Pattern',
         path: '/feeds/{type}/contributors/{slug}/news.xml',
     },
 ]
@@ -401,7 +473,7 @@ onMounted(async () => {
         new CustomEvent('set-breadcrumb', {
             detail: [
                 {
-                    text: t('admin.settings.index.labels.setting'),
+                    text: 'Setting',
                     active: true,
                 },
             ],
@@ -412,12 +484,12 @@ onMounted(async () => {
 
 <template>
 
-    <Head :title="t('admin.settings.index.labels.setting')" />
+    <Head title="Setting" />
 
     <div class="w-full space-y-6">
         <div class="flex items-center justify-between">
             <h2 class="text-lg font-semibold text-gray-950">
-                {{ t('admin.settings.index.labels.setting') }}
+                Setting
             </h2>
         </div>
 
@@ -440,11 +512,11 @@ onMounted(async () => {
                 <div v-if="activeTabKey === 'queue'" class="space-y-4">
                     <div>
                         <h3 class="text-base font-semibold text-gray-950">
-                            {{ t('admin.settings.index.labels.queueActions') }}
+                            Queue Actions
                         </h3>
 
                         <p class="mt-1 text-sm text-gray-500">
-                            {{ t('admin.settings.index.labels.queueActionsDescription') }}
+                            Run queue management actions from here.
                         </p>
                     </div>
 
@@ -469,7 +541,7 @@ onMounted(async () => {
                             </div>
 
                             <span class="text-xs font-semibold text-red-600">
-                                {{ t('admin.settings.index.labels.run') }}
+                                Run
                             </span>
                         </a>
                     </div>
@@ -478,11 +550,11 @@ onMounted(async () => {
                 <div v-else-if="activeTabKey === 'schedule'" class="space-y-4">
                     <div>
                         <h3 class="text-base font-semibold text-gray-950">
-                            {{ t('admin.settings.index.labels.scheduleActions') }}
+                            Schedule Actions
                         </h3>
 
                         <p class="mt-1 text-sm text-gray-500">
-                            {{ t('admin.settings.index.labels.scheduleActionsDescription') }}
+                            Run schedule management actions from here.
                         </p>
                     </div>
 
@@ -507,7 +579,7 @@ onMounted(async () => {
                             </div>
 
                             <span class="text-xs font-semibold text-red-600">
-                                {{ t('admin.settings.index.labels.run') }}
+                                Run
                             </span>
                         </a>
                     </div>
@@ -516,11 +588,11 @@ onMounted(async () => {
                 <div v-else-if="activeTabKey === 'sitemap'" class="space-y-4">
                     <div>
                         <h3 class="text-base font-semibold text-gray-950">
-                            {{ t('admin.settings.index.labels.sitemapLinks') }}
+                            Sitemap Links
                         </h3>
 
                         <p class="mt-1 text-sm text-gray-500">
-                            {{ t('admin.settings.index.labels.clickCopySitemapUrl') }}
+                            Click copy button to copy sitemap URL.
                         </p>
                     </div>
 
@@ -563,8 +635,8 @@ onMounted(async () => {
                                     <span>
                                         {{
                                             copiedKey === item.key
-                                                ? t('common.labels.copied')
-                                                : t('common.labels.copy')
+                                                ? 'Copied'
+                                                : 'Copy'
                                         }}
                                     </span>
                                 </button>
@@ -576,11 +648,11 @@ onMounted(async () => {
                 <div v-else-if="activeTabKey === 'feeds_rss'" class="space-y-4">
                     <div>
                         <h3 class="text-base font-semibold text-gray-950">
-                            {{ t('admin.settings.index.labels.feedsRssLinks') }}
+                            Feeds & RSS Links
                         </h3>
 
                         <p class="mt-1 text-sm text-gray-500">
-                            {{ t('admin.settings.index.labels.feedsRssPatternsAreDynamic') }}
+                            These feed URLs are dynamic patterns. Replace placeholders with real values before using them.
                         </p>
                     </div>
 
@@ -630,8 +702,8 @@ onMounted(async () => {
                                             <span>
                                                 {{
                                                     copiedKey === item.key
-                                                        ? t('common.labels.copied')
-                                                        : t('common.labels.copy')
+                                                        ? 'Copied'
+                                                        : 'Copy'
                                                 }}
                                             </span>
                                         </button>
@@ -645,11 +717,11 @@ onMounted(async () => {
                 <div v-else-if="activeTabKey === 'robots_txt'" class="space-y-4">
                     <div>
                         <h3 class="text-base font-semibold text-gray-950">
-                            {{ t('admin.settings.index.tabs.robotsTxt') }}
+                            Robots.txt
                         </h3>
 
                         <p class="mt-1 text-sm text-gray-500">
-                            {{ t('admin.settings.index.labels.robotsTxtEditDescription') }}
+                            Edit your Robots.txt file from here.
                         </p>
                     </div>
 
@@ -658,7 +730,7 @@ onMounted(async () => {
                         <FontAwesomeIcon :icon="robotsTxtAction.icon" class="text-xs" />
 
                         <span>
-                            {{ t('common.actions.edit') }}
+                            Edit
                         </span>
                     </a>
                 </div>
@@ -666,11 +738,11 @@ onMounted(async () => {
                 <div v-else-if="activeTabKey === 'ads_txt'" class="space-y-4">
                     <div>
                         <h3 class="text-base font-semibold text-gray-950">
-                            {{ t('admin.settings.index.tabs.adsTxt') }}
+                            Ads.txt
                         </h3>
 
                         <p class="mt-1 text-sm text-gray-500">
-                            {{ t('admin.settings.index.labels.adsTxtEditDescription') }}
+                            Edit your Ads.txt file from here.
                         </p>
                     </div>
 
@@ -679,9 +751,75 @@ onMounted(async () => {
                         <FontAwesomeIcon :icon="adsTxtAction.icon" class="text-xs" />
 
                         <span>
-                            {{ t('common.actions.edit') }}
+                            Edit
                         </span>
                     </a>
+                </div>
+
+                <div v-else-if="activeTabKey === 'theme'" class="space-y-6">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h3 class="text-base font-semibold text-gray-950">Theme Setting</h3>
+                            <p class="mt-1 text-sm text-gray-500">
+                                View theme-related options used by the public site.
+                            </p>
+                        </div>
+
+                        <a :href="themeAction.url"
+                            class="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 sm:self-auto">
+                            <FontAwesomeIcon :icon="themeAction.icon" class="text-xs" />
+                            <span>Edit</span>
+                        </a>
+                    </div>
+
+                    <div v-if="themeSections.length" class="grid grid-cols-1 gap-5 md:grid-cols-2">
+                        <section v-for="section in themeSections" :key="section.key"
+                            class="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white">
+                            <div class="border-b border-gray-100 bg-gray-50 px-4 py-3">
+                                <h4 class="text-sm font-semibold text-gray-900">
+                                    {{ section.title }}
+                                </h4>
+                            </div>
+
+                            <div class="divide-y divide-gray-100">
+                                <div v-for="option in section.options" :key="option.key"
+                                    class="flex min-w-0 flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
+                                    <p class="min-w-0 text-sm text-gray-600">
+                                        {{ option.label }}
+                                    </p>
+
+                                    <div class="min-w-0 text-sm font-medium sm:max-w-[55%] sm:text-right">
+                                        <span v-if="option.valueType === 'boolean'"
+                                            class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold"
+                                            :class="isTruthyValue(option.value)
+                                                ? 'bg-green-50 text-green-700'
+                                                : 'bg-gray-100 text-gray-600'">
+                                            {{ displayThemeValue(option) }}
+                                        </span>
+
+                                        <a v-else-if="isUrlValue(option)" :href="option.value" target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="break-all text-red-600 underline decoration-red-200 underline-offset-2 hover:text-red-700">
+                                            {{ option.value }}
+                                        </a>
+
+                                        <span v-else class="whitespace-pre-wrap break-words" :class="option.value === null || option.value === undefined || option.value === ''
+                                            ? 'font-normal italic text-gray-400'
+                                            : 'text-gray-900'">
+                                            {{ displayThemeValue(option) }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div v-else class="rounded-xl border border-dashed border-gray-300 px-4 py-10 text-center">
+                        <p class="text-sm font-medium text-gray-700">No theme settings available.</p>
+                        <p class="mt-1 text-sm text-gray-500">
+                            Add theme options to display them here.
+                        </p>
+                    </div>
                 </div>
             </div>
         </div>

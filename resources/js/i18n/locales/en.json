@@ -832,14 +832,17 @@
                     "feedsRssLinks": "Feeds & RSS Links",
                     "feedsRssPatternsAreDynamic": "These feed URLs are dynamic patterns. Replace placeholders with real values before using them.",
                     "robotsTxtEditDescription": "Edit your Robots.txt file from here.",
-                    "adsTxtEditDescription": "Edit your Ads.txt file from here."
+                    "adsTxtEditDescription": "Edit your Ads.txt file from here.",
+                    "themeEdit": "Edit Theme Setting",
+                    "themeEditDescription": "Edit the theme options used across the public site."
                 },
                 "tabs": {
                     "queue": "Queue",
                     "schedule": "Schedule",
                     "feedsRss": "Feeds & RSS",
                     "robotsTxt": "Robots.txt",
-                    "adsTxt": "Ads.txt"
+                    "adsTxt": "Ads.txt",
+                    "theme": "Theme"
                 },
                 "queueActions": {
                     "startQueue": "Start Queue",

@@ -20,7 +20,6 @@ import {
     faFan,
     faGlobe,
     faEllipsisVertical,
-    faGears,
     faFile,
     faBullhorn,
     faSquarePollHorizontal,
@@ -45,7 +44,6 @@ library.add(
     faFan,
     faGlobe,
     faEllipsisVertical,
-    faGears,
     faFile,
     faBullhorn,
     faSquarePollHorizontal,
@@ -61,7 +59,6 @@ import {
     canAccessBreakingNews,
     canAccessPage,
     canAccessMenu,
-    canAccessTheme,
     canAccessLanguage,
     canAccessGoogleAd,
     canAccessCategory,
@@ -152,10 +149,6 @@ const canAccessPageComputed = computed(() => {
 
 const canAccessMenuComputed = computed(() => {
     return canAccessMenu(authUser)
-})
-
-const canAccessThemeComputed = computed(() => {
-    return canAccessTheme(authUser)
 })
 
 const canAccessLanguageComputed = computed(() => {
@@ -338,13 +331,6 @@ const isSubMenuVisible = (key) => {
 
             </div>
         </Transition>
-
-        <a v-if="canAccessThemeComputed" :href="route('back-office.themes.index')"
-            class="flex items-center gap-2 px-3 py-2 rounded hover:bg-gray-100"
-            :class="isCurrentPage('/auth-user/themes/*') ? 'bg-gray-200 font-medium' : ''">
-            <FontAwesomeIcon icon="gears" />
-            {{ t("common.labels.themes") }}
-        </a>
 
         <a v-if="canAccessLanguageComputed" :href="route('back-office.languages.index')"
             class="flex items-center gap-2 px-3 py-2 rounded hover:bg-gray-100"

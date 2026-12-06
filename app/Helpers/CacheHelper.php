@@ -18,15 +18,15 @@ use Illuminate\Support\Str;
 
 class CacheHelper
 {
+    public const SEPARATOR = ':';
+
     public const KEY_SITE = 'site';
 
     public const KEY_LAYOUT = 'layout';
 
     public const KEY_PAGE = 'page';
 
-    public const KEY_THEME = 'theme';
-
-    public const KEY_THEMES = 'themes';
+    public const KEY_SETTING = 'setting';
 
     public const KEY_PAGE_HOME = 'home-page';
 
@@ -99,8 +99,8 @@ class CacheHelper
     public const KEY_TYPE = 'type';
 
     public const KEY_POSITION = 'position';
-        public const KEY_PLACEMENT = 'placement';
 
+    public const KEY_PLACEMENT = 'placement';
 
 
     public const KEY_BREAKING_NEWS = 'breaking-news';
@@ -113,6 +113,7 @@ class CacheHelper
 
     public const KEY_BY_SLUG = 'by:slug';
     public const KEY_BY_DATE = 'by:date';
+    public const KEY_BY_NAME = 'by:name';
 
     public const KEY_BY_SLUG_TREE = 'by:slug-tree';
 
@@ -140,6 +141,8 @@ class CacheHelper
 
     public const TAG_EVENT = 'event';
 
+    public const TAG_SETTING = 'setting';
+
     public const TAG_LOCATION = 'location';
 
     public const TAG_CONTRIBUTOR = 'contributor';
@@ -154,11 +157,11 @@ class CacheHelper
 
     public const TAG_MENU = 'menu';
 
-    public const TAG_THEME = 'theme';
-
     public const TAG_GOOGLE_AD = 'google-ad';
 
     public const TAG_LANGUAGE = 'language';
+
+    public const GET_ALL = 'all';
 
     public static function cacheKeyGenerateSingleRecordById(string $key, string $secondKey, string | int $id, ?Language $language = null): string
     {
@@ -185,6 +188,20 @@ class CacheHelper
 
         return $cacheKey;
     }
+
+    public static function cacheKeyGenerateSingleRecordByName(string $key, string $secondKey, string | int $name, ?Language $language = null): string
+    {
+        $cacheKey = "{$key}:{$secondKey}:";
+
+        if ($language && $language?->id) {
+            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
+        }
+
+        $cacheKey .= ':' . CacheHelper::KEY_BY_NAME . ":{$name}";
+
+        return $cacheKey;
+    }
+
 
     public static function cacheKeyGenerateSingleRecordByCode(string $key, string $secondKey, string | int $slug, ?Language $language = null): string
     {
@@ -261,6 +278,11 @@ class CacheHelper
         $cacheKey .= ':' . CacheHelper::KEY_BY_DEFAULT;
 
         return $cacheKey;
+    }
+
+    public static function cacheKeyGenerateData(string $key, string $secondKey, string $nameCodeString): string
+    {
+        return "{$key}" . self::SEPARATOR . "{$secondKey}". self::SEPARATOR . "{$nameCodeString}";
     }
 
     public static function cacheKeyGenerateForRecordByLimit(string $key, string $secondKey, NewsType | Category | Tag | Contributor | Event | Location | null $filterModel = null, ?Request $request = null, ?Language $language = null, int $limit = 4): string
@@ -505,7 +527,7 @@ class CacheHelper
             $cacheData = $request->except([
                 '_token',
             ]);
-            
+
 
             ksort($cacheData);
 
@@ -763,27 +785,6 @@ class CacheHelper
         return $cacheKey;
     }
 
-    public static function cacheKeyGenerateThemes(string $key, string $secondKey): string
-    {
-        $cacheKey = "{$key}:{$secondKey}";
-
-        $cacheKey .= ':' . CacheHelper::KEY_THEMES;
-
-        return $cacheKey;
-    }
-
-
-    public static function cacheKeyGenerateThemesByName(string $key, string $secondKey, string $name): string
-    {
-        $cacheKey = "{$key}:{$secondKey}";
-
-        $cacheKey .= ':' . CacheHelper::KEY_NAME . ":{$name}";
-
-        $cacheKey .= ':' . CacheHelper::KEY_THEME;
-
-        return $cacheKey;
-    }
-
     public static function cacheKeyGenerateForBreakingNews(string $key, string $secondKey, ?Request $request = null, ?Language $language = null, int $perPage = 10): string
     {
         $request ??= request();
@@ -824,4 +825,14 @@ class CacheHelper
 
         return $cacheKey;
     }
+
+    public static function cacheKeyGenerateSettings(string $key, string $secondKey): string
+    {
+        $cacheKey = "{$key}:{$secondKey}";
+
+        $cacheKey .= ':' . CacheHelper::GET_ALL;
+
+        return $cacheKey;
+    }
+
 }

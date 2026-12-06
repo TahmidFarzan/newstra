@@ -2,10 +2,10 @@
 
 use App\Providers\AppServiceProvider;
 use App\Providers\EventServiceProvider;
-use App\Providers\ThemeProvider;
+use App\Providers\SettingProvider;
 
 return [
     AppServiceProvider::class,
     EventServiceProvider::class,
-    ThemeProvider::class,
+    SettingProvider::class,
 ];

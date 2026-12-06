@@ -2,19 +2,19 @@
 
 namespace App\Services;
 
+use App\Helpers\SettingHelper;
 use App\Helpers\CacheHelper;
 use App\Helpers\CacheServerHelper;
 use App\Helpers\GoogleAdHelper;
 use App\Helpers\MenuHelper;
 use App\Helpers\SystemHelper;
-use App\Helpers\ThemeHelper;
 use App\Models\Language;
 use App\Models\MenuItem;
-use App\Models\Theme;
+use App\Models\Setting;
 use App\Services\Cache\GoogleAdCacheService;
 use App\Services\Cache\MenuCacheService;
 use App\Services\Cache\NewsCacheService;
-use App\Services\Cache\ThemeCacheService;
+use App\Services\Cache\SettingCacheService;
 use App\Services\Cache\LanguageCacheService;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Http\Request;
@@ -26,9 +26,9 @@ class SiteService
 
     protected MenuCacheService $menuCacheService;
 
-    protected ThemeCacheService $themeCacheService;
-
     protected NewsCacheService $newsCacheService;
+
+    protected SettingCacheService $settingCacheService;
 
     protected GoogleAdCacheService $googleAdCacheService;
 
@@ -36,14 +36,14 @@ class SiteService
 
     public function __construct(
         MenuCacheService $menuCacheService,
-        ThemeCacheService $themeCacheService,
         NewsCacheService $newsCacheService,
+        SettingCacheService $settingCacheService,
         GoogleAdCacheService $googleAdCacheService,
         LanguageCacheService $languageCacheService
     ) {
         $this->menuCacheService          = $menuCacheService;
-        $this->themeCacheService         = $themeCacheService;
         $this->newsCacheService          = $newsCacheService;
+        $this->settingCacheService = $settingCacheService;
         $this->googleAdCacheService = $googleAdCacheService;
         $this->languageCacheService = $languageCacheService;
     }
@@ -192,32 +192,39 @@ class SiteService
         return $data;
     }
 
-    public function themes(): Collection
+    public function settings(): Collection
     {
-        return $this->themeCacheService->getThemes(
+        return $this->settingCacheService->getSettings(
             CacheHelper::KEY_LAYOUT,
             CacheServerHelper::sixHoursInSecond
         );
     }
 
-    public function themeGoogleService(): Theme
+    public function settingThemes(): Setting
     {
-        return $this->themeCacheService->getThemeByName(
+        return $this->settingCacheService->getSettingByName(
             CacheHelper::KEY_LAYOUT,
-            ThemeHelper::NAME_GOOGLE_SEO_SERVICE,
+            SettingHelper::NAME_THEME_SETTING,
             CacheServerHelper::sixHoursInSecond
         );
     }
 
-    public function themeGoogleAd(): Theme
+    public function settingThemeGoogleService()
     {
-        return $this->themeCacheService->getThemeByName(
+        return $this->settingCacheService->getSettingForThemeGoogleService(
             CacheHelper::KEY_LAYOUT,
-            ThemeHelper::NAME_GOOGLE_AD,
             CacheServerHelper::sixHoursInSecond
         );
     }
 
+    public function settingThemeGoogleAd()
+    {
+        return $this->settingCacheService->getSettingForThemeGoogleAd(
+            CacheHelper::KEY_LAYOUT,
+            CacheServerHelper::sixHoursInSecond
+        );
+    }
+    
     public function breakingNews(Request $request, Language $language): CursorPaginator
     {
         return $this->newsCacheService->getBreakingNews(

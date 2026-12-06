@@ -18,7 +18,6 @@ use App\Http\Controllers\BackOffice\PageController as BackOfficePageController;
 use App\Http\Controllers\BackOffice\SettingController;
 use App\Http\Controllers\BackOffice\SurveyController;
 use App\Http\Controllers\BackOffice\TagController;
-use App\Http\Controllers\BackOffice\ThemeController;
 use App\Http\Controllers\BackOffice\TrendController;
 use App\Http\Controllers\BackOffice\UserController;
 use App\Http\Controllers\BackOffice\QuizController;
@@ -310,14 +309,6 @@ Route::prefix('back-office')->name('back-office.')->middleware(['auth', 'verifie
         });
     });
 
-    Route::prefix('themes')->name('themes.')->group(function () {
-        Route::get('/', [ThemeController::class, 'index'])->name('index');
-        Route::get('edit/{slug}', [ThemeController::class, 'edit'])->name('edit');
-        Route::get('details/{slug}', [ThemeController::class, 'details'])->name('details');
-
-        Route::patch('update/{slug}', [ThemeController::class, 'update'])->name('update');
-    });
-
     Route::prefix('languages')->name('languages.')->group(function () {
         Route::get('/', [LanguageController::class, 'index'])->name('index');
         Route::patch('set-as-default/{slug}', [LanguageController::class, 'setAsDefault'])->name('set-as-default');
@@ -445,6 +436,11 @@ Route::prefix('back-office')->name('back-office.')->middleware(['auth', 'verifie
 
     Route::prefix('settings')->name('settings.')->middleware(['is.super.admin'])->group(function () {
         Route::get('/', [SettingController::class, 'index'])->name('index');
+
+        Route::prefix('theme')->name('theme.')->group(function () {
+            Route::get('edit', [SettingController::class, 'themeSettingEdit'])->name('edit');
+            Route::post('save', [SettingController::class, 'themeSettingSave'])->name('save');
+        });
 
         Route::prefix('queue')->name('queue.')->group(function () {
             Route::get('start', [SettingController::class, 'queueStart'])->name('start');
@@ -622,7 +618,7 @@ Route::prefix('site')->name('site.')->group(function () {
     Route::get('languages/{code}', [SiteController::class, 'language'])->name('language');
     Route::get('defalult-language', [SiteController::class, 'defaultLanguage'])->name('default-language');
 
-    Route::get('themes', [SiteController::class, 'themes'])->name('themes');
+    Route::get('setting-themes', [SiteController::class, 'settingThemes'])->name('setting-themes');
     Route::get('languages', [SiteController::class, 'languages'])->name('languages');
     Route::get('google-ads', [SiteController::class, 'getGoogleAd'])->name('google-ads');
 

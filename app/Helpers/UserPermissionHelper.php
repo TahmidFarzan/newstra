@@ -27,7 +27,6 @@ class UserPermissionHelper
     public const MODULE_NEWS            = 'News';
     public const MODULE_PAGE            = 'Page';
     public const MODULE_TAG             = 'Tag';
-    public const MODULE_THEME           = 'Theme';
     public const MODULE_TREND           = 'Trend';
     public const MODULE_USER            = 'User';
     public const MODULE_SURVEY          = 'Survey';
@@ -36,6 +35,8 @@ class UserPermissionHelper
     public const MODULE_QUIZ                 = 'Quiz';
     public const MODULE_QUIZ_QUESTION        = 'Quiz question';
     public const MODULE_QUIZ_QUESTION_OPTION = 'Quiz question option';
+
+    public const MODULE_SETTING           = 'Setting';
 
     public static function modules(): Collection
     {
@@ -52,7 +53,6 @@ class UserPermissionHelper
             self::MODULE_NEWS,
             self::MODULE_PAGE,
             self::MODULE_TAG,
-            self::MODULE_THEME,
             self::MODULE_TREND,
             self::MODULE_USER,
             self::MODULE_SURVEY,
@@ -60,6 +60,8 @@ class UserPermissionHelper
             self::MODULE_QUIZ,
             self::MODULE_QUIZ_QUESTION,
             self::MODULE_QUIZ_QUESTION_OPTION,
+
+             self::MODULE_SETTING,
         ]);
     }
 
@@ -86,7 +88,7 @@ class UserPermissionHelper
             ]);
         }
 
-        if ($moduleName == self::MODULE_THEME) {
+        if ($moduleName == self::MODULE_SETTING) {
             return SystemHelper::toOptions([
                 self::ACCESS_VIEW_ANY,
                 self::ACCESS_VIEW,
