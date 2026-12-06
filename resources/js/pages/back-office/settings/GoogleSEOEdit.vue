@@ -1,0 +1,176 @@
+<script setup>
+import Layout from '@/pages/layouts/AuthLayout.vue'
+
+import { computed, nextTick, onMounted } from 'vue'
+import { Head, Link, useForm } from '@inertiajs/vue3'
+
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core'
+
+import {
+    faArrowLeft,
+    faFloppyDisk,
+    faRotateLeft,
+} from '@fortawesome/free-solid-svg-icons'
+
+import { useTheme } from '@/composables/useSetting'
+
+FontAwesomeLibrary.add(faArrowLeft, faFloppyDisk, faRotateLeft)
+
+defineOptions({ layout: Layout })
+
+const { setting } = defineProps({
+    setting: {
+        type: Object,
+        required: true,
+    },
+})
+
+const {
+    googleSEOOptions,
+    getGoogleSEOOptionLabel,
+} = useTheme()
+
+const optionValues = computed(() => {
+    const options = setting?.options
+
+    if (!options || typeof options !== 'object' || Array.isArray(options)) {
+        return {}
+    }
+
+    return options
+})
+
+const getOptionValue = (optionName, fallback = null) => {
+    return optionValues.value?.[optionName]?.value ?? fallback
+}
+
+const form = useForm({
+    google_search_console_header: getOptionValue(
+        googleSEOOptions.GOOGLE_SEARCH_CONSOLE_HEADER,
+        '',
+    ) ?? '',
+    google_analytic_header: getOptionValue(
+        googleSEOOptions.GOOGLE_ANALYTIC_HEADER,
+        '',
+    ) ?? '',
+    google_tag_manager_header: getOptionValue(
+        googleSEOOptions.GOOGLE_TAG_MANAGER_HEADER,
+        '',
+    ) ?? '',
+    google_tag_manager_body: getOptionValue(
+        googleSEOOptions.GOOGLE_TAG_MANAGER_BODY,
+        '',
+    ) ?? '',
+})
+
+const fields = computed(() => [
+    {
+        key: 'google_search_console_header',
+        option: googleSEOOptions.GOOGLE_SEARCH_CONSOLE_HEADER,
+    },
+    {
+        key: 'google_analytic_header',
+        option: googleSEOOptions.GOOGLE_ANALYTIC_HEADER,
+    },
+    {
+        key: 'google_tag_manager_header',
+        option: googleSEOOptions.GOOGLE_TAG_MANAGER_HEADER,
+    },
+    {
+        key: 'google_tag_manager_body',
+        option: googleSEOOptions.GOOGLE_TAG_MANAGER_BODY,
+    },
+])
+
+const submit = () => {
+    form.post(route('back-office.settings.google-seo.save'), {
+        preserveScroll: true,
+    })
+}
+
+const resetForm = () => {
+    form.reset()
+    form.clearErrors()
+}
+
+onMounted(async () => {
+    await nextTick()
+
+    window.dispatchEvent(
+        new CustomEvent('set-breadcrumb', {
+            detail: [
+                {
+                    text: 'Settings',
+                    href: route('back-office.settings.index'),
+                },
+                {
+                    text: 'Edit Google SEO Setting',
+                    active: true,
+                },
+            ],
+        }),
+    )
+})
+</script>
+
+<template>
+
+    <Head title="Edit Google SEO Setting" />
+
+    <div class="w-full space-y-6">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h2 class="text-lg font-semibold text-gray-950">
+                    Edit Google SEO Setting
+                </h2>
+                <p class="mt-1 text-sm text-gray-500">
+                    Update search-engine and Google service options used across the public site.
+                </p>
+            </div>
+
+            <Link :href="route('back-office.settings.index')"
+                class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
+                <FontAwesomeIcon :icon="faArrowLeft" class="text-xs" />
+                <span>Back</span>
+            </Link>
+        </div>
+
+        <form class="space-y-6" @submit.prevent="submit">
+            <section class="space-y-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <h3 class="border-b border-gray-100 pb-2 text-base font-semibold text-gray-950">
+                    Google SEO
+                </h3>
+
+                <div v-for="field in fields" :key="field.key">
+                    <label :for="field.key" class="mb-1 block text-sm font-medium text-gray-700">
+                        {{ getGoogleSEOOptionLabel(field.option) }}
+                    </label>
+
+                    <textarea :id="field.key" v-model="form[field.key]" rows="4"
+                        class="w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-sm"></textarea>
+
+                    <p v-if="form.errors[field.key]" class="mt-1 text-sm text-red-600">
+                        {{ form.errors[field.key] }}
+                    </p>
+                </div>
+            </section>
+
+            <div class="flex flex-wrap items-center gap-3">
+                <button type="submit"
+                    class="inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
+                    :disabled="form.processing">
+                    <FontAwesomeIcon :icon="faFloppyDisk" class="text-xs" />
+                    <span>{{ form.processing ? 'Saving...' : 'Save' }}</span>
+                </button>
+
+                <button type="button"
+                    class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                    @click="resetForm">
+                    <FontAwesomeIcon :icon="faRotateLeft" class="text-xs" />
+                    <span>Reset</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</template>

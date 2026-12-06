@@ -22,8 +22,10 @@ class SettingController extends Controller
     public function index(): InertiaResponse
     {
         $themeSetting = $this->settingService->findTheme();
+        $googleSEOSetting = $this->settingService->findGoogleSEO();
         return Inertia::render('back-office/settings/Index', [
             'themeSetting' => $themeSetting,
+            'googleSEOSetting' => $googleSEOSetting,
         ]);
     }
 
@@ -56,6 +58,16 @@ class SettingController extends Controller
         ]);
     }
 
+    public function googleSEOEdit(): InertiaResponse
+    {
+        $setting = $this->settingService->findGoogleSEO();
+
+        Gate::authorize('update', $setting);
+
+        return Inertia::render('back-office/settings/GoogleSEOEdit', [
+            'setting' => $setting,
+        ]);
+    }
 
     public function queueStart(): RedirectResponse
     {
@@ -166,6 +178,17 @@ class SettingController extends Controller
         Gate::authorize('update', $setting);
 
         $result = $this->settingService->saveThemeSetting($request, $setting);
+
+        return to_route('back-office.settings.index')->with('flash_message', $result);
+    }
+
+    public function googleSEOSave(SettingRequest $request): RedirectResponse
+    {
+        $setting = $this->settingService->findGoogleSEO();
+
+        Gate::authorize('update', $setting);
+
+        $result = $this->settingService->saveGoogleSEOSetting($request, $setting);
 
         return to_route('back-office.settings.index')->with('flash_message', $result);
     }

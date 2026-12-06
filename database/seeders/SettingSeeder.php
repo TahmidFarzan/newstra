@@ -32,5 +32,10 @@ class SettingSeeder extends Seeder
             'name'          => SettingHelper::NAME_THEME_SETTING,
             'options'          => SettingHelper::themeOptions() ?? null,
         ])->create();
+
+        Setting::factory()->state([
+            'name'          => SettingHelper::NAME_GOOGLE_SEO_SETTING,
+            'options'          => SettingHelper::googleSEOOptions() ?? null,
+        ])->create();
     }
 }

@@ -31,6 +31,19 @@ class SettingCacheService
 
     private function dbSettingByName(string $name): Setting
     {
+        $setting = Setting::where('name', $name)->orderBy('id', 'desc')->first();
+
+        if ($setting) {
+            return $setting;
+        }
+
+        if ($name === SettingHelper::NAME_GOOGLE_SEO_SETTING) {
+            return Setting::create([
+                'name' => $name,
+                'options' => SettingHelper::googleSEOOptions(),
+            ]);
+        }
+
         return Setting::where('name', $name)->orderBy('id', 'desc')->firstOrFail();
     }
 
@@ -103,40 +116,6 @@ class SettingCacheService
         }
 
         return $record;
-    }
-
-    public function getSettingForThemeGoogleService(string $key, ?int $cachedTTL = null)
-    {
-        $fullOptionKey = 'setting-by:' . SettingHelper::NAME_THEME_SETTING . ':option-key-by:' . SettingHelper::THEME_OPTION_KEY_GOOGLE_SEO_SERVICE;
-
-        $cacheKey = CacheHelper::cacheKeyGenerateData($key, $this->secondKey, $fullOptionKey);
-
-        $data = CacheServerHelper::getCachedData(
-            $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
-        );
-
-        if (! $data) {
-            $data = $this->dbOptionGroup(
-                SettingHelper::NAME_THEME_SETTING,
-                SettingHelper::THEME_OPTION_KEY_GOOGLE_SEO_SERVICE
-            );
-
-            CacheServerHelper::cachedData(
-                $cacheKey,
-                $data,
-                $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
-            );
-        }
-
-        return $data;
     }
 
     public function getSettingForThemeGoogleAd(string $key, ?int $cachedTTL = null)

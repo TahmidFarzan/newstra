@@ -5,6 +5,7 @@ namespace App\Helpers;
 class SettingHelper
 {
     public const NAME_THEME_SETTING = 'Theme Setting';
+    public const NAME_GOOGLE_SEO_SETTING = 'Google SEO Setting';
 
     public const OPTION_VALUE_TYPE_TEXT    = 'text';
     public const OPTION_VALUE_TYPE_STRING  = 'string';
@@ -17,13 +18,11 @@ class SettingHelper
     public const OPTION_VALUE_TYPE_URL     = 'url';
     public const OPTION_VALUE_TYPE_COLOR   = 'color';
 
-
     public const THEME_OPTION_KEY_HEADER_MENU = 'header-menu';
     public const THEME_OPTION_KEY_GOOGLE_AD = 'google-ad';
     public const THEME_OPTION_KEY_SITE_EXTRA_FEATURE = 'site-extra-feature';
     public const THEME_OPTION_KEY_TOPBAR_FOOTER_MENU = 'topbar-footer-menu';
     public const THEME_OPTION_KEY_SOCIAL_LINK = 'social-link';
-    public const THEME_OPTION_KEY_GOOGLE_SEO_SERVICE = 'google-seo-service';
 
     public const THEME_OPTION_VALUE_SHOW_LOGO_ON_HEADER_MENU = 'show-logo-on-header-menu';
     public const THEME_OPTION_VALUE_SHOW_NAME_ON_HEADER_MENU = 'show-name-on-header-menu';
@@ -48,11 +47,6 @@ class SettingHelper
     public const THEME_OPTION_VALUE_MESSENGER_SOCIAL_LINK   = 'messenger-social-link';
     public const THEME_OPTION_VALUE_GITHUB_SOCIAL_LINK      = 'github-social-link';
 
-    public const THEME_OPTION_VALUE_GOOGLE_SEARCH_CONSOLE_HEADER = 'google-search-console-header';
-    public const THEME_OPTION_VALUE_GOOGLE_ANALYTIC_HEADER       = 'google-analytic-header';
-    public const THEME_OPTION_VALUE_GOOGLE_TAG_MANAGER_HEADER    = 'google-tag-manager-header';
-    public const THEME_OPTION_VALUE_GOOGLE_TAG_MANAGER_BODY      = 'google-tag-manager-body';
-
     public const THEME_OPTION_VALUE_GOOGLE_AD_ENABLE     = 'google-ad-enable';
 
     public const THEME_OPTION_VALUE_SHOW_BREAKING_NEWS = 'show-breaking-news';
@@ -60,6 +54,11 @@ class SettingHelper
     public const THEME_OPTION_VALUE_SHOW_TRENDS        = 'show-trends';
     public const THEME_OPTION_VALUE_SHOW_SURVEYS       = 'show-surveys';
     public const THEME_OPTION_VALUE_SHOW_QUIZZES       = 'show-quizzes';
+
+    public const GOOGLE_SEO_OPTION_VALUE_GOOGLE_SEARCH_CONSOLE_HEADER     = 'google-search-console-header';
+    public const GOOGLE_SEO_OPTION_VALUE_GOOGLE_ANALYTIC_HEADER       = 'google-analytic-header';
+    public const GOOGLE_SEO_OPTION_VALUE_GOOGLE_TAG_MANAGER_HEADER    = 'google-tag-manager-header';
+    public const GOOGLE_SEO_OPTION_VALUE_GOOGLE_TAG_MANAGER_BODY      = 'google-tag-manager-body';
 
     public static function optionValueTypes(): array
     {
@@ -185,28 +184,6 @@ class SettingHelper
             ],
 
             [
-                'name' => self::THEME_OPTION_KEY_GOOGLE_SEO_SERVICE,
-                'options' => [
-                    self::THEME_OPTION_VALUE_GOOGLE_SEARCH_CONSOLE_HEADER => [
-                        'valueType' => self::OPTION_VALUE_TYPE_TEXT,
-                        'value' => null,
-                    ],
-                    self::THEME_OPTION_VALUE_GOOGLE_ANALYTIC_HEADER => [
-                        'valueType' => self::OPTION_VALUE_TYPE_TEXT,
-                        'value' => null,
-                    ],
-                    self::THEME_OPTION_VALUE_GOOGLE_TAG_MANAGER_HEADER => [
-                        'valueType' => self::OPTION_VALUE_TYPE_TEXT,
-                        'value' => null,
-                    ],
-                    self::THEME_OPTION_VALUE_GOOGLE_TAG_MANAGER_BODY => [
-                        'valueType' => self::OPTION_VALUE_TYPE_TEXT,
-                        'value' => null,
-                    ],
-                ],
-            ],
-
-             [
                 'name' => self::THEME_OPTION_KEY_SITE_EXTRA_FEATURE,
                 'options' => [
                     self::THEME_OPTION_VALUE_SHOW_QUIZZES => [
@@ -228,6 +205,29 @@ class SettingHelper
                         'value' => true,
                     ],
                 ],
+            ],
+        ];
+    }
+
+
+    public static function googleSEOOptions(): array
+    {
+        return [
+            self::GOOGLE_SEO_OPTION_VALUE_GOOGLE_SEARCH_CONSOLE_HEADER => [
+                'valueType' => self::OPTION_VALUE_TYPE_TEXT,
+                'value' => null,
+            ],
+            self::GOOGLE_SEO_OPTION_VALUE_GOOGLE_ANALYTIC_HEADER => [
+                'valueType' => self::OPTION_VALUE_TYPE_TEXT,
+                'value' => null,
+            ],
+            self::GOOGLE_SEO_OPTION_VALUE_GOOGLE_TAG_MANAGER_HEADER => [
+                'valueType' => self::OPTION_VALUE_TYPE_TEXT,
+                'value' => null,
+            ],
+            self::GOOGLE_SEO_OPTION_VALUE_GOOGLE_TAG_MANAGER_BODY => [
+                'valueType' => self::OPTION_VALUE_TYPE_TEXT,
+                'value' => null,
             ],
         ];
     }

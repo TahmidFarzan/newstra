@@ -97,7 +97,7 @@ const firstPathSegment = computed(() => {
 })
 
 const loadThemeSetting = async () => {
-    const apiUrl = route('site.setting-themes')
+    const apiUrl = route('site.setting.theme')
 
     const response = await fetchFromApi(
         apiUrl,
@@ -205,10 +205,6 @@ const socialLinksTheme = computed(() => {
     return getTheme(themeNames.SOCIAL_LINK)
 })
 
-const googleServicesTheme = computed(() => {
-    return getTheme(themeNames.GOOGLE_SEO_SERVICE)
-})
-
 const facebookTheme = computed(() => {
     return getThemeOption(
         socialLinksTheme.value,
@@ -274,33 +270,6 @@ const googleAdEnable = computed(() => {
     )
 })
 
-const googleSearchConsoleHeader = computed(() => {
-    return getThemeOptionValue(
-        googleServicesTheme.value,
-        themeOptions.GOOGLE_SEARCH_CONSOLE_HEADER
-    )
-})
-
-const googleAnalyticHeader = computed(() => {
-    return getThemeOptionValue(
-        googleServicesTheme.value,
-        themeOptions.GOOGLE_ANALYTIC_HEADER
-    )
-})
-
-const googleTagManagerHeader = computed(() => {
-    return getThemeOptionValue(
-        googleServicesTheme.value,
-        themeOptions.GOOGLE_TAG_MANAGER_HEADER
-    )
-})
-
-const googleTagManagerBody = computed(() => {
-    return getThemeOptionValue(
-        googleServicesTheme.value,
-        themeOptions.GOOGLE_TAG_MANAGER_BODY
-    )
-})
 
 const showTrends = computed(() => {
     return isTruthyValue(
@@ -363,10 +332,6 @@ const searchUrl = computed(() => {
 
 provide('googleAdEnable', googleAdEnable)
 
-provide('googleSearchConsoleHeader', googleSearchConsoleHeader)
-provide('googleAnalyticHeader', googleAnalyticHeader)
-provide('googleTagManagerHeader', googleTagManagerHeader)
-provide('googleTagManagerBody', googleTagManagerBody)
 
 provide('showTrends', showTrends)
 provide('showSurveys', showSurveys)

@@ -183,27 +183,6 @@ const form = useForm({
         true,
     ),
 
-    google_search_console_header: getOptionValue(
-        themeNames.GOOGLE_SEO_SERVICE,
-        themeOptions.GOOGLE_SEARCH_CONSOLE_HEADER,
-        '',
-    ) ?? '',
-    google_analytic_header: getOptionValue(
-        themeNames.GOOGLE_SEO_SERVICE,
-        themeOptions.GOOGLE_ANALYTIC_HEADER,
-        '',
-    ) ?? '',
-    google_tag_manager_header: getOptionValue(
-        themeNames.GOOGLE_SEO_SERVICE,
-        themeOptions.GOOGLE_TAG_MANAGER_HEADER,
-        '',
-    ) ?? '',
-    google_tag_manager_body: getOptionValue(
-        themeNames.GOOGLE_SEO_SERVICE,
-        themeOptions.GOOGLE_TAG_MANAGER_BODY,
-        '',
-    ) ?? '',
-
     google_ad_enable: getBooleanOptionValue(
         themeNames.GOOGLE_AD,
         themeOptions.GOOGLE_AD_ENABLE,
@@ -235,25 +214,6 @@ const siteFeatureFields = computed(() => [
     { key: 'show_trends', option: themeOptions.SHOW_TRENDS },
     { key: 'show_surveys', option: themeOptions.SHOW_SURVEYS },
     { key: 'show_quizzes', option: themeOptions.SHOW_QUIZZES },
-])
-
-const seoFields = computed(() => [
-    {
-        key: 'google_search_console_header',
-        option: themeOptions.GOOGLE_SEARCH_CONSOLE_HEADER,
-    },
-    {
-        key: 'google_analytic_header',
-        option: themeOptions.GOOGLE_ANALYTIC_HEADER,
-    },
-    {
-        key: 'google_tag_manager_header',
-        option: themeOptions.GOOGLE_TAG_MANAGER_HEADER,
-    },
-    {
-        key: 'google_tag_manager_body',
-        option: themeOptions.GOOGLE_TAG_MANAGER_BODY,
-    },
 ])
 
 const submit = () => {
@@ -395,25 +355,6 @@ onMounted(async () => {
                             {{ form.errors[field.key] }}
                         </p>
                     </div>
-                </div>
-            </section>
-
-            <section class="space-y-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-                <h3 class="border-b border-gray-100 pb-2 text-base font-semibold text-gray-950">
-                    {{ getThemeNameLabel(themeNames.GOOGLE_SEO_SERVICE) }}
-                </h3>
-
-                <div v-for="field in seoFields" :key="field.key">
-                    <label :for="field.key" class="mb-1 block text-sm font-medium text-gray-700">
-                        {{ getThemeOptionLabel(field.option) }}
-                    </label>
-
-                    <textarea :id="field.key" v-model="form[field.key]" rows="4"
-                        class="w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-sm"></textarea>
-
-                    <p v-if="form.errors[field.key]" class="mt-1 text-sm text-red-600">
-                        {{ form.errors[field.key] }}
-                    </p>
                 </div>
             </section>
 

@@ -299,6 +299,13 @@ return [
         ],
     ],
 
+    'google_seo'      => [
+        'update' => [
+            'success' => 'Google SEO updated successfully.',
+            'failed'  => 'Failed to update Google SEO.',
+        ],
+    ],
+
     'setting'         => [
         'robots_txt'    => [
             'success'                       => 'Robots.txt saved successfully.',

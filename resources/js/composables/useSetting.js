@@ -21,7 +21,6 @@ export const themeNames = Object.freeze({
     GOOGLE_AD: 'google-ad',
     TOPBAR_FOOTER_MENU: 'topbar-footer-menu',
     SOCIAL_LINK: 'social-link',
-    GOOGLE_SEO_SERVICE: 'google-seo-service',
     SITE_EXTRA_FEATURE: 'site-extra-feature',
 })
 
@@ -30,7 +29,6 @@ export const themeNameLabels = Object.freeze({
     [themeNames.GOOGLE_AD]: 'Google Ad',
     [themeNames.TOPBAR_FOOTER_MENU]: 'Topbar & Footer Menu',
     [themeNames.SOCIAL_LINK]: 'Social Links',
-    [themeNames.GOOGLE_SEO_SERVICE]: 'Google SEO Service',
     [themeNames.SITE_EXTRA_FEATURE]: 'Site Extra Feature',
 })
 
@@ -59,11 +57,6 @@ export const themeOptions = Object.freeze({
     SHOW_NAME_ON_HEADER_MENU: 'show-name-on-header-menu',
 
     GOOGLE_AD_ENABLE: 'google-ad-enable',
-
-    GOOGLE_SEARCH_CONSOLE_HEADER: 'google-search-console-header',
-    GOOGLE_ANALYTIC_HEADER: 'google-analytic-header',
-    GOOGLE_TAG_MANAGER_HEADER: 'google-tag-manager-header',
-    GOOGLE_TAG_MANAGER_BODY: 'google-tag-manager-body',
 
     SHOW_BREAKING_NEWS: 'show-breaking-news',
     SHOW_TRENDS: 'show-trends',
@@ -97,15 +90,24 @@ export const themeOptionLabels = Object.freeze({
 
     [themeOptions.GOOGLE_AD_ENABLE]: 'Google ad enable',
 
-    [themeOptions.GOOGLE_SEARCH_CONSOLE_HEADER]: 'Google Search Console Header',
-    [themeOptions.GOOGLE_ANALYTIC_HEADER]: 'Google Analytics Header',
-    [themeOptions.GOOGLE_TAG_MANAGER_HEADER]: 'Google Tag Manager Header',
-    [themeOptions.GOOGLE_TAG_MANAGER_BODY]: 'Google Tag Manager Body',
-
     [themeOptions.SHOW_BREAKING_NEWS]: 'Show breaking news',
     [themeOptions.SHOW_TRENDS]: 'Show trends',
     [themeOptions.SHOW_SURVEYS]: 'Show surveys',
     [themeOptions.SHOW_QUIZZES]: 'Show quizzes',
+})
+
+export const googleSEOOptions = Object.freeze({
+    GOOGLE_SEARCH_CONSOLE_HEADER: 'google-search-console-header',
+    GOOGLE_ANALYTIC_HEADER: 'google-analytic-header',
+    GOOGLE_TAG_MANAGER_HEADER: 'google-tag-manager-header',
+    GOOGLE_TAG_MANAGER_BODY: 'google-tag-manager-body',
+})
+
+export const googleSEOOptionLabels = Object.freeze({
+    [googleSEOOptions.GOOGLE_SEARCH_CONSOLE_HEADER]: 'Google Search Console Header',
+    [googleSEOOptions.GOOGLE_ANALYTIC_HEADER]: 'Google Analytics Header',
+    [googleSEOOptions.GOOGLE_TAG_MANAGER_HEADER]: 'Google Tag Manager Header',
+    [googleSEOOptions.GOOGLE_TAG_MANAGER_BODY]: 'Google Tag Manager Body',
 })
 
 export const formatThemeValue = (value) => {
@@ -178,6 +180,10 @@ export function useTheme() {
         return themeOptionLabels[option] || formatLabel(option)
     }
 
+    const getGoogleSEOOptionLabel = (option) => {
+        return googleSEOOptionLabels[option] || formatLabel(option)
+    }
+
     return {
         optionValueTypes,
         optionValueTypeOptions,
@@ -185,8 +191,11 @@ export function useTheme() {
         themeNames,
         themeNameLabels,
         themeOptionLabels,
+        googleSEOOptions,
+        googleSEOOptionLabels,
         getThemeNameLabel,
         getThemeOptionLabel,
+        getGoogleSEOOptionLabel,
         isEmpty,
         hasValue,
         isTruthyValue,

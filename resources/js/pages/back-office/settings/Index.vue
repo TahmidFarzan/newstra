@@ -16,6 +16,7 @@ import {
     faCopy,
     faFileCode,
     faGlobe,
+    faMagnifyingGlass,
     faPenToSquare,
     faPlay,
     faRotateRight,
@@ -41,6 +42,7 @@ FontAwesomeLibrary.add(
     faCopy,
     faFileCode,
     faGlobe,
+    faMagnifyingGlass,
     faPenToSquare,
     faPlay,
     faRotateRight,
@@ -54,16 +56,22 @@ FontAwesomeLibrary.add(
 
 defineOptions({ layout: Layout })
 
-const { themeSetting } = defineProps({
+const { themeSetting, googleSEOSetting } = defineProps({
     themeSetting: {
+        type: Object,
+        default: null,
+    },
+    googleSEOSetting: {
         type: Object,
         default: null,
     },
 })
 
 const {
+    themeNames,
     getThemeNameLabel,
     getThemeOptionLabel,
+    getGoogleSEOOptionLabel,
     isTruthyValue,
 } = useTheme()
 
@@ -110,6 +118,11 @@ const tabs = computed(() => [
         key: 'theme',
         label: 'Theme',
         icon: faPenToSquare,
+    },
+    {
+        key: 'google_seo',
+        label: 'Google SEO',
+        icon: faMagnifyingGlass,
     },
 ])
 
@@ -192,21 +205,57 @@ const themeAction = computed(() => ({
     icon: faPenToSquare,
 }))
 
+const googleSEOAction = computed(() => ({
+    key: 'google_seo_edit',
+    title: 'Edit Google SEO Setting',
+    url: route('back-office.settings.google-seo.edit'),
+    icon: faPenToSquare,
+}))
+
 const themeSections = computed(() => {
     if (!Array.isArray(themeSetting?.options)) {
         return []
     }
 
-    return themeSetting.options.map((section) => ({
-        key: section.name,
-        title: getThemeNameLabel(section.name),
-        options: Object.entries(section.options || {}).map(([key, option]) => ({
-            key,
-            label: getThemeOptionLabel(key),
-            valueType: option?.valueType || 'text',
-            value: option?.value ?? null,
-        })),
-    }))
+    const themeGroupNames = Object.values(themeNames)
+
+    return themeSetting.options
+        .filter((section) => themeGroupNames.includes(section.name))
+        .map((section) => ({
+            key: section.name,
+            title: getThemeNameLabel(section.name),
+            options: Object.entries(section.options || {}).map(([key, option]) => ({
+                key,
+                label: getThemeOptionLabel(key),
+                valueType: option?.valueType || 'text',
+                value: option?.value ?? null,
+            })),
+        }))
+})
+
+const googleSEOSections = computed(() => {
+    const options = googleSEOSetting?.options
+
+    if (!options || typeof options !== 'object' || Array.isArray(options)) {
+        return []
+    }
+
+    if (Object.keys(options).length === 0) {
+        return []
+    }
+
+    return [
+        {
+            key: 'google-seo',
+            title: 'Google SEO',
+            options: Object.entries(options).map(([key, option]) => ({
+                key,
+                label: getGoogleSEOOptionLabel(key),
+                valueType: option?.valueType || 'text',
+                value: option?.value ?? null,
+            })),
+        },
+    ]
 })
 
 const displayThemeValue = (option) => {
@@ -818,6 +867,72 @@ onMounted(async () => {
                         <p class="text-sm font-medium text-gray-700">No theme settings available.</p>
                         <p class="mt-1 text-sm text-gray-500">
                             Add theme options to display them here.
+                        </p>
+                    </div>
+                </div>
+
+                <div v-else-if="activeTabKey === 'google_seo'" class="space-y-6">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h3 class="text-base font-semibold text-gray-950">Google SEO Setting</h3>
+                            <p class="mt-1 text-sm text-gray-500">
+                                View Google SEO and search-engine options used by the public site.
+                            </p>
+                        </div>
+
+                        <a :href="googleSEOAction.url"
+                            class="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 sm:self-auto">
+                            <FontAwesomeIcon :icon="googleSEOAction.icon" class="text-xs" />
+                            <span>Edit</span>
+                        </a>
+                    </div>
+
+                    <div v-if="googleSEOSections.length" class="grid grid-cols-1 gap-5 md:grid-cols-2">
+                        <section v-for="section in googleSEOSections" :key="section.key"
+                            class="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white">
+                            <div class="border-b border-gray-100 bg-gray-50 px-4 py-3">
+                                <h4 class="text-sm font-semibold text-gray-900">
+                                    {{ section.title }}
+                                </h4>
+                            </div>
+
+                            <div class="divide-y divide-gray-100">
+                                <div v-for="option in section.options" :key="option.key"
+                                    class="flex min-w-0 flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
+                                    <p class="min-w-0 text-sm text-gray-600">
+                                        {{ option.label }}
+                                    </p>
+
+                                    <div class="min-w-0 text-sm font-medium sm:max-w-[55%] sm:text-right">
+                                        <span v-if="option.valueType === 'boolean'"
+                                            class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold"
+                                            :class="isTruthyValue(option.value)
+                                                ? 'bg-green-50 text-green-700'
+                                                : 'bg-gray-100 text-gray-600'">
+                                            {{ displayThemeValue(option) }}
+                                        </span>
+
+                                        <a v-else-if="isUrlValue(option)" :href="option.value" target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="break-all text-red-600 underline decoration-red-200 underline-offset-2 hover:text-red-700">
+                                            {{ option.value }}
+                                        </a>
+
+                                        <span v-else class="whitespace-pre-wrap break-words" :class="option.value === null || option.value === undefined || option.value === ''
+                                            ? 'font-normal italic text-gray-400'
+                                            : 'text-gray-900'">
+                                            {{ displayThemeValue(option) }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div v-else class="rounded-xl border border-dashed border-gray-300 px-4 py-10 text-center">
+                        <p class="text-sm font-medium text-gray-700">No Google SEO settings available.</p>
+                        <p class="mt-1 text-sm text-gray-500">
+                            Add Google SEO options to display them here.
                         </p>
                     </div>
                 </div>

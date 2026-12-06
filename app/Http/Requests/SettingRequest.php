@@ -16,58 +16,58 @@ class SettingRequest extends FormRequest
 
     public function rules(): array
     {
-        $setting = null;
+        $settingName = $this->routeIs('back-office.settings.google-seo.save')
+            ? SettingHelper::NAME_GOOGLE_SEO_SETTING
+            : SettingHelper::NAME_THEME_SETTING;
 
         if ($this->route('slug')) {
             $setting = Setting::where('slug', $this->route('slug'))->first();
+
+            if ($setting) {
+                $settingName = $setting->name;
+            }
         }
 
-        if (! $setting) {
-            $setting = Setting::where('name', SettingHelper::NAME_THEME_SETTING)->first();
-        }
-
-        $validationRequest = [];
-
-        if ($setting && $setting->name === SettingHelper::NAME_THEME_SETTING) {
-            $validationRequest = [
-                'show_logo_on_header_menu' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
-                'show_name_on_header_menu' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
-
-                'show_topbar_menu' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
-                'show_footer_menu' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
-
-                'fb_social_link'          => ['nullable', 'url', 'max:255'],
-                'youtube_social_link'     => ['nullable', 'url', 'max:255'],
-                'google_news_social_link' => ['nullable', 'url', 'max:255'],
-                'instagram_social_link'   => ['nullable', 'url', 'max:255'],
-                'x_social_link'         => ['nullable', 'url', 'max:255'],
-                'linkedin_social_link'  => ['nullable', 'url', 'max:255'],
-                'tiktok_social_link'    => ['nullable', 'url', 'max:255'],
-                'whatsapp_social_link'  => ['nullable', 'url', 'max:255'],
-                'telegram_social_link'  => ['nullable', 'url', 'max:255'],
-                'pinterest_social_link' => ['nullable', 'url', 'max:255'],
-                'threads_social_link'   => ['nullable', 'url', 'max:255'],
-                'reddit_social_link'    => ['nullable', 'url', 'max:255'],
-                'snapchat_social_link'  => ['nullable', 'url', 'max:255'],
-                'discord_social_link'   => ['nullable', 'url', 'max:255'],
-                'messenger_social_link' => ['nullable', 'url', 'max:255'],
-                'github_social_link'    => ['nullable', 'url', 'max:255'],
-
+        if ($settingName === SettingHelper::NAME_GOOGLE_SEO_SETTING) {
+            return [
                 'google_search_console_header' => ['nullable', 'string'],
                 'google_analytic_header'       => ['nullable', 'string'],
                 'google_tag_manager_header'    => ['nullable', 'string'],
                 'google_tag_manager_body'      => ['nullable', 'string'],
-
-                'google_ad_enable' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
-
-                'show_trends' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
-                'show_surveys' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
-                'show_quizzes' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
-                'show_breaking_news' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
             ];
         }
 
-        return $validationRequest;
+        return [
+            'show_logo_on_header_menu' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
+            'show_name_on_header_menu' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
+
+            'show_topbar_menu' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
+            'show_footer_menu' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
+
+            'fb_social_link'          => ['nullable', 'url', 'max:255'],
+            'youtube_social_link'     => ['nullable', 'url', 'max:255'],
+            'google_news_social_link' => ['nullable', 'url', 'max:255'],
+            'instagram_social_link'   => ['nullable', 'url', 'max:255'],
+            'x_social_link'           => ['nullable', 'url', 'max:255'],
+            'linkedin_social_link'    => ['nullable', 'url', 'max:255'],
+            'tiktok_social_link'      => ['nullable', 'url', 'max:255'],
+            'whatsapp_social_link'    => ['nullable', 'url', 'max:255'],
+            'telegram_social_link'    => ['nullable', 'url', 'max:255'],
+            'pinterest_social_link'   => ['nullable', 'url', 'max:255'],
+            'threads_social_link'     => ['nullable', 'url', 'max:255'],
+            'reddit_social_link'      => ['nullable', 'url', 'max:255'],
+            'snapchat_social_link'    => ['nullable', 'url', 'max:255'],
+            'discord_social_link'     => ['nullable', 'url', 'max:255'],
+            'messenger_social_link'   => ['nullable', 'url', 'max:255'],
+            'github_social_link'      => ['nullable', 'url', 'max:255'],
+
+            'google_ad_enable' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
+
+            'show_trends' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
+            'show_surveys' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
+            'show_quizzes' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
+            'show_breaking_news' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
+        ];
     }
 
     public function messages(): array

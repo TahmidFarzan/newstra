@@ -200,7 +200,7 @@ class SiteService
         );
     }
 
-    public function settingThemes(): Setting
+    public function themeSetting(): Setting
     {
         return $this->settingCacheService->getSettingByName(
             CacheHelper::KEY_LAYOUT,
@@ -209,10 +209,11 @@ class SiteService
         );
     }
 
-    public function settingThemeGoogleService()
+    public function themeGoogleSEOSetting()
     {
-        return $this->settingCacheService->getSettingForThemeGoogleService(
+        return $this->settingCacheService->getSettingByName(
             CacheHelper::KEY_LAYOUT,
+            SettingHelper::NAME_GOOGLE_SEO_SETTING,
             CacheServerHelper::sixHoursInSecond
         );
     }
@@ -224,7 +225,7 @@ class SiteService
             CacheServerHelper::sixHoursInSecond
         );
     }
-    
+
     public function breakingNews(Request $request, Language $language): CursorPaginator
     {
         return $this->newsCacheService->getBreakingNews(

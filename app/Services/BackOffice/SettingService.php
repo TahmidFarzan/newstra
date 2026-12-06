@@ -47,6 +47,11 @@ class SettingService
         return $this->findByName(SettingHelper::NAME_THEME_SETTING);
     }
 
+    public function findGoogleSEO(): Setting
+    {
+        return $this->findByName(SettingHelper::NAME_GOOGLE_SEO_SETTING);
+    }
+
     public function queueStart(): array
     {
         try {
@@ -371,5 +376,47 @@ class SettingService
         }
 
         return array_values($currentOptions);
+    }
+
+    public function saveGoogleSEOSetting(SettingRequest $request, Setting $googleSEOSetting): array
+    {
+        try {
+            $googleSEOSetting->options = $this->compareAndUpdateGoogleSEOOptions($googleSEOSetting->options ?? [], $request->validated());
+            $googleSEOSetting->save();
+
+            return [
+                'status' => 'success',
+                'message' => __('status-messages.google_seo.update.success'),
+            ];
+        } catch (Exception $exception) {
+            Log::error('Failed to save google seo setting.', [
+                'exception' => $exception->getMessage(),
+            ]);
+
+            return [
+                'status' => 'error',
+                'message' => __('status-messages.google_seo.update.failed'),
+            ];
+        }
+    }
+
+    private static function compareAndUpdateGoogleSEOOptions(array $currentOptions, array $validatedData): array
+    {
+        $options = array_replace_recursive(
+            SettingHelper::googleSEOOptions(),
+            $currentOptions
+        );
+
+        foreach ($options as $optionName => &$option) {
+            $requestKey = str_replace('-', '_', $optionName);
+
+            if (array_key_exists($requestKey, $validatedData)) {
+                $option['value'] = $validatedData[$requestKey];
+            }
+        }
+
+        unset($option);
+
+        return $options;
     }
 }

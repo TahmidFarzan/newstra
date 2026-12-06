@@ -6,26 +6,26 @@
     $googleAdEnable = data_get($settingGoogleAd, SettingHelper::THEME_OPTION_VALUE_GOOGLE_AD_ENABLE . '.value', false);
 
     $googleSearchConsoleHeader = data_get(
-        $settingGoogleService,
-        SettingHelper::THEME_OPTION_VALUE_GOOGLE_SEARCH_CONSOLE_HEADER . '.value',
+        $settingGoogleSEO->options,
+        SettingHelper::GOOGLE_SEO_OPTION_VALUE_GOOGLE_SEARCH_CONSOLE_HEADER . '.value',
         null,
     );
 
     $googleAnalyticHeader = data_get(
-        $settingGoogleService,
-        SettingHelper::THEME_OPTION_VALUE_GOOGLE_ANALYTIC_HEADER . '.value',
+        $settingGoogleSEO->options,
+        SettingHelper::GOOGLE_SEO_OPTION_VALUE_GOOGLE_ANALYTIC_HEADER . '.value',
         null,
     );
 
     $googleTagManagerHeader = data_get(
-        $settingGoogleService,
-        SettingHelper::THEME_OPTION_VALUE_GOOGLE_TAG_MANAGER_HEADER . '.value',
+        $settingGoogleSEO->options,
+        SettingHelper::GOOGLE_SEO_OPTION_VALUE_GOOGLE_TAG_MANAGER_HEADER . '.value',
         null,
     );
 
     $googleTagManagerBody = data_get(
-        $settingGoogleService,
-        SettingHelper::THEME_OPTION_VALUE_GOOGLE_TAG_MANAGER_BODY . '.value',
+        $settingGoogleSEO->options,
+        SettingHelper::GOOGLE_SEO_OPTION_VALUE_GOOGLE_TAG_MANAGER_BODY . '.value',
         null,
     );
 

@@ -442,6 +442,11 @@ Route::prefix('back-office')->name('back-office.')->middleware(['auth', 'verifie
             Route::post('save', [SettingController::class, 'themeSettingSave'])->name('save');
         });
 
+        Route::prefix('google-seo')->name('google-seo.')->group(function () {
+            Route::get('edit', [SettingController::class, 'googleSEOEdit'])->name('edit');
+            Route::post('save', [SettingController::class, 'googleSEOSave'])->name('save');
+        });
+
         Route::prefix('queue')->name('queue.')->group(function () {
             Route::get('start', [SettingController::class, 'queueStart'])->name('start');
             Route::get('restarted', [SettingController::class, 'queueReStart'])->name('restart');
@@ -471,9 +476,9 @@ Route::prefix('back-office')->name('back-office.')->middleware(['auth', 'verifie
     });
 });
 
-Route::get('/', function () {
-    return redirect()->route('home');
-});
+// Route::get('/', function () {
+//     return redirect()->route('home');
+// });
 
 Route::prefix('{languageCode}')->name('localized.')->where(['languageCode' => 'en|bn'])->group(function () {
     Route::prefix('sitemaps')->name('sitemaps.')->middleware(['xml.response'])->group(function () {
@@ -618,7 +623,10 @@ Route::prefix('site')->name('site.')->group(function () {
     Route::get('languages/{code}', [SiteController::class, 'language'])->name('language');
     Route::get('defalult-language', [SiteController::class, 'defaultLanguage'])->name('default-language');
 
-    Route::get('setting-themes', [SiteController::class, 'settingThemes'])->name('setting-themes');
+    Route::prefix('setting')->name('setting.')->group(function () {
+        Route::get('theme', [SiteController::class, 'themeSetting'])->name('theme');
+    });
+
     Route::get('languages', [SiteController::class, 'languages'])->name('languages');
     Route::get('google-ads', [SiteController::class, 'getGoogleAd'])->name('google-ads');
 
