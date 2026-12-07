@@ -65,8 +65,8 @@ class LocationService
 
         $query = Location::query()
             ->with([
-                'parent:id,name,slug,name_tree,slug_tree',
-                'category:id,name,slug,name_tree,slug_tree',
+                'parent',
+                'category',
             ]);
 
         if ($request->filled('created_by_id')) {

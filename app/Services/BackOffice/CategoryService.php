@@ -65,7 +65,8 @@ class CategoryService
 
         $query = Category::query()
                             ->with([
-                                'parent:id,name,slug,name_tree,slug_tree'
+                                'language',
+                                'parent'
                             ]);
 
         if ($request->filled('created_by_id')) {
@@ -97,7 +98,6 @@ class CategoryService
                 'seo_title',
             ], 'like', $likeSearch);
         }
-
         return $query->orderByDesc('id')
             ->paginate($perPage)
             ->appends($request->all());
