@@ -538,7 +538,7 @@ Route::prefix('{languageCode}')->name('localized.')->where(['languageCode' => 'e
 
     Route::middleware(['response.cache:30,public,15,etag'])->group(function () {
 
-        Route::get('home', [PageController::class, 'localizedHome'])->name('home');
+        Route::get('/', [PageController::class, 'localizedHome'])->name('home');
         Route::prefix('home')->name('home.')->group(function () {
             Route::get('event/{slug}/news', [PageController::class, 'localizedHomeEventNews'])->name('event-news');
             Route::get('category/{slug}', [PageController::class, 'localizedHomeCategory'])->name('category');
@@ -646,7 +646,8 @@ Route::prefix('site')->name('site.')->group(function () {
 
 Route::middleware(['response.cache:30,public,15,etag'])->group(function () {
 
-    Route::get('home', [PageController::class, 'home'])->name('home');
+    Route::get('/', [PageController::class, 'home'])->name('home');
+
     Route::prefix('home')->name('home.')->group(function () {
         Route::get('event/{slug}/news', [PageController::class, 'homeEventNews'])->name('event-news');
         Route::get('category/{slug}', [PageController::class, 'homeCategory'])->name('category');
