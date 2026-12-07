@@ -7,17 +7,17 @@ use Illuminate\Support\Str;
 
 final class CacheHelper
 {
-    public const RESOURCE_SITE = 'site';
+    public const SCOPE_SITE = 'site';
 
-    public const RESOURCE_LAYOUT = 'layout';
+    public const SCOPE_LAYOUT = 'layout';
 
-    public const RESOURCE_PAGE = 'page';
+    public const SCOPE_PAGE = 'page';
 
-    public const RESOURCE_HOME_PAGE = 'home-page';
+    public const SCOPE_HOME_PAGE = 'home-page';
 
-    public const RESOURCE_FEED = 'feed';
+    public const SCOPE_FEED = 'feed';
 
-    public const RESOURCE_SITEMAP = 'sitemap';
+    public const SCOPE_SITEMAP = 'sitemap';
 
     public const MODEL_PAGE = 'page';
 

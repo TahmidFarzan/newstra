@@ -31,7 +31,7 @@ class CacheServerHelperTest extends TestCase
 
     public function test_canonical_key_can_be_read_written_and_cleared_through_cache_server_helper(): void
     {
-        $key = CacheHelper::key(CacheHelper::RESOURCE_PAGE, CacheHelper::MODEL_PAGE, 'records', ['page' => 1]);
+        $key = CacheHelper::key(CacheHelper::SCOPE_PAGE, CacheHelper::MODEL_PAGE, 'records', ['page' => 1]);
         $tags = CacheHelper::tags([CacheHelper::MODEL_PAGE]);
         $value = ['records' => [1, 2, 3]];
 
@@ -130,6 +130,6 @@ class CacheServerHelperTest extends TestCase
 
         $service = app(NewsCacheService::class);
 
-        $this->assertSame($cachedRecords, $service->getLatestRecord(CacheHelper::RESOURCE_PAGE, $language, 15));
+        $this->assertSame($cachedRecords, $service->getLatestRecord(CacheHelper::SCOPE_PAGE, $language, 15));
     }
 }

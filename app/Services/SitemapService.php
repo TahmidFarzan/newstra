@@ -72,160 +72,160 @@ class SitemapService
 
     public function categoryBySlugTree(Language $language, string $slugTree): Category
     {
-        return $this->categoryCacheService->getRecordBySlugTree(CacheHelper::RESOURCE_SITEMAP, $language, $slugTree, null, );
+        return $this->categoryCacheService->getRecordBySlugTree(CacheHelper::SCOPE_SITEMAP, $language, $slugTree, null, );
     }
 
     public function tag(Language $language, string $slug): Tag
     {
-        return $this->tagCacheService->getRecordBySlug(CacheHelper::RESOURCE_SITEMAP, $language, $slug, null);
+        return $this->tagCacheService->getRecordBySlug(CacheHelper::SCOPE_SITEMAP, $language, $slug, null);
     }
 
     public function locationBySlugTree(Language $language, string $slugTree): Location
     {
-        return $this->locationCacheService->getRecordBySlugTree(CacheHelper::RESOURCE_SITEMAP, $language, $slugTree, null);
+        return $this->locationCacheService->getRecordBySlugTree(CacheHelper::SCOPE_SITEMAP, $language, $slugTree, null);
     }
 
     public function event(Language $language, string $slug): Event
     {
-        return $this->eventCacheService->getRecordBySlug(CacheHelper::RESOURCE_SITEMAP, $language, $slug, null);
+        return $this->eventCacheService->getRecordBySlug(CacheHelper::SCOPE_SITEMAP, $language, $slug, null);
     }
 
     public function contributor(Language $language, string $slug): Contributor
     {
-        return $this->contributorCacheService->getRecordBySlug(CacheHelper::RESOURCE_SITEMAP, $language, $slug, null);
+        return $this->contributorCacheService->getRecordBySlug(CacheHelper::SCOPE_SITEMAP, $language, $slug, null);
     }
 
     public function getCategories(Request $request, Language $language, ): LengthAwarePaginator
     {
 
-        return $this->categoryCacheService->getRecords(CacheHelper::RESOURCE_SITEMAP, $request, $language, );
+        return $this->categoryCacheService->getRecords(CacheHelper::SCOPE_SITEMAP, $request, $language, );
     }
 
     public function getCategoriesLastPageNo(Language $language, ): int
     {
-        return $this->categoryCacheService->getLastPageNo(CacheHelper::RESOURCE_SITEMAP, $language, );
+        return $this->categoryCacheService->getLastPageNo(CacheHelper::SCOPE_SITEMAP, $language, );
     }
 
     public function getTags(Request $request, Language $language, ): LengthAwarePaginator
     {
-        return $this->tagCacheService->getRecords(CacheHelper::RESOURCE_SITEMAP, $language, $request, );
+        return $this->tagCacheService->getRecords(CacheHelper::SCOPE_SITEMAP, $language, $request, );
     }
 
     public function getTagsLastPageNo(Language $language, ): int
     {
-        return $this->tagCacheService->getLastPageNo(CacheHelper::RESOURCE_SITEMAP, $language, );
+        return $this->tagCacheService->getLastPageNo(CacheHelper::SCOPE_SITEMAP, $language, );
     }
 
     public function getLocations(Request $request, Language $language, ): LengthAwarePaginator
     {
-        return $this->locationCacheService->getRecords(CacheHelper::RESOURCE_SITEMAP, $request, $language, );
+        return $this->locationCacheService->getRecords(CacheHelper::SCOPE_SITEMAP, $request, $language, );
     }
 
     public function getLocationsLastPageNo(Language $language, ): int
     {
-        return $this->locationCacheService->getLastPageNo(CacheHelper::RESOURCE_SITEMAP, $language, );
+        return $this->locationCacheService->getLastPageNo(CacheHelper::SCOPE_SITEMAP, $language, );
     }
 
     public function getEvents(Request $request, Language $language, ): LengthAwarePaginator
     {
-        return $this->eventCacheService->getRecords(CacheHelper::RESOURCE_SITEMAP, $request, $language, );
+        return $this->eventCacheService->getRecords(CacheHelper::SCOPE_SITEMAP, $request, $language, );
     }
 
     public function getEventsLastPageNo(Language $language, ): int
     {
-        return $this->eventCacheService->getLastPageNo(CacheHelper::RESOURCE_SITEMAP, $language, );
+        return $this->eventCacheService->getLastPageNo(CacheHelper::SCOPE_SITEMAP, $language, );
     }
 
     public function getContributors(Request $request, Language $language, ): LengthAwarePaginator
     {
-        return $this->contributorCacheService->getRecords(CacheHelper::RESOURCE_SITEMAP, $request, $language, );
+        return $this->contributorCacheService->getRecords(CacheHelper::SCOPE_SITEMAP, $request, $language, );
     }
 
     public function getContributorsLastPageNo(Language $language, ): int
     {
-        return $this->contributorCacheService->getLastPageNo(CacheHelper::RESOURCE_SITEMAP, $language, );
+        return $this->contributorCacheService->getLastPageNo(CacheHelper::SCOPE_SITEMAP, $language, );
     }
 
     public function latestNews(Language $language, ): Collection
     {
-        return $this->newsCacheService->getLatestRecord(CacheHelper::RESOURCE_SITEMAP, $language, null, false, $this->cachedTTL);
+        return $this->newsCacheService->getLatestRecord(CacheHelper::SCOPE_SITEMAP, $language, null, false, $this->cachedTTL);
     }
 
     public function getNews(Request $request, Language $language, ): Collection
     {
-        return $this->newsCacheService->getRecordsLimit(CacheHelper::RESOURCE_SITEMAP, $language, $request);
+        return $this->newsCacheService->getRecordsLimit(CacheHelper::SCOPE_SITEMAP, $language, $request);
     }
 
     public function getNewsLastPageNo(Language $language, ): int
     {
-        return $this->newsCacheService->getLastPageNo(CacheHelper::RESOURCE_SITEMAP, $language, );
+        return $this->newsCacheService->getLastPageNo(CacheHelper::SCOPE_SITEMAP, $language, );
     }
 
     public function getCategoryNews(Request $request, Language $language, Category $category, ): Collection
     {
-        return $this->newsCacheService->getRecordsLimit(CacheHelper::RESOURCE_SITEMAP, $language, $request, $category);
+        return $this->newsCacheService->getRecordsLimit(CacheHelper::SCOPE_SITEMAP, $language, $request, $category);
     }
 
     public function getCategoryNewsLastPageNo(Request $request, Language $language, Category $category): int
     {
-        return $this->newsCacheService->getLastPageNoByFilter(CacheHelper::RESOURCE_SITEMAP, $language, $request, $category);
+        return $this->newsCacheService->getLastPageNoByFilter(CacheHelper::SCOPE_SITEMAP, $language, $request, $category);
     }
 
     public function getLocationNews(Request $request, Language $language, Location $location): Collection
     {
-        return $this->newsCacheService->getRecordsLimit(CacheHelper::RESOURCE_SITEMAP, $language, $request, $location);
+        return $this->newsCacheService->getRecordsLimit(CacheHelper::SCOPE_SITEMAP, $language, $request, $location);
     }
 
     public function getLocationNewsLastPageNo(Request $request, Language $language, Location $location): int
     {
-        return $this->newsCacheService->getLastPageNoByFilter(CacheHelper::RESOURCE_SITEMAP, $language, $request, $location);
+        return $this->newsCacheService->getLastPageNoByFilter(CacheHelper::SCOPE_SITEMAP, $language, $request, $location);
     }
 
     public function getEventNews(Request $request, Language $language, Event $event): Collection
     {
-        return $this->newsCacheService->getRecordsLimit(CacheHelper::RESOURCE_SITEMAP, $language, $request, $event);
+        return $this->newsCacheService->getRecordsLimit(CacheHelper::SCOPE_SITEMAP, $language, $request, $event);
     }
 
     public function getEventNewsLastPageNo(Request $request, Language $language, Event $event): int
     {
-        return $this->newsCacheService->getLastPageNoByFilter(CacheHelper::RESOURCE_SITEMAP, $language, $request, $event);
+        return $this->newsCacheService->getLastPageNoByFilter(CacheHelper::SCOPE_SITEMAP, $language, $request, $event);
     }
 
     public function getContributorNews(Request $request, Language $language, Contributor $contributor): Collection
     {
-        return $this->newsCacheService->getRecordsLimit(CacheHelper::RESOURCE_SITEMAP, $language, $request, $contributor);
+        return $this->newsCacheService->getRecordsLimit(CacheHelper::SCOPE_SITEMAP, $language, $request, $contributor);
     }
 
     public function getContributorNewsLastPageNo(Request $request, Language $language, Contributor $contributor): int
     {
-        return $this->newsCacheService->getLastPageNoByFilter(CacheHelper::RESOURCE_SITEMAP, $language, $request, $contributor);
+        return $this->newsCacheService->getLastPageNoByFilter(CacheHelper::SCOPE_SITEMAP, $language, $request, $contributor);
     }
 
     public function getTagNews(Request $request, Language $language, Tag $tag): Collection
     {
-        return $this->newsCacheService->getRecordsLimit(CacheHelper::RESOURCE_SITEMAP, $language, $request, $tag);
+        return $this->newsCacheService->getRecordsLimit(CacheHelper::SCOPE_SITEMAP, $language, $request, $tag);
     }
 
     public function getTagNewsLastPageNo(Request $request, Language $language, Tag $tag): int
     {
-        return $this->newsCacheService->getLastPageNoByFilter(CacheHelper::RESOURCE_SITEMAP, $language, $request, $tag);
+        return $this->newsCacheService->getLastPageNoByFilter(CacheHelper::SCOPE_SITEMAP, $language, $request, $tag);
     }
 
     public function getPages(Request $request, Language $language, ): LengthAwarePaginator
     {
-        return $this->pageCacheService->getRecords(CacheHelper::RESOURCE_SITEMAP, $request, $language);
+        return $this->pageCacheService->getRecords(CacheHelper::SCOPE_SITEMAP, $request, $language);
     }
 
     public function getPagesLastPageNo(Language $language, ): int
     {
-        return $this->pageCacheService->getLastPageNo(CacheHelper::RESOURCE_SITEMAP, $language);
+        return $this->pageCacheService->getLastPageNo(CacheHelper::SCOPE_SITEMAP, $language);
     }
 
     public function cachedLatestNews(){
-        return $this->newsCacheService->cachedLatestNews(CacheHelper::RESOURCE_SITEMAP, false, $this->cachedTTL);
+        return $this->newsCacheService->cachedLatestNews(CacheHelper::SCOPE_SITEMAP, false, $this->cachedTTL);
     }
 
     public function clearLatestNews(){
-        return $this->newsCacheService->clearLatestNews(CacheHelper::RESOURCE_SITEMAP, false);
+        return $this->newsCacheService->clearLatestNews(CacheHelper::SCOPE_SITEMAP, false);
     }
 }
