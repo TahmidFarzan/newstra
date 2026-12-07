@@ -3,11 +3,23 @@ namespace App\Observers;
 
 
 use App\Models\Location;
+use App\Helpers\CacheServerHelper;
+use App\Helpers\CacheHelper;
 use Illuminate\Support\Str;
 use App\Jobs\DeleteLocationRelationsJob;
 
 class LocationObserver
 {
+    public function saved(Location $location): void
+    {
+        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_LOCATION]));
+    }
+
+    public function deleted(Location $location): void
+    {
+        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_LOCATION]));
+    }
+
     public function creating(Location $location): void
     {
         $this->treeUpdate($location);
@@ -21,6 +33,10 @@ class LocationObserver
     public function deleting(Location $location): void
     {
         DeleteLocationRelationsJob::dispatchSync($location->id);
+    }
+
+    public function created(Location $location): void
+    {
     }
 
     private function treeUpdate(Location $location)

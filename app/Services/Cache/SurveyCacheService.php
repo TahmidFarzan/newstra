@@ -12,10 +12,6 @@ class SurveyCacheService
 {
     private int $cachedTTL = 300;
 
-    private string $mainTag = CacheHelper::TAG_SURVEY;
-
-    private string $secondKey = CacheHelper::KEY_SURVEY;
-
     public function isConnected(): bool
     {
         return CacheServerHelper::isConnected();
@@ -23,7 +19,7 @@ class SurveyCacheService
 
     public function clearCached(): void
     {
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_PAGE]);
+        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_SURVEY]));
     }
 
     private function dbSurveyBySlug(Language $language, string $slug, ): Survey
@@ -74,14 +70,14 @@ class SurveyCacheService
 
     public function getSurveyBySlug(string $key, Language $language, string $slug, ?int $cachedTTL = null): Survey
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlug($key, $this->secondKey, $slug, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_SURVEY, 'survey-by-slug', [
+            'language' => $language->id,
+            'slug' => $slug,
+        ]);
 
         $record = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_SURVEY, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_SURVEY_QUESTION, CacheHelper::MODEL_SURVEY_QUESTION_RESULT])
         );
 
         if (! $record) {
@@ -91,10 +87,7 @@ class SurveyCacheService
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_SURVEY, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_SURVEY_QUESTION, CacheHelper::MODEL_SURVEY_QUESTION_RESULT])
             );
         }
 
@@ -103,14 +96,14 @@ class SurveyCacheService
 
     public function getRecordsByDate(string $key, Language $language, string $nowDate, ?int $cachedTTL = null): Collection
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSurveysByDate($key, $this->secondKey, $nowDate, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_SURVEY, 'surveys-by-date', [
+            'date' => $nowDate,
+            'language' => $language->id,
+        ]);
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_SURVEY, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_SURVEY_QUESTION, CacheHelper::MODEL_SURVEY_QUESTION_RESULT])
         );
 
         if (! $records) {
@@ -120,10 +113,7 @@ class SurveyCacheService
                 $cacheKey,
                 $records,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_SURVEY, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_SURVEY_QUESTION, CacheHelper::MODEL_SURVEY_QUESTION_RESULT])
             );
         }
 
@@ -132,14 +122,15 @@ class SurveyCacheService
 
     public function getSurveyQuestionByQuestion(string $key, Language $language, Survey $survey, string $slug, ?int $cachedTTL = null): SurveyQuestion
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSurveyQuestionBySlugForSurvey($key, $this->secondKey, $survey, $slug, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_SURVEY, 'question-by-slug-for-survey', [
+            'language' => $language->id,
+            'slug' => $slug,
+            'survey' => $survey->id,
+        ]);
 
         $record = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_SURVEY, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_SURVEY_QUESTION])
         );
 
         if (! $record) {
@@ -149,10 +140,7 @@ class SurveyCacheService
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_SURVEY, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_SURVEY_QUESTION])
             );
         }
 

@@ -1,6 +1,7 @@
 <?php
 namespace App\Models;
 
+
 use App\Helpers\SystemHelper;
 use App\Observers\LocationObserver;
 use App\Policies\LocationPolicy;

@@ -11,8 +11,6 @@ use Illuminate\Support\Collection;
 class SettingCacheService
 {
     private int $cachedTTL = 300;
-    private string $mainTag = CacheHelper::TAG_SETTING;
-    private string $secondKey = CacheHelper::KEY_SETTING;
 
     public function isConnected(): bool
     {
@@ -21,7 +19,7 @@ class SettingCacheService
 
     public function clearCached(): void
     {
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_PAGE]);
+        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_SETTING]));
     }
 
     private function dbSettings(): Collection
@@ -65,14 +63,11 @@ class SettingCacheService
 
     public function getSettings(string $key, ?int $cachedTTL = null): Collection
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSettings($key, $this->secondKey);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_SETTING, 'all');
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_SETTING])
         );
 
         if (! $records) {
@@ -82,10 +77,7 @@ class SettingCacheService
                 $cacheKey,
                 $records,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_SETTING])
             );
         }
 
@@ -94,14 +86,13 @@ class SettingCacheService
 
     public function getSettingByName(string $key, string $name, ?int $cachedTTL = null): Setting
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordByName($key, $this->secondKey, $name);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_SETTING, 'by-name', [
+            'name' => $name,
+        ]);
 
         $record = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_SETTING])
         );
 
         if (! $record) {
@@ -111,10 +102,7 @@ class SettingCacheService
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_SETTING])
             );
         }
 
@@ -125,14 +113,13 @@ class SettingCacheService
     {
         $fullOptionKey = 'setting-by:' . SettingHelper::NAME_THEME_SETTING . ':option-key-by:' . SettingHelper::THEME_OPTION_KEY_GOOGLE_AD;
 
-        $cacheKey = CacheHelper::cacheKeyGenerateData($key, $this->secondKey, $fullOptionKey);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_SETTING, 'by-option-key', [
+            'option_key' => $fullOptionKey,
+        ]);
 
         $data = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_SETTING])
         );
 
         if (! $data) {
@@ -145,10 +132,7 @@ class SettingCacheService
                 $cacheKey,
                 $data,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_SETTING])
             );
         }
 

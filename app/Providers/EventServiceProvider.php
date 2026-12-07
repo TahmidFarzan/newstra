@@ -5,9 +5,11 @@ use App\Events\MediaUpdatedEvent;
 use App\Listeners\MediaCreatedListener;
 use App\Listeners\MediaUpdatedListener;
 use App\Observers\ActivityObserver;
+use App\Observers\MediaObserver;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Activitylog\Models\Activity;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Spatie\MediaLibrary\MediaCollections\Events\MediaHasBeenAddedEvent;
 
 class EventServiceProvider extends ServiceProvider
@@ -29,5 +31,6 @@ class EventServiceProvider extends ServiceProvider
             [MediaUpdatedListener::class, 'handle']
         );
         Activity::observe(ActivityObserver::class);
+        Media::observe(MediaObserver::class);
     }
 }

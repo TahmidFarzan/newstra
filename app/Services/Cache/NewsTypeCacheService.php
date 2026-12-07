@@ -13,9 +13,6 @@ class NewsTypeCacheService
     private int $perPage   = 5000;
     private int $cachedTTL = 86400;
 
-    private string $mainTag   = CacheHelper::TAG_NEWS_TYPE;
-    private string $secondKey = CacheHelper::KEY_NEWS_TYPE;
-
     public function isConnected(): bool
     {
         return CacheServerHelper::isConnected();
@@ -23,9 +20,7 @@ class NewsTypeCacheService
 
     public function clearCached(): void
     {
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_PAGE]);
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_SITEMAP]);
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_FEED]);
+        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_NEWS_TYPE]));
     }
 
     private function getPerPage(int | null $perPage = null): int
@@ -55,11 +50,13 @@ class NewsTypeCacheService
 
     public function getLastPageNo(string $key, int | null $perPage = null, int | null $cachedTTL = null): int
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateForLastPageNo($key, $this->secondKey);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_NEWS_TYPE, 'last-page', [
+            'per_page' => $perPage ?? $this->perPage,
+        ]);
 
         $lastPage = CacheServerHelper::getCachedData(
             $cacheKey,
-            [$this->mainTag, $key]
+            CacheHelper::tags([CacheHelper::MODEL_NEWS_TYPE])
         );
 
         if ($lastPage === null) {
@@ -69,7 +66,7 @@ class NewsTypeCacheService
                 $cacheKey,
                 $lastPage,
                 $cachedTTL ?? $this->cachedTTL,
-                [$this->mainTag, $key]
+                CacheHelper::tags([CacheHelper::MODEL_NEWS_TYPE])
             );
         }
 
@@ -78,11 +75,13 @@ class NewsTypeCacheService
 
     public function getRecords(string $key, Request $request, int | null $cachedTTL = null): LengthAwarePaginator
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateForRecordsRequestWithoutLanguage($key, $this->secondKey, $request);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_NEWS_TYPE, 'records', [
+            'request' => CacheHelper::requestFingerprint($request, only: ['page', 'per_page']),
+        ]);
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
-            [$this->mainTag, $key]
+            CacheHelper::tags([CacheHelper::MODEL_NEWS_TYPE])
         );
 
         if ($records === null) {
@@ -92,7 +91,7 @@ class NewsTypeCacheService
                 $cacheKey,
                 $records,
                 $cachedTTL ?? $this->cachedTTL,
-                [$this->mainTag, $key]
+                CacheHelper::tags([CacheHelper::MODEL_NEWS_TYPE])
             );
         }
 
@@ -101,14 +100,13 @@ class NewsTypeCacheService
 
     public function getRecordById(string $key, int | string $id, int | null $cachedTTL = null): NewsType
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlugWithoutLanguage($key, $this->secondKey, $id);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_NEWS_TYPE, 'record-by-id', [
+            'identity' => (string) $id,
+        ]);
 
         $record = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_NEWS_TYPE])
         );
 
         if (! $record) {
@@ -118,10 +116,7 @@ class NewsTypeCacheService
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_NEWS_TYPE])
             );
         }
 
@@ -130,14 +125,13 @@ class NewsTypeCacheService
 
     public function getRecordBySlug(string $key, string $slug, int | null $cachedTTL = null): NewsType
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlugWithoutLanguage($key, $this->secondKey, $slug);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_NEWS_TYPE, 'record-by-slug', [
+            'identity' => $slug,
+        ]);
 
         $record = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_NEWS_TYPE])
         );
 
         if (! $record) {
@@ -147,10 +141,7 @@ class NewsTypeCacheService
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_NEWS_TYPE])
             );
         }
 

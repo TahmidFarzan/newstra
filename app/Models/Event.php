@@ -1,6 +1,7 @@
 <?php
 namespace App\Models;
 
+
 use App\Helpers\MediaHelper;
 use App\Observers\EventObserver;
 use App\Policies\EventPolicy;

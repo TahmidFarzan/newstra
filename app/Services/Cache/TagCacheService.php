@@ -18,10 +18,6 @@ class TagCacheService
 
     private int $cachedTTL = 86400;
 
-    private string $mainTag = CacheHelper::TAG_TAG;
-
-    private string $secondKey = CacheHelper::KEY_TAG;
-
     public function isConnected(): bool
     {
         return CacheServerHelper::isConnected();
@@ -29,9 +25,7 @@ class TagCacheService
 
     public function clearCached(): void
     {
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_PAGE]);
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_SITEMAP]);
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_FEED]);
+        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_TAG]));
     }
 
     private function getPerPage(?int $perPage = null): int
@@ -96,11 +90,14 @@ class TagCacheService
 
     public function getLastPageNo(string $key, Language $language, ?int $perPage = null, ?int $cachedTTL = null): int
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateForLastPageNo($key, $this->secondKey, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_TAG, 'last-page', [
+            'language' => $language->id,
+            'per_page' => $perPage ?? $this->perPage,
+        ]);
 
         $lastPage = CacheServerHelper::getCachedData(
             $cacheKey,
-            [$this->mainTag, $key]
+            CacheHelper::tags([CacheHelper::MODEL_TAG, CacheHelper::MODEL_LANGUAGE])
         );
 
         if ($lastPage === null) {
@@ -110,7 +107,7 @@ class TagCacheService
                 $cacheKey,
                 $lastPage,
                 $cachedTTL ?? $this->cachedTTL,
-                [$this->mainTag, $key]
+                CacheHelper::tags([CacheHelper::MODEL_TAG, CacheHelper::MODEL_LANGUAGE])
             );
         }
 
@@ -119,11 +116,14 @@ class TagCacheService
 
     public function getRecords(string $key, Language $language, Request $request,  ?int $cachedTTL = null): LengthAwarePaginator
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateForRecordsRequest($key, $this->secondKey, $request, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_TAG, 'records', [
+            'language' => $language->id,
+            'request' => CacheHelper::requestFingerprint($request, only: ['page', 'per_page']),
+        ]);
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
-            [$this->mainTag, $key]
+            CacheHelper::tags([CacheHelper::MODEL_TAG, CacheHelper::MODEL_LANGUAGE])
         );
 
         if ($records === null) {
@@ -133,7 +133,7 @@ class TagCacheService
                 $cacheKey,
                 $records,
                 $cachedTTL ?? $this->cachedTTL,
-                [$this->mainTag, $key]
+                CacheHelper::tags([CacheHelper::MODEL_TAG, CacheHelper::MODEL_LANGUAGE])
             );
         }
 
@@ -142,11 +142,14 @@ class TagCacheService
 
     public function getRecordsLimitForTrend(string $key, Language $language, ?int $perPage = null, ?int $cachedTTL = null): Collection
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateForRecordsLimitForTrend($key, $this->secondKey, $language, $perPage);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_TAG, 'records-for-trend', [
+            'language' => $language->id,
+            'per_page' => $perPage,
+        ]);
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
-            [$this->mainTag, $key]
+            CacheHelper::tags([CacheHelper::MODEL_TAG, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_TREND])
         );
 
         if ($records === null) {
@@ -156,7 +159,7 @@ class TagCacheService
                 $cacheKey,
                 $records,
                 $cachedTTL ?? $this->cachedTTL,
-                [$this->mainTag, $key]
+                CacheHelper::tags([CacheHelper::MODEL_TAG, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_TREND])
             );
         }
 
@@ -165,14 +168,14 @@ class TagCacheService
 
     public function getRecordById(string $key, Language $language, int|string $id,  ?int $cachedTTL = null): Tag
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlug($key, $this->secondKey, $id, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_TAG, 'record-by-id', [
+            'identity' => (string) $id,
+            'language' => $language->id,
+        ]);
 
         $record = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_TAG, CacheHelper::MODEL_LANGUAGE])
         );
 
         if (! $record) {
@@ -182,10 +185,7 @@ class TagCacheService
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_TAG, CacheHelper::MODEL_LANGUAGE])
             );
         }
 
@@ -194,14 +194,14 @@ class TagCacheService
 
     public function getRecordBySlug(string $key, Language $language, string $slug,?int $cachedTTL = null): Tag
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlug($key, $this->secondKey, $slug, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_TAG, 'record-by-slug', [
+            'identity' => $slug,
+            'language' => $language->id,
+        ]);
 
         $record = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_TAG, CacheHelper::MODEL_LANGUAGE])
         );
 
         if (! $record) {
@@ -211,10 +211,7 @@ class TagCacheService
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_TAG, CacheHelper::MODEL_LANGUAGE])
             );
         }
 

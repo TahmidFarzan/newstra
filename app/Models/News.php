@@ -1,6 +1,7 @@
 <?php
 namespace App\Models;
 
+
 use App\Helpers\MediaHelper;
 use App\Observers\NewsObserver;
 use App\Policies\NewsPolicy;

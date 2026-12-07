@@ -1,6 +1,10 @@
 <?php
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+
+use App\Observers\LanguageObserver;
+
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -21,6 +25,7 @@ use Spatie\Sluggable\SlugOptions;
         'name', 'code', "locale",'slug',
         'detail', 'created_by_id',"is_default"
     ])]
+#[ObservedBy([LanguageObserver::class])]
 class Language extends Model
 {
     use HasFactory, LogsActivity, HasSlug;

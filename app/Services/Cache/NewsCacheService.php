@@ -20,7 +20,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection as SupportCollection;
-use Illuminate\Support\Str;
 
 class NewsCacheService
 {
@@ -29,10 +28,6 @@ class NewsCacheService
     private int $limit = 1000;
 
     private int $cachedTTL = 86400;
-
-    private string $mainTag = CacheHelper::TAG_NEWS;
-
-    private string $secondKey = CacheHelper::KEY_NEWS;
 
     private CategoryCacheService $categoryCacheService;
 
@@ -51,14 +46,55 @@ class NewsCacheService
 
     public function clearCached(): void
     {
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_PAGE]);
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_SITEMAP]);
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_FEED]);
+        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_NEWS]));
     }
 
     private function perPage(?int $perPage = null): int
     {
         return $perPage ?? $this->perPage;
+    }
+
+    private function cacheTags(bool $includeRelationships = true, array $dependencies = []): array
+    {
+        $tags = [
+            CacheHelper::MODEL_NEWS,
+            CacheHelper::MODEL_LANGUAGE,
+        ];
+
+        if ($includeRelationships) {
+            $tags = array_merge($tags, [
+                CacheHelper::MODEL_CATEGORY,
+                CacheHelper::MODEL_CONTRIBUTOR,
+                CacheHelper::MODEL_EVENT,
+                CacheHelper::MODEL_LOCATION,
+                CacheHelper::MODEL_NEWS_TYPE,
+                CacheHelper::MODEL_TAG,
+                CacheHelper::MODEL_TREND,
+                CacheHelper::MODEL_NEWS_PLACEMENT,
+                CacheHelper::MODEL_MEDIA,
+            ]);
+        }
+
+        return CacheHelper::tags(array_merge($tags, $dependencies));
+    }
+
+    private function filterRequestFingerprint(Request $request, array $parameters, NewsType | Category | Tag | Contributor | Event | Location | null $filterModel = null): ?string
+    {
+        $modelParameter = match (true) {
+            $filterModel instanceof NewsType => 'news_type_id',
+            $filterModel instanceof Category => 'category_id',
+            $filterModel instanceof Event => 'event_id',
+            $filterModel instanceof Location => 'location_id',
+            $filterModel instanceof Tag => 'tag_id',
+            $filterModel instanceof Contributor => 'contributor_id',
+            default => null,
+        };
+
+        if ($modelParameter !== null && $filterModel?->id) {
+            $parameters = array_values(array_diff($parameters, [$modelParameter]));
+        }
+
+        return CacheHelper::requestFingerprint($request, only: $parameters);
     }
 
     private function dbRecordsGeneralQuery(Language $language): Builder
@@ -110,7 +146,7 @@ class NewsCacheService
             $categoryIds = [$categoryId];
 
             $category = $this->categoryCacheService->getRecordById(
-                $this->secondKey,
+                CacheHelper::MODEL_NEWS,
                 $language,
                 $categoryId,
 
@@ -148,7 +184,7 @@ class NewsCacheService
             $locationIds = [$locationId];
 
             $location = $this->locationCacheService->getRecordById(
-                $this->secondKey,
+                CacheHelper::MODEL_NEWS,
                 $language,
                 $locationId,
                 $this->cachedTTL
@@ -239,7 +275,7 @@ class NewsCacheService
             $categoryIds = [$categoryId];
 
             $category = $this->categoryCacheService->getRecordById(
-                $this->secondKey,
+                CacheHelper::MODEL_NEWS,
                 $language,
                 $categoryId,
 
@@ -277,7 +313,7 @@ class NewsCacheService
             $locationIds = [$locationId];
 
             $location = $this->locationCacheService->getRecordById(
-                $this->secondKey,
+                CacheHelper::MODEL_NEWS,
                 $language,
                 $locationId,
 
@@ -492,7 +528,7 @@ class NewsCacheService
             $categoryIds = [$categoryId];
 
             $category = $this->categoryCacheService->getRecordById(
-                $this->secondKey,
+                CacheHelper::MODEL_NEWS,
                 $categoryId,
                 $language,
                 $this->cachedTTL
@@ -529,7 +565,7 @@ class NewsCacheService
             $locationIds = [$locationId];
 
             $location = $this->locationCacheService->getRecordById(
-                $this->secondKey,
+                CacheHelper::MODEL_NEWS,
                 $locationId,
                 $language,
                 $this->cachedTTL
@@ -638,12 +674,11 @@ class NewsCacheService
 
     public function getLastPageNo(string $cacheKey, Language $language, ?int $perPage = null, ?int $cachedTTL = null): int
     {
-        $tags = [
-            $cacheKey,
-            $this->mainTag,
-            $language->code,
-        ];
-        $cacheKey = CacheHelper::cacheKeyGenerateForLastPageNo($cacheKey, $this->secondKey, $language);
+        $tags = $this->cacheTags(false);
+        $cacheKey = CacheHelper::key($cacheKey, CacheHelper::MODEL_NEWS, 'last-page', [
+            'language' => $language->id,
+            'per_page' => $perPage ?? $this->perPage,
+        ]);
 
         $lastPage = CacheServerHelper::getCachedData(
             $cacheKey,
@@ -666,18 +701,22 @@ class NewsCacheService
 
     public function getLastPageNoByFilter(string $cacheKey, Language $language, ?Request $request = null, NewsType | Category | Tag | Contributor | Event | Location | null $filterModel = null, ?int $perPage = null, ?int $cachedTTL = null): int
     {
-        $tags = [
-            $cacheKey,
-            $this->mainTag,
-            $language->code,
-        ];
-        if ($filterModel) {
-            $modelName = class_basename($filterModel);
-
-            $tags[] = Str::slug($modelName) . ':' . Str::slug($filterModel->name);
-        }
-
-        $cacheKey = CacheHelper::cacheKeyGenerateForLastPageNoByFilter($cacheKey, $this->secondKey, $request, $filterModel, $language);
+        $request ??= request();
+        $tags = $this->cacheTags();
+        $cacheKey = CacheHelper::key($cacheKey, CacheHelper::MODEL_NEWS, 'last-page-by-filter', [
+            'filter_model' => $filterModel ? class_basename($filterModel) : null,
+            'filter_id' => $filterModel?->id,
+            'language' => $language->id,
+            'per_page' => $request->input('per_page', $perPage ?? $this->perPage),
+            'request' => $this->filterRequestFingerprint($request, [
+                'news_type_id',
+                'category_id',
+                'event_id',
+                'location_id',
+                'tag_id',
+                'contributor_id',
+            ], $filterModel),
+        ]);
 
         $lastPage = CacheServerHelper::getCachedData(
             $cacheKey,
@@ -700,18 +739,30 @@ class NewsCacheService
 
     public function getRecords(string $cacheKey, Language $language, ?Request $request = null, NewsType | Category | Tag | Contributor | Event | Location | null $filterModel = null, ?int $perPage = null, ?int $cachedTTL = null, bool $isCursorPaginate = false): LengthAwarePaginator | CursorPaginator
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateForNews($cacheKey, $this->secondKey, $request, $filterModel, $language, $perPage);
+        $request ??= request();
+        $requestFingerprint = $isCursorPaginate
+            ? CacheHelper::requestFingerprint($request)
+            : $this->filterRequestFingerprint($request, [
+                'page',
+                'per_page',
+                'news_type_id',
+                'category_id',
+                'event_id',
+                'location_id',
+                'tag_id',
+                'contributor_id',
+            ], $filterModel);
 
-        $tags = [
-            $cacheKey,
-            $this->mainTag,
-            $language->code,
-        ];
-        if ($filterModel) {
-            $modelName = class_basename($filterModel);
+        $cacheKey = CacheHelper::key($cacheKey, CacheHelper::MODEL_NEWS, 'records', [
+            'cursor_paginate' => $isCursorPaginate,
+            'filter_model' => $filterModel ? class_basename($filterModel) : null,
+            'filter_id' => $filterModel?->id,
+            'language' => $language->id,
+            'per_page' => $request->input('per_page', $perPage ?? $this->perPage),
+            'request' => $requestFingerprint,
+        ]);
 
-            $tags[] = Str::slug($modelName) . ':' . Str::slug($filterModel->name);
-        }
+        $tags = $this->cacheTags();
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
@@ -734,18 +785,22 @@ class NewsCacheService
 
     public function getRecordsLimit(string $cacheKey, Language $language, ?Request $request = null, NewsType | Category | Tag | Contributor | Event | Location | null $filterModel = null, int $limit = 4, ?int $cachedTTL = null): SupportCollection
     {
-        $tags = [
-            $cacheKey,
-            $this->mainTag,
-            $language->code,
-        ];
-        if ($filterModel) {
-            $modelName = class_basename($filterModel);
-
-            $tags[] = Str::slug($modelName) . ':' . Str::slug($filterModel->name);
-        }
-
-        $cacheKey = CacheHelper::cacheKeyGenerateForRecordByLimit($cacheKey, $this->secondKey, $filterModel, $request, $language, $limit);
+        $request ??= request();
+        $tags = $this->cacheTags();
+        $cacheKey = CacheHelper::key($cacheKey, CacheHelper::MODEL_NEWS, 'records-limit', [
+            'filter_model' => $filterModel ? class_basename($filterModel) : null,
+            'filter_id' => $filterModel?->id,
+            'language' => $language->id,
+            'limit' => $limit,
+            'request' => $this->filterRequestFingerprint($request, [
+                'news_type_id',
+                'category_id',
+                'event_id',
+                'location_id',
+                'tag_id',
+                'contributor_id',
+            ], $filterModel),
+        ]);
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
@@ -768,12 +823,14 @@ class NewsCacheService
 
     public function getRecordsLimitAccrodingNewsPlacement(string $cacheKey, Language $language, ?string $pageName = null, ?string $pageSection = null, ?Category $category = null, int $limit = 4, ?int $cachedTTL = null): SupportCollection
     {
-        $tags = [
-            $cacheKey,
-            $this->mainTag,
-            $language->code,
-        ];
-        $cacheKey = CacheHelper::cacheKeyGenerateForRecordByLimitAccrodingNewsPlacement($cacheKey, $this->secondKey, $pageName, $pageSection, $category, $limit, $language);
+        $tags = $this->cacheTags();
+        $cacheKey = CacheHelper::key($cacheKey, CacheHelper::MODEL_NEWS, 'records-by-placement', [
+            'category' => $category?->id,
+            'language' => $language->id,
+            'limit' => $limit,
+            'page' => $pageName,
+            'page_section' => $pageSection,
+        ]);
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
@@ -796,12 +853,13 @@ class NewsCacheService
 
     public function getLatestRecord(string $cacheKey, Language $language, ?int $limit = null, bool $isCursorPaginate = false, ?int $cachedTTL = null): SupportCollection | CursorPaginator
     {
-        $tags = [
-            $cacheKey,
-            $this->mainTag,
-            $language->code,
-        ];
-        $cacheKey = CacheHelper::cacheKeyGenerateForLatest($cacheKey, $this->secondKey, $language, $isCursorPaginate);
+        $tags = $this->cacheTags();
+        $cacheKey = CacheHelper::key($cacheKey, CacheHelper::MODEL_NEWS, 'latest', [
+            'cursor_paginate' => $isCursorPaginate,
+            'language' => $language->id,
+            'limit' => $limit ?? $this->limit,
+            'request' => $isCursorPaginate ? CacheHelper::requestFingerprint(request()) : null,
+        ]);
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
@@ -824,12 +882,11 @@ class NewsCacheService
 
     public function getPopulerRecord(string $cacheKey, Language $language, ?int $limit = null, ?int $cachedTTL = null): SupportCollection
     {
-        $tags = [
-            $cacheKey,
-            $this->mainTag,
-            $language->code,
-        ];
-        $cacheKey = CacheHelper::cacheKeyGenerateForPopuler($cacheKey, $this->secondKey, $language);
+        $tags = CacheHelper::tags(array_merge($this->cacheTags(), [CacheHelper::TAG_NEWS_POPULAR]));
+        $cacheKey = CacheHelper::key($cacheKey, CacheHelper::MODEL_NEWS, 'popular', [
+            'language' => $language->id,
+            'limit' => $limit ?? $this->limit,
+        ]);
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
@@ -852,12 +909,11 @@ class NewsCacheService
 
     public function getRecordBySlug(string $cacheKey, Language $language, string $slug, ?int $cachedTTL = null): News
     {
-        $tags = [
-            $cacheKey,
-            $this->mainTag,
-            $language->code,
-        ];
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlug($cacheKey, $this->secondKey, $slug, $language);
+        $tags = $this->cacheTags();
+        $cacheKey = CacheHelper::key($cacheKey, CacheHelper::MODEL_NEWS, 'record-by-slug', [
+            'language' => $language->id,
+            'slug' => $slug,
+        ]);
 
         $record = CacheServerHelper::getCachedData(
             $cacheKey,
@@ -880,12 +936,11 @@ class NewsCacheService
 
     public function getRecordById(string $cacheKey, Language $language, string $id, ?int $cachedTTL = null): News
     {
-        $tags = [
-            $cacheKey,
-            $this->mainTag,
-            $language->code,
-        ];
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordById($cacheKey, $this->secondKey, $id, $language);
+        $tags = $this->cacheTags();
+        $cacheKey = CacheHelper::key($cacheKey, CacheHelper::MODEL_NEWS, 'record-by-id', [
+            'id' => $id,
+            'language' => $language->id,
+        ]);
 
         $record = CacheServerHelper::getCachedData(
             $cacheKey,
@@ -908,12 +963,13 @@ class NewsCacheService
 
     public function getBreakingNews(string $cacheKey, Language $language, ?Request $request = null, int $limit = 10, ?int $cachedTTL = null): CursorPaginator
     {
-        $tags = [
-            $cacheKey,
-            $this->mainTag,
-            $language->code,
-        ];
-        $cacheKey = CacheHelper::cacheKeyGenerateForBreakingNews($cacheKey, $this->secondKey, $request, $language, $limit);
+        $request ??= request();
+        $tags = $this->cacheTags(true, [CacheHelper::MODEL_BREAKING_NEWS]);
+        $cacheKey = CacheHelper::key($cacheKey, CacheHelper::MODEL_NEWS, 'breaking-news', [
+            'language' => $language->id,
+            'per_page' => $limit,
+            'request' => CacheHelper::requestFingerprint($request, only: ['cursor']),
+        ]);
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
@@ -936,14 +992,16 @@ class NewsCacheService
 
     public function cachedLatestNews(string $cacheKey, bool $isCursorPaginate = false, ?int $cachedTTL = null): void
     {
+        $resource = $cacheKey;
         $languages = Language::orderBy("id", "desc")->get();
         foreach ($languages as $language) {
-            $tags = [
-                $cacheKey,
-                $this->mainTag,
-                $language->code,
-            ];
-            $cacheKey = CacheHelper::cacheKeyGenerateForLatest($cacheKey, $this->secondKey, $language, $isCursorPaginate);
+            $tags = $this->cacheTags();
+            $cacheKey = CacheHelper::key($resource, CacheHelper::MODEL_NEWS, 'latest', [
+                'cursor_paginate' => $isCursorPaginate,
+                'language' => $language->id,
+                'limit' => $this->limit,
+                'request' => $isCursorPaginate ? CacheHelper::requestFingerprint(request()) : null,
+            ]);
 
             $records = $this->dbLatest($language, null, $isCursorPaginate);
 
@@ -958,54 +1016,18 @@ class NewsCacheService
 
     public function clearLatestNews(string $cacheKey, bool $isCursorPaginate = false): void
     {
+        $resource = $cacheKey;
         $languages = Language::orderBy("id", "desc")->get();
         foreach ($languages as $language) {
-            $tags = [
-                $cacheKey,
-                $this->mainTag,
-                $language->code,
-            ];
-            $cacheKey = CacheHelper::cacheKeyGenerateForLatest($cacheKey, $this->secondKey, $language, $isCursorPaginate);
+            $tags = $this->cacheTags();
+            $cacheKey = CacheHelper::key($resource, CacheHelper::MODEL_NEWS, 'latest', [
+                'cursor_paginate' => $isCursorPaginate,
+                'language' => $language->id,
+                'limit' => $this->limit,
+                'request' => $isCursorPaginate ? CacheHelper::requestFingerprint(request()) : null,
+            ]);
             CacheServerHelper::clearCached($cacheKey, $tags);
         }
     }
 
-    public function clearCacheByNewsForUpdateNews(News $news)
-    {
-        $pageCacheKey    = CacheHelper::cacheKeyGenerateSingleRecordBySlug(CacheHelper::TAG_PAGE, $this->secondKey, $news->slug, $news->language ?? null);
-        $feedCacheKey    = CacheHelper::cacheKeyGenerateSingleRecordBySlug(CacheHelper::TAG_FEED, $this->secondKey, $news->slug, $news->language ?? null);
-        $sitemapCacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlug(CacheHelper::TAG_SITEMAP, $this->secondKey, $news->slug, $news->language ?? null);
-
-        CacheServerHelper::clearCached($pageCacheKey, [$pageCacheKey, $this->mainTag]);
-        CacheServerHelper::clearCached($feedCacheKey, [$feedCacheKey, $this->mainTag]);
-        CacheServerHelper::clearCached($sitemapCacheKey, [$sitemapCacheKey, $this->mainTag]);
-    }
-
-    public function clearCacheByNewsForNewlyAddedNews(News $news): void
-    {
-        foreach (
-            [
-                $news->category,
-                $news->event,
-                $news->tag,
-                $news->location,
-                $news->contributor,
-            ] as $model
-        ) {
-            if (! $model) {
-                continue;
-            }
-
-            $modelTag = Str::slug(class_basename($model)) . ':' . Str::slug($model->name);
-
-            foreach ([CacheHelper::KEY_PAGE_HOME, CacheHelper::KEY_PAGE] as $cacheKey) {
-                CacheServerHelper::clearCachedByTag([
-                    $cacheKey,
-                    $this->mainTag,
-                    $news->language->code,
-                    $modelTag,
-                ]);
-            }
-        }
-    }
 }

@@ -2,12 +2,24 @@
 namespace App\Observers;
 
 use App\Jobs\DeletePageRelationsJob;
+use App\Helpers\CacheHelper;
+use App\Helpers\CacheServerHelper;
 
 use App\Models\Page;
 use Illuminate\Support\Str;
 
 class PageObserver
 {
+    public function saved(Page $page): void
+    {
+       CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_PAGE]));
+    }
+
+    public function deleted(Page $page): void
+    {
+       CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_PAGE]));
+    }
+
     public function creating(Page $page): void
     {
         $this->treeUpdate($page);

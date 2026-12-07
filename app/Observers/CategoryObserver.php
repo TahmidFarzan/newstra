@@ -3,11 +3,23 @@ namespace App\Observers;
 
 
 use App\Models\Category;
+use App\Helpers\CacheServerHelper;
+use App\Helpers\CacheHelper;
 use Illuminate\Support\Str;
 use App\Jobs\DeleteCategoryRelationsJob;
 
 class CategoryObserver
 {
+    public function saved(Category $category): void
+    {
+        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_CATEGORY]));
+    }
+
+    public function deleted(Category $category): void
+    {
+        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_CATEGORY]));
+    }
+
     public function creating(Category $category): void
     {
         $this->treeUpdate($category);
@@ -25,11 +37,6 @@ class CategoryObserver
 
     public function created(Category $category): void
     {
-    }
-
-    public function deleted(Category $category): void
-    {
-
     }
 
     private function treeUpdate(Category $category)

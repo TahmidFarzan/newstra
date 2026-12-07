@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+
 use App\Observers\QuizObserver;
 use App\Policies\QuizPolicy;
 use Illuminate\Database\Eloquent\Attributes\Fillable;

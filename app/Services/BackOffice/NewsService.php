@@ -2,6 +2,8 @@
 namespace App\Services\BackOffice;
 
 use App\Helpers\MediaHelper;
+use App\Helpers\CacheHelper;
+use App\Helpers\CacheServerHelper;
 use App\Helpers\NewsHelper;
 use App\Helpers\PageHelper;
 use App\Helpers\TagifyHelper;
@@ -245,12 +247,9 @@ class NewsService
                     $this->syncGalleryImagesMedia($request, $news);
                 }
                 $this->syncNewPlacementAfterNewsCreate($news);
-                $this->newsCacheService->clearCacheByNewsForNewlyAddedNews($news);
             }
 
-            if (!$isNew & $request->boolean("clear_cache", false)) {
-                $this->newsCacheService->clearCacheByNewsForUpdateNews($news);
-            }
+            $this->newsCacheService->clearCached();
 
             return [
                 'status'  => 'success',
@@ -671,6 +670,8 @@ class NewsService
                     );
                 }
             });
+
+            CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_NEWS_PLACEMENT]));
 
             return [
                 'status'  => 'success',

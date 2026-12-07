@@ -1,6 +1,7 @@
 <?php
 namespace App\Models;
 
+
 use App\Observers\MenuItemObserver;
 use App\Policies\MenuItemPolicy;
 use Illuminate\Database\Eloquent\Attributes\Fillable;

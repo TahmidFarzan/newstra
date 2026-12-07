@@ -50,7 +50,7 @@ class SiteService
 
     public function language(string $code): Language
     {
-        $language = $this->languageCacheService->getRecordByCodeFirst(CacheHelper::KEY_LAYOUT, $code, $this->cachedTTL);
+        $language = $this->languageCacheService->getRecordByCodeFirst(CacheHelper::RESOURCE_LAYOUT, $code, $this->cachedTTL);
         if (! $language) {
             return $this->defaultLanguage();
         }
@@ -60,18 +60,18 @@ class SiteService
 
     public function defaultLanguage(): Language
     {
-        return $this->languageCacheService->getRecordByDefault(CacheHelper::KEY_LAYOUT, $this->cachedTTL);
+        return $this->languageCacheService->getRecordByDefault(CacheHelper::RESOURCE_LAYOUT, $this->cachedTTL);
     }
 
     public function menuItem(Language $language, string $slug): MenuItem
     {
-        return $this->menuCacheService->getMenuItemBySlug(CacheHelper::KEY_LAYOUT, $language, $slug, $this->cachedTTL);
+        return $this->menuCacheService->getMenuItemBySlug(CacheHelper::RESOURCE_LAYOUT, $language, $slug, $this->cachedTTL);
     }
 
     public function menuHeaderMenuMenuItems(Language $language): array
     {
-        $menu  = $this->menuCacheService->getMenuByMenuTypeCode(CacheHelper::KEY_LAYOUT, $language, MenuHelper::MENU_TYPE_HEADER, $this->cachedTTL);
-        $query = $this->menuCacheService->getMenuItems(CacheHelper::KEY_LAYOUT, $language, $menu, null, 10, $this->cachedTTL);
+        $menu  = $this->menuCacheService->getMenuByMenuTypeCode(CacheHelper::RESOURCE_LAYOUT, $language, MenuHelper::MENU_TYPE_HEADER, $this->cachedTTL);
+        $query = $this->menuCacheService->getMenuItems(CacheHelper::RESOURCE_LAYOUT, $language, $menu, null, 10, $this->cachedTTL);
 
         $list = $query->map(fn($row) => [
             'id'              => $row->id,
@@ -95,8 +95,8 @@ class SiteService
 
     public function menuOffCanvasMenuMenuItems(Language $language): array
     {
-        $menu  = $this->menuCacheService->getMenuByMenuTypeCode(CacheHelper::KEY_LAYOUT, $language, MenuHelper::MENU_TYPE_OFFCANVAS, $this->cachedTTL);
-        $query = $this->menuCacheService->getMenuItems(CacheHelper::KEY_LAYOUT, $language, $menu, null, 20, $this->cachedTTL);
+        $menu  = $this->menuCacheService->getMenuByMenuTypeCode(CacheHelper::RESOURCE_LAYOUT, $language, MenuHelper::MENU_TYPE_OFFCANVAS, $this->cachedTTL);
+        $query = $this->menuCacheService->getMenuItems(CacheHelper::RESOURCE_LAYOUT, $language, $menu, null, 20, $this->cachedTTL);
 
         $list = $query->map(fn($row) => [
             'id'              => $row->id,
@@ -120,8 +120,8 @@ class SiteService
 
     public function menuTopbarMenuMenuItems(Language $language): array
     {
-        $menu  = $this->menuCacheService->getMenuByMenuTypeCode(CacheHelper::KEY_LAYOUT, $language, MenuHelper::MENU_TYPE_TOPBAR, $this->cachedTTL);
-        $query = $this->menuCacheService->getMenuItems(CacheHelper::KEY_LAYOUT, $language, $menu, null, 20, $this->cachedTTL);
+        $menu  = $this->menuCacheService->getMenuByMenuTypeCode(CacheHelper::RESOURCE_LAYOUT, $language, MenuHelper::MENU_TYPE_TOPBAR, $this->cachedTTL);
+        $query = $this->menuCacheService->getMenuItems(CacheHelper::RESOURCE_LAYOUT, $language, $menu, null, 20, $this->cachedTTL);
 
         $list = $query->map(fn($row) => [
             'id'              => $row->id,
@@ -145,8 +145,8 @@ class SiteService
 
     public function menuFooterMenuMenuItems(Language $language): array
     {
-        $menu  = $this->menuCacheService->getMenuByMenuTypeCode(CacheHelper::KEY_LAYOUT, $language, MenuHelper::MENU_TYPE_FOOTER, $this->cachedTTL);
-        $query = $this->menuCacheService->getMenuItems(CacheHelper::KEY_LAYOUT, $language, $menu, null, 20, $this->cachedTTL);
+        $menu  = $this->menuCacheService->getMenuByMenuTypeCode(CacheHelper::RESOURCE_LAYOUT, $language, MenuHelper::MENU_TYPE_FOOTER, $this->cachedTTL);
+        $query = $this->menuCacheService->getMenuItems(CacheHelper::RESOURCE_LAYOUT, $language, $menu, null, 20, $this->cachedTTL);
 
         $list = $query->map(fn($row) => [
             'id'              => $row->id,
@@ -170,7 +170,7 @@ class SiteService
 
     public function menuItemSubMenuItems(MenuItem $menuItem): array
     {
-        $records = $this->menuCacheService->getMenuItems(CacheHelper::KEY_LAYOUT, $menuItem->language, $menuItem->menu, $menuItem, 10, $this->cachedTTL);
+        $records = $this->menuCacheService->getMenuItems(CacheHelper::RESOURCE_LAYOUT, $menuItem->language, $menuItem->menu, $menuItem, 10, $this->cachedTTL);
 
         $list = $records->getCollection()->map(fn($row) => [
             'id'              => $row->id,
@@ -195,7 +195,7 @@ class SiteService
     public function settings(): Collection
     {
         return $this->settingCacheService->getSettings(
-            CacheHelper::KEY_LAYOUT,
+            CacheHelper::RESOURCE_LAYOUT,
             CacheServerHelper::sixHoursInSecond
         );
     }
@@ -203,7 +203,7 @@ class SiteService
     public function themeSetting(): Setting
     {
         return $this->settingCacheService->getSettingByName(
-            CacheHelper::KEY_LAYOUT,
+            CacheHelper::RESOURCE_LAYOUT,
             SettingHelper::NAME_THEME_SETTING,
             CacheServerHelper::sixHoursInSecond
         );
@@ -212,7 +212,7 @@ class SiteService
     public function themeGoogleSEOSetting()
     {
         return $this->settingCacheService->getSettingByName(
-            CacheHelper::KEY_LAYOUT,
+            CacheHelper::RESOURCE_LAYOUT,
             SettingHelper::NAME_GOOGLE_SEO_SETTING,
             CacheServerHelper::sixHoursInSecond
         );
@@ -221,7 +221,7 @@ class SiteService
     public function settingThemeGoogleAd()
     {
         return $this->settingCacheService->getSettingForThemeGoogleAd(
-            CacheHelper::KEY_LAYOUT,
+            CacheHelper::RESOURCE_LAYOUT,
             CacheServerHelper::sixHoursInSecond
         );
     }
@@ -229,7 +229,7 @@ class SiteService
     public function breakingNews(Request $request, Language $language): CursorPaginator
     {
         return $this->newsCacheService->getBreakingNews(
-            CacheHelper::KEY_SITE,
+            CacheHelper::RESOURCE_SITE,
             $language,
             $request,
             10,
@@ -248,7 +248,7 @@ class SiteService
         }
 
         return $this->googleAdCacheService->getGoogleAdsByTypeAndPlacement(
-            CacheHelper::KEY_LAYOUT,
+            CacheHelper::RESOURCE_LAYOUT,
             $page,
             $type,
             $placement,
@@ -258,7 +258,7 @@ class SiteService
 
     public function languages(Request $request): array
     {
-        $records = $this->languageCacheService->getRecords(CacheHelper::KEY_LAYOUT, $request, $this->cachedTTL);
+        $records = $this->languageCacheService->getRecords(CacheHelper::RESOURCE_LAYOUT, $request, $this->cachedTTL);
 
         $list = $records->map(fn($row) => [
             'id'     => $row->id,

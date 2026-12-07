@@ -1,35 +1,27 @@
 <?php
-
 namespace App\Observers;
 
-
 use App\Models\Setting;
+use App\Helpers\CacheHelper;
+use App\Helpers\CacheServerHelper;
 use Illuminate\Support\Str;
 use App\Jobs\DeleteSettingRelationsJob;
-use App\Services\Cache\SettingCacheService;
 
 class SettingObserver
 {
-    protected SettingCacheService $settingCacheService;
 
-    public function __construct(SettingCacheService $settingCacheService)
+    public function saved(Setting $setting): void
     {
-        $this->settingCacheService = $settingCacheService;
+        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_SETTING]));
     }
 
-    public function created(Setting $setting): void
+    public function deleted(Setting $setting): void
     {
-        $this->settingCacheService->clearCached();
-    }
-
-    public function updated(Setting $setting): void
-    {
-        $this->settingCacheService->clearCached();
+        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_SETTING]));
     }
 
     public function deleting(Setting $setting): void
     {
         DeleteSettingRelationsJob::dispatchSync($setting->id);
-        $this->settingCacheService->clearCached();
     }
 }

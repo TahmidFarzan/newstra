@@ -1,6 +1,7 @@
 <?php
 namespace App\Models;
 
+
 use App\Observers\QuizQuestionObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\Fillable;

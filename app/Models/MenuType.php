@@ -1,7 +1,9 @@
 <?php
 namespace App\Models;
 
+use App\Observers\MenuTypeObserver;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +13,7 @@ use Spatie\Sluggable\SlugOptions;
 
 #[Table('menu_types')]
 #[Fillable(['name', 'slug'])]
+#[ObservedBy([MenuTypeObserver::class])]
 class MenuType extends Model
 {
     use HasFactory, HasSlug;

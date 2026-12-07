@@ -2,6 +2,10 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+
+use App\Observers\QuizResultObserver;
+
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -29,6 +33,7 @@ use Illuminate\Support\Str;
     "device_info",
 ])]
 
+#[ObservedBy([QuizResultObserver::class])]
 class QuizResult extends Model
 {
     use HasFactory, LogsActivity, HasSlug;

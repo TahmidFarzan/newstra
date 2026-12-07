@@ -1,6 +1,10 @@
 <?php
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+
+use App\Observers\NewsPlacementObserver;
+
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -21,6 +25,7 @@ use Spatie\Sluggable\SlugOptions;
         'category_id', 'position',
         'created_by_id', 'slug',
     ])]
+#[ObservedBy([NewsPlacementObserver::class])]
 class NewsPlacement extends Model
 {
     use HasFactory, LogsActivity, HasSlug;

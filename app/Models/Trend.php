@@ -1,6 +1,7 @@
 <?php
 namespace App\Models;
 
+
 use App\Observers\TrendObserver;
 use App\Policies\TrendPolicy;
 use Illuminate\Database\Eloquent\Attributes\Fillable;

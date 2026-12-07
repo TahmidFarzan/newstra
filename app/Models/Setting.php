@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+
 use App\Helpers\SettingHelper;
 use App\Observers\SettingObserver;
 use App\Policies\SettingPolicy;

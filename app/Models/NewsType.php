@@ -1,6 +1,10 @@
 <?php
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+
+use App\Observers\NewsTypeObserver;
+
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,6 +15,7 @@ use Spatie\Sluggable\SlugOptions;
 
 #[Table('news_types')]
 #[Fillable(['name', 'slug'])]
+#[ObservedBy([NewsTypeObserver::class])]
 class NewsType extends Model
 {
     use HasFactory, HasSlug;

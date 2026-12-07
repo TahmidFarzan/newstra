@@ -18,10 +18,6 @@ class LocationCacheService
 
     private int $cachedTTL = 86400;
 
-    private string $mainTag = CacheHelper::TAG_LOCATION;
-
-    private string $secondKey = CacheHelper::KEY_LOCATION;
-
     public function isConnected(): bool
     {
         return CacheServerHelper::isConnected();
@@ -29,9 +25,7 @@ class LocationCacheService
 
     public function clearCached(): void
     {
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_PAGE]);
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_SITEMAP]);
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_FEED]);
+        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_LOCATION]));
     }
 
     private function getPerPage(?int $perPage = null): int
@@ -165,11 +159,14 @@ class LocationCacheService
 
     public function getLastPageNo(string $key, Language $language, ?int $perPage = null, ?int $cachedTTL = null): int
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateForLastPageNo($key, $this->secondKey, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_LOCATION, 'last-page', [
+            'language' => $language->id,
+            'per_page' => $perPage ?? $this->perPage,
+        ]);
 
         $lastPage = CacheServerHelper::getCachedData(
             $cacheKey,
-            [$this->mainTag, $key]
+            CacheHelper::tags([CacheHelper::MODEL_LOCATION, CacheHelper::MODEL_LANGUAGE])
         );
 
         if ($lastPage === null) {
@@ -179,7 +176,7 @@ class LocationCacheService
                 $cacheKey,
                 $lastPage,
                 $cachedTTL ?? $this->cachedTTL,
-                [$this->mainTag, $key]
+                CacheHelper::tags([CacheHelper::MODEL_LOCATION, CacheHelper::MODEL_LANGUAGE])
             );
         }
 
@@ -188,11 +185,14 @@ class LocationCacheService
 
     public function getRecords(string $key, Request $request, Language $language, ?int $cachedTTL = null): LengthAwarePaginator
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateForRecordsRequest($key, $this->secondKey, $request, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_LOCATION, 'records', [
+            'language' => $language->id,
+            'request' => CacheHelper::requestFingerprint($request, only: ['page', 'per_page']),
+        ]);
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
-            [$this->mainTag, $key]
+            CacheHelper::tags([CacheHelper::MODEL_LOCATION, CacheHelper::MODEL_LANGUAGE])
         );
 
         if ($records === null) {
@@ -202,7 +202,7 @@ class LocationCacheService
                 $cacheKey,
                 $records,
                 $cachedTTL ?? $this->cachedTTL,
-                [$this->mainTag, $key]
+                CacheHelper::tags([CacheHelper::MODEL_LOCATION, CacheHelper::MODEL_LANGUAGE])
             );
         }
 
@@ -211,14 +211,14 @@ class LocationCacheService
 
     public function getMaxDepthAndLevel(string $key, Language $language, ?Category $category, ?int $cachedTTL = null): object
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateForMaxDepthAndLevel($key, $this->secondKey, $category, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_LOCATION, 'max-depth-and-level', [
+            'category' => $category?->id,
+            'language' => $language->id,
+        ]);
 
         $data = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_LOCATION, CacheHelper::MODEL_LANGUAGE])
         );
 
         if (! $data) {
@@ -228,10 +228,7 @@ class LocationCacheService
                 $cacheKey,
                 $data,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_LOCATION, CacheHelper::MODEL_LANGUAGE])
             );
         }
 
@@ -240,14 +237,14 @@ class LocationCacheService
 
     public function getRecordBySlugTree(string $key, Language $language, string $slugTree, ?int $cachedTTL = null): Location
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlugTree($key, $this->secondKey, $slugTree, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_LOCATION, 'record-by-slug-tree', [
+            'language' => $language->id,
+            'slug_tree' => $slugTree,
+        ]);
 
         $record = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_LOCATION, CacheHelper::MODEL_LANGUAGE])
         );
 
         if (! $record) {
@@ -257,10 +254,7 @@ class LocationCacheService
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_LOCATION, CacheHelper::MODEL_LANGUAGE])
             );
         }
 
@@ -269,14 +263,14 @@ class LocationCacheService
 
     public function getRecordById(string $key, Language $language, int | string $id, ?int $cachedTTL = null): Location
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlug($key, $this->secondKey, $id, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_LOCATION, 'record-by-id', [
+            'identity' => (string) $id,
+            'language' => $language->id,
+        ]);
 
         $record = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_LOCATION, CacheHelper::MODEL_LANGUAGE])
         );
 
         if (! $record) {
@@ -286,10 +280,7 @@ class LocationCacheService
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_LOCATION, CacheHelper::MODEL_LANGUAGE])
             );
         }
 
@@ -298,14 +289,14 @@ class LocationCacheService
 
     public function getRecordBySlug(string $key, Language $language, string $slug, ?int $cachedTTL = null): Location
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlug($key, $this->secondKey, $slug, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_LOCATION, 'record-by-slug', [
+            'identity' => $slug,
+            'language' => $language->id,
+        ]);
 
         $record = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_LOCATION, CacheHelper::MODEL_LANGUAGE])
         );
 
         if (! $record) {
@@ -315,10 +306,7 @@ class LocationCacheService
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_LOCATION, CacheHelper::MODEL_LANGUAGE])
             );
         }
 

@@ -2,6 +2,10 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+
+use App\Observers\QuizParticipantObserver;
+
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -26,6 +30,7 @@ use Illuminate\Support\Str;
     'address',
 ])]
 
+#[ObservedBy([QuizParticipantObserver::class])]
 class QuizParticipant extends Model
 {
     use HasFactory, LogsActivity, HasSlug;

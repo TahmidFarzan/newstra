@@ -1,6 +1,7 @@
 <?php
 namespace App\Models;
 
+
 use App\Observers\SurveyQuestionObserver;
 use App\Policies\SurveyQuestionPolicy;
 use Illuminate\Database\Eloquent\Attributes\Fillable;

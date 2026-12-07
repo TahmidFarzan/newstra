@@ -17,10 +17,6 @@ class QuizCacheService
 {
     private int $cachedTTL = 300;
 
-    private string $mainTag = CacheHelper::TAG_QUIZ;
-
-    private string $secondKey = CacheHelper::KEY_QUIZ;
-
     public function isConnected(): bool
     {
         return CacheServerHelper::isConnected();
@@ -28,7 +24,7 @@ class QuizCacheService
 
     public function clearCached(): void
     {
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_PAGE]);
+        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_QUIZ]));
     }
 
     private function dbQuizBySlug(Language $language, string $slug): Quiz
@@ -121,14 +117,14 @@ class QuizCacheService
 
     public function getQuizBySlug(string $key, Language $language, string $slug, ?int $cachedTTL = null): Quiz
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlug($key, $this->secondKey, $slug, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_QUIZ, 'quiz-by-slug', [
+            'language' => $language->id,
+            'slug' => $slug,
+        ]);
 
         $record = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_QUIZ, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_QUIZ_QUESTION, CacheHelper::MODEL_QUIZ_QUESTION_OPTION])
         );
 
         if (! $record) {
@@ -138,10 +134,7 @@ class QuizCacheService
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_QUIZ, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_QUIZ_QUESTION, CacheHelper::MODEL_QUIZ_QUESTION_OPTION])
             );
         }
 
@@ -150,14 +143,14 @@ class QuizCacheService
 
     public function getPreviousQuiz(string $key, Language $language, string $nowDate, ?int $cachedTTL = null): Quiz
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateForPreviousQuiz($key, $this->secondKey, $nowDate, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_QUIZ, 'previous-quiz', [
+            'date' => $nowDate,
+            'language' => $language->id,
+        ]);
 
         $record = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_QUIZ, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_QUIZ_QUESTION])
         );
 
         if (! $record) {
@@ -167,10 +160,7 @@ class QuizCacheService
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_QUIZ, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_QUIZ_QUESTION])
             );
         }
 
@@ -180,14 +170,16 @@ class QuizCacheService
 
     public function getQuizzesByDate(string $key, Language $language, string $nowDate, Request|null $request = null, ?int $cachedTTL = null): Collection
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateForQuizzesByDate($key, $this->secondKey, $nowDate, $language, $request);
+        $request ??= request();
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_QUIZ, 'quizzes-by-date', [
+            'date' => $nowDate,
+            'language' => $language->id,
+            'request' => CacheHelper::requestFingerprint($request, only: ['show_bellow_event']),
+        ]);
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_QUIZ, CacheHelper::MODEL_LANGUAGE])
         );
 
         if (! $records) {
@@ -197,10 +189,7 @@ class QuizCacheService
                 $cacheKey,
                 $records,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_QUIZ, CacheHelper::MODEL_LANGUAGE])
             );
         }
 
@@ -210,14 +199,17 @@ class QuizCacheService
     public function getQuizQuestionsByQuiz(string $key, Language $language, Quiz $quiz, ?Request $request = null, ?int $cachedTTL = null): LengthAwarePaginator
     {
         $perPage = 10;
-        $cacheKey = CacheHelper::cacheKeyGenerateForQuizQuestionByQuiz($key, $this->secondKey, $quiz, $language, null, $perPage);
+        $request ??= request();
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_QUIZ, 'questions-by-quiz', [
+            'language' => $language->id,
+            'quiz' => $quiz->id,
+            'per_page' => $perPage,
+            'request' => CacheHelper::requestFingerprint($request, only: ['page']),
+        ]);
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_QUIZ, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_QUIZ_QUESTION, CacheHelper::MODEL_QUIZ_QUESTION_OPTION])
         );
 
         if (! $records) {
@@ -227,10 +219,7 @@ class QuizCacheService
                 $cacheKey,
                 $records,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_QUIZ, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_QUIZ_QUESTION, CacheHelper::MODEL_QUIZ_QUESTION_OPTION])
             );
         }
 
@@ -239,30 +228,27 @@ class QuizCacheService
 
     public function getQuizWinnerResultsByQuiz(string $key, Language $language, Quiz $quiz, ?int $cachedTTL = null)
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateForQuizWinnerResultsByQuiz($key, $this->secondKey,  $quiz, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_QUIZ, 'winner-results-by-quiz', [
+            'language' => $language->id,
+            'quiz' => $quiz->id,
+        ]);
 
         $quizWinners = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_QUIZ, CacheHelper::MODEL_QUIZ_QUESTION, CacheHelper::MODEL_QUIZ_QUESTION_OPTION, CacheHelper::MODEL_QUIZ_RESULT, CacheHelper::MODEL_QUIZ_PARTICIPANT])
         );
 
         if (! $quizWinners) {
-            $record = $this->dbQuizWinnerResultsByQuiz($quiz);
+            $quizWinners = $this->dbQuizWinnerResultsByQuiz($quiz);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $quizWinners,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_QUIZ, CacheHelper::MODEL_QUIZ_QUESTION, CacheHelper::MODEL_QUIZ_QUESTION_OPTION, CacheHelper::MODEL_QUIZ_RESULT, CacheHelper::MODEL_QUIZ_PARTICIPANT])
             );
         }
 
-        return $record;
+        return $quizWinners;
     }
 }

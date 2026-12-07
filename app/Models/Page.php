@@ -1,6 +1,7 @@
 <?php
 namespace App\Models;
 
+
 use App\Helpers\PageHelper;
 use App\Observers\PageObserver;
 use App\Policies\PagePolicy;

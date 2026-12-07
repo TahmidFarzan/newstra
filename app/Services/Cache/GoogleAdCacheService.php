@@ -11,10 +11,6 @@ class GoogleAdCacheService
 {
     private int $cachedTTL = 86400;
 
-    private string $mainTag = CacheHelper::TAG_GOOGLE_AD;
-
-    private string $secondKey = CacheHelper::KEY_GOOGLE_AD;
-
     public function isConnected(): bool
     {
         return CacheServerHelper::isConnected();
@@ -22,7 +18,7 @@ class GoogleAdCacheService
 
     public function clearCached(): void
     {
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_PAGE]);
+        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_GOOGLE_AD]));
     }
 
     private function dbGoogleAdsByTypeAndPlacement(string $page, string $type, string|int|null $placement): Collection
@@ -37,14 +33,20 @@ class GoogleAdCacheService
 
     public function getGoogleAdsByTypeAndPlacement(string $key, string $page, string $type, string|int|null $placement, ?int $cachedTTL = null): Collection
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateGoogleAdsByTypeAndPlacement($key, $this->secondKey, $page, $type, $placement);
+        $parameters = [
+            'page' => $page,
+            'type' => $type,
+        ];
+
+        if ($placement) {
+            $parameters['placement'] = $placement;
+        }
+
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_GOOGLE_AD, 'by-page-type-and-placement', $parameters);
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_GOOGLE_AD])
         );
 
         if (! $records) {
@@ -54,10 +56,7 @@ class GoogleAdCacheService
                 $cacheKey,
                 $records,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_GOOGLE_AD])
             );
         }
 

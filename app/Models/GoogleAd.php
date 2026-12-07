@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+
 use App\Observers\GoogleAdObserver;
 use App\Policies\GoogleAdPolicy;
 use Illuminate\Database\Eloquent\Attributes\Fillable;

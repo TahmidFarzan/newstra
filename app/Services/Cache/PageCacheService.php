@@ -14,9 +14,6 @@ class PageCacheService
     private int $perPage   = 5000;
     private int $cachedTTL = 86400;
 
-    private string $mainTag   = CacheHelper::TAG_PAGE;
-    private string $secondKey = CacheHelper::KEY_PAGE;
-
     public function isConnected(): bool
     {
         return CacheServerHelper::isConnected();
@@ -24,9 +21,7 @@ class PageCacheService
 
     public function clearCached(): void
     {
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_PAGE]);
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_SITEMAP]);
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_FEED]);
+        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_PAGE]));
     }
 
     private function getPerPage(int | null $perPage = null): int
@@ -107,11 +102,14 @@ class PageCacheService
 
     public function getLastPageNo(string $key, Language $language, int | null $perPage = null, int | null $cachedTTL = null): int
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateForLastPageNo($key, $this->secondKey, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_PAGE, 'last-page', [
+            'language' => $language->id,
+            'per_page' => $perPage ?? $this->perPage,
+        ]);
 
         $lastPage = CacheServerHelper::getCachedData(
             $cacheKey,
-            [$this->mainTag, $key]
+            CacheHelper::tags([CacheHelper::MODEL_PAGE, CacheHelper::MODEL_LANGUAGE])
         );
 
         if ($lastPage === null) {
@@ -121,7 +119,7 @@ class PageCacheService
                 $cacheKey,
                 $lastPage,
                 $cachedTTL ?? $this->cachedTTL,
-                [$this->mainTag, $key]
+                CacheHelper::tags([CacheHelper::MODEL_PAGE, CacheHelper::MODEL_LANGUAGE])
             );
         }
 
@@ -130,11 +128,14 @@ class PageCacheService
 
     public function getRecords(string $key, Request $request, Language $language, int | null $cachedTTL = null): LengthAwarePaginator
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateForRecordsRequest($key, $this->secondKey, $request, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_PAGE, 'records', [
+            'language' => $language->id,
+            'request' => CacheHelper::requestFingerprint($request, only: ['page', 'per_page']),
+        ]);
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
-            [$this->mainTag, $key]
+            CacheHelper::tags([CacheHelper::MODEL_PAGE, CacheHelper::MODEL_LANGUAGE])
         );
 
         if ($records === null) {
@@ -144,7 +145,7 @@ class PageCacheService
                 $cacheKey,
                 $records,
                 $cachedTTL ?? $this->cachedTTL,
-                [$this->mainTag, $key]
+                CacheHelper::tags([CacheHelper::MODEL_PAGE, CacheHelper::MODEL_LANGUAGE])
             );
         }
 
@@ -153,14 +154,14 @@ class PageCacheService
 
     public function getRecordBySlugTree(string $key, Language $language,string $slugTree,  int | null $cachedTTL = null): Page
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlugTree($key, $this->secondKey, $slugTree, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_PAGE, 'record-by-slug-tree', [
+            'language' => $language->id,
+            'slug_tree' => $slugTree,
+        ]);
 
         $record = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_PAGE, CacheHelper::MODEL_LANGUAGE])
         );
 
         if (! $record) {
@@ -170,10 +171,7 @@ class PageCacheService
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_PAGE, CacheHelper::MODEL_LANGUAGE])
             );
         }
 
@@ -182,14 +180,14 @@ class PageCacheService
 
     public function getRecordById(string $key, Language $language,int | string $id,  int | null $cachedTTL = null): Page
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlug($key, $this->secondKey, $id, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_PAGE, 'record-by-id', [
+            'identity' => (string) $id,
+            'language' => $language->id,
+        ]);
 
         $record = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_PAGE, CacheHelper::MODEL_LANGUAGE])
         );
 
         if (! $record) {
@@ -199,10 +197,7 @@ class PageCacheService
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_PAGE, CacheHelper::MODEL_LANGUAGE])
             );
         }
 
@@ -211,14 +206,14 @@ class PageCacheService
 
     public function getRecordBySlug(string $key, Language $language,string $slug,  int | null $cachedTTL = null): Page
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlug($key, $this->secondKey, $slug, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_PAGE, 'record-by-slug', [
+            'identity' => $slug,
+            'language' => $language->id,
+        ]);
 
         $record = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_PAGE, CacheHelper::MODEL_LANGUAGE])
         );
 
         if (! $record) {
@@ -228,10 +223,7 @@ class PageCacheService
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_PAGE, CacheHelper::MODEL_LANGUAGE])
             );
         }
 
@@ -240,14 +232,14 @@ class PageCacheService
 
     public function getRecordByUseAs(string $key, Language $language, string $useAs,  int | null $cachedTTL = null): Page
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordByUseAs($key, $this->secondKey, $useAs, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_PAGE, 'record-by-use-as', [
+            'language' => $language->id,
+            'use_as' => $useAs,
+        ]);
 
         $record = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_PAGE, CacheHelper::MODEL_LANGUAGE])
         );
 
         if (! $record) {
@@ -257,10 +249,7 @@ class PageCacheService
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_PAGE, CacheHelper::MODEL_LANGUAGE])
             );
         }
 

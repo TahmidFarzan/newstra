@@ -1,6 +1,7 @@
 <?php
 namespace App\Models;
 
+
 use App\Observers\TagObserver;
 use App\Policies\TagPolicy;
 use Illuminate\Database\Eloquent\Attributes\Fillable;

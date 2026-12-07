@@ -14,10 +14,6 @@ class MenuCacheService
 
     private int $perPage = 10;
 
-    private string $mainTag = CacheHelper::TAG_MENU;
-
-    private string $secondKey = CacheHelper::KEY_MENU;
-
     public function isConnected(): bool
     {
         return CacheServerHelper::isConnected();
@@ -25,7 +21,7 @@ class MenuCacheService
 
     public function clearCached(): void
     {
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_PAGE]);
+        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_MENU]));
     }
 
     private function getPerPage(?int $perPage = null): int
@@ -115,14 +111,14 @@ class MenuCacheService
 
     public function getMenuBySlug(string $key, Language $language, string $slug, ?int $cachedTTL = null): Menu
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlug($key, $this->secondKey, $slug, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_MENU, 'menu-by-slug', [
+            'language' => $language->id,
+            'slug' => $slug,
+        ]);
 
         $record = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_MENU, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_MENU_ITEM, CacheHelper::MODEL_MENU_TYPE])
         );
 
         if (! $record) {
@@ -132,10 +128,7 @@ class MenuCacheService
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_MENU, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_MENU_ITEM, CacheHelper::MODEL_MENU_TYPE])
             );
         }
 
@@ -144,14 +137,14 @@ class MenuCacheService
 
     public function getMenuByMenuTypeCode(string $key, Language $language, string $menuTypeCode, ?int $cachedTTL = null): Menu
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlug($key, $this->secondKey, $menuTypeCode, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_MENU, 'menu-by-type-code', [
+            'language' => $language->id,
+            'menu_type_code' => $menuTypeCode,
+        ]);
 
         $record = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_MENU, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_MENU_ITEM, CacheHelper::MODEL_MENU_TYPE])
         );
 
         if (! $record) {
@@ -161,10 +154,7 @@ class MenuCacheService
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_MENU, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_MENU_ITEM, CacheHelper::MODEL_MENU_TYPE])
             );
         }
 
@@ -173,14 +163,14 @@ class MenuCacheService
 
     public function getMenuItemBySlug(string $key, Language $language, string $slug, ?int $cachedTTL = null): MenuItem
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleMenuItemBySlug($key, $this->secondKey, $slug, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_MENU, 'menu-item-by-slug', [
+            'language' => $language->id,
+            'slug' => $slug,
+        ]);
 
         $record = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_MENU, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_MENU_ITEM, CacheHelper::MODEL_MENU_TYPE, CacheHelper::MODEL_PAGE, CacheHelper::MODEL_CATEGORY, CacheHelper::MODEL_TAG])
         );
 
         if (! $record) {
@@ -190,10 +180,7 @@ class MenuCacheService
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_MENU, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_MENU_ITEM, CacheHelper::MODEL_MENU_TYPE, CacheHelper::MODEL_PAGE, CacheHelper::MODEL_CATEGORY, CacheHelper::MODEL_TAG])
             );
         }
 
@@ -202,14 +189,17 @@ class MenuCacheService
 
     public function getMenuItems(string $key, Language $language, Menu $menu, ?MenuItem $parentMenuItem = null, ?int $perPage = null, ?int $cachedTTL = null): LengthAwarePaginator
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleMenuItems($key, $this->secondKey, $menu, $parentMenuItem, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_MENU, 'menu-items', [
+            'language' => $language->id,
+            'menu' => $menu->id,
+            'parent' => $parentMenuItem?->id,
+            'per_page' => $this->getPerPage($perPage),
+            'page' => request()->input('page', 1),
+        ]);
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_MENU, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_MENU_ITEM, CacheHelper::MODEL_MENU_TYPE, CacheHelper::MODEL_PAGE, CacheHelper::MODEL_CATEGORY, CacheHelper::MODEL_TAG])
         );
 
         if (! $records) {
@@ -219,10 +209,7 @@ class MenuCacheService
                 $cacheKey,
                 $records,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_MENU, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_MENU_ITEM, CacheHelper::MODEL_MENU_TYPE, CacheHelper::MODEL_PAGE, CacheHelper::MODEL_CATEGORY, CacheHelper::MODEL_TAG])
             );
         }
 

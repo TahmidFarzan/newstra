@@ -18,10 +18,6 @@ class EventCacheService
 
     private int $cachedTTL = 86400;
 
-    private string $mainTag = CacheHelper::TAG_EVENT;
-
-    private string $secondKey = CacheHelper::KEY_EVENT;
-
     public function isConnected(): bool
     {
         return CacheServerHelper::isConnected();
@@ -29,9 +25,7 @@ class EventCacheService
 
     public function clearCached(): void
     {
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_PAGE]);
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_SITEMAP]);
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_FEED]);
+        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_EVENT]));
     }
 
     private function getPerPage(?int $perPage = null): int
@@ -95,11 +89,14 @@ class EventCacheService
 
     public function getLastPageNo(string $key, Language $language, ?int $perPage = null, ?int $cachedTTL = null): int
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateForLastPageNo($key, $this->secondKey, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_EVENT, 'last-page', [
+            'language' => $language->id,
+            'per_page' => $perPage ?? $this->perPage,
+        ]);
 
         $lastPage = CacheServerHelper::getCachedData(
             $cacheKey,
-            [$this->mainTag, $key]
+            CacheHelper::tags([CacheHelper::MODEL_EVENT, CacheHelper::MODEL_LANGUAGE])
         );
 
         if ($lastPage === null) {
@@ -109,7 +106,7 @@ class EventCacheService
                 $cacheKey,
                 $lastPage,
                 $cachedTTL ?? $this->cachedTTL,
-                [$this->mainTag, $key]
+                CacheHelper::tags([CacheHelper::MODEL_EVENT, CacheHelper::MODEL_LANGUAGE])
             );
         }
 
@@ -118,11 +115,14 @@ class EventCacheService
 
     public function getRecords(string $key, Request $request, Language $language, ?int $cachedTTL = null): LengthAwarePaginator
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateForRecordsRequest($key, $this->secondKey, $request, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_EVENT, 'records', [
+            'language' => $language->id,
+            'request' => CacheHelper::requestFingerprint($request, only: ['page', 'per_page']),
+        ]);
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
-            [$this->mainTag, $key]
+            CacheHelper::tags([CacheHelper::MODEL_EVENT, CacheHelper::MODEL_LANGUAGE])
         );
 
         if ($records === null) {
@@ -132,7 +132,7 @@ class EventCacheService
                 $cacheKey,
                 $records,
                 $cachedTTL ?? $this->cachedTTL,
-                [$this->mainTag, $key]
+                CacheHelper::tags([CacheHelper::MODEL_EVENT, CacheHelper::MODEL_LANGUAGE])
             );
         }
 
@@ -141,11 +141,14 @@ class EventCacheService
 
     public function getRecordsByPosition(string $key, Language $language,string $position = EventHelper::POSITION_TOP,  ?int $cachedTTL = null): Collection
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateForEventByPosition($key, $this->secondKey, $position, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_EVENT, 'records-by-position', [
+            'language' => $language->id,
+            'position' => $position,
+        ]);
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
-            [$this->mainTag, $key]
+            CacheHelper::tags([CacheHelper::MODEL_EVENT, CacheHelper::MODEL_LANGUAGE])
         );
 
         if ($records === null) {
@@ -155,7 +158,7 @@ class EventCacheService
                 $cacheKey,
                 $records,
                 $cachedTTL ?? $this->cachedTTL,
-                [$this->mainTag, $key]
+                CacheHelper::tags([CacheHelper::MODEL_EVENT, CacheHelper::MODEL_LANGUAGE])
             );
         }
 
@@ -164,14 +167,14 @@ class EventCacheService
 
     public function getRecordById(string $key, int|string $id, Language $language, ?int $cachedTTL = null): Event
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlug($key, $this->secondKey, $id, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_EVENT, 'record-by-id', [
+            'identity' => (string) $id,
+            'language' => $language->id,
+        ]);
 
         $record = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_EVENT, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_MEDIA])
         );
 
         if (! $record) {
@@ -181,10 +184,7 @@ class EventCacheService
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_EVENT, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_MEDIA])
             );
         }
 
@@ -193,14 +193,14 @@ class EventCacheService
 
     public function getRecordBySlug(string $key, Language $language, string $slug,  ?int $cachedTTL = null): Event
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlug($key, $this->secondKey, $slug, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_EVENT, 'record-by-slug', [
+            'identity' => $slug,
+            'language' => $language->id,
+        ]);
 
         $record = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_EVENT, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_MEDIA])
         );
 
         if (! $record) {
@@ -210,10 +210,7 @@ class EventCacheService
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_EVENT, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_MEDIA])
             );
         }
 

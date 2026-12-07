@@ -2,837 +2,146 @@
 
 namespace App\Helpers;
 
-use App\Models\Category;
-use App\Models\Contributor;
-use App\Models\Event;
-use App\Models\Language;
-use App\Models\Location;
-use App\Models\Menu;
-use App\Models\MenuItem;
-use App\Models\NewsType;
-use App\Models\Survey;
-use App\Models\Quiz;
-use App\Models\Tag;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
-class CacheHelper
+final class CacheHelper
 {
-    public const SEPARATOR = ':';
+    public const RESOURCE_SITE = 'site';
 
-    public const KEY_SITE = 'site';
+    public const RESOURCE_LAYOUT = 'layout';
 
-    public const KEY_LAYOUT = 'layout';
+    public const RESOURCE_PAGE = 'page';
 
-    public const KEY_PAGE = 'page';
+    public const RESOURCE_HOME_PAGE = 'home-page';
 
-    public const KEY_SETTING = 'setting';
+    public const RESOURCE_FEED = 'feed';
 
-    public const KEY_PAGE_HOME = 'home-page';
+    public const RESOURCE_SITEMAP = 'sitemap';
 
-    public const KEY_GOOGLE_AD = 'google-ad';
+    public const MODEL_PAGE = 'page';
 
-    public const KEY_PAGE_NAME = 'page-name';
+    public const MODEL_PRODUCT = 'product';
 
-    public const KEY_PAGE_SECTION_NAME = 'page-section-name';
+    public const MODEL_NEWS = 'news';
 
-    public const KEY_PAGE_SECTION_CATEGORY = 'category';
+    public const MODEL_CATEGORY = 'category';
 
-    public const KEY_PAGE_SECTION_VIDEO = 'video';
+    public const MODEL_TAG = 'tag';
 
-    public const KEY_PAGE_SECTION_IMAGE_GALLERY = 'image-gallery';
+    public const MODEL_MENU = 'menu';
 
-    public const KEY_MENU = 'menu';
+    public const MODEL_MENU_ITEM = 'menu-item';
 
-    public const KEY_SITEMAP = 'sitemap';
+    public const MODEL_MENU_TYPE = 'menu-type';
 
-    public const KEY_FEED = 'feed';
+    public const MODEL_SETTING = 'setting';
 
-    public const KEY_NEWS = 'news';
+    public const MODEL_GOOGLE_AD = 'google-ad';
 
-    public const KEY_CATEGORY = 'category';
+    public const MODEL_NEWS_TYPE = 'news-type';
 
-    public const KEY_NEWS_TYPE = 'news-type';
+    public const MODEL_EVENT = 'event';
 
-    public const KEY_TAG = 'tag';
+    public const MODEL_SURVEY = 'survey';
 
-    public const KEY_TREND = 'trend';
+    public const MODEL_SURVEY_QUESTION = 'survey-question';
 
-    public const KEY_EVENT = 'event';
+    public const MODEL_QUIZ = 'quiz';
 
-    public const KEY_SURVEY = 'survey';
+    public const MODEL_QUIZ_QUESTION = 'quiz-question';
 
-    public const KEY_SURVEY_QUESTION = 'survey-question';
+    public const MODEL_QUIZ_QUESTION_OPTION = 'quiz-question-option';
 
-    public const KEY_QUIZ = 'quiz';
+    public const MODEL_QUIZ_RESULT = 'quiz-result';
 
-    public const KEY_PREVIOUS_QUIZ = 'previous-quiz';
+    public const MODEL_QUIZ_PARTICIPANT = 'quiz-participant';
 
-    public const KEY_QUIZ_QUESTION = 'quiz-question';
+    public const MODEL_SURVEY_QUESTION_RESULT = 'survey-question-result';
 
-    public const KEY_LOCATION = 'location';
+    public const MODEL_LOCATION = 'location';
 
-    public const KEY_CONTRIBUTOR = 'contributor';
+    public const MODEL_CONTRIBUTOR = 'contributor';
 
-    public const KEY_LANGUAGE = 'language';
+    public const MODEL_LANGUAGE = 'language';
 
-    public const KEY_DATE = 'date';
+    public const MODEL_BREAKING_NEWS = 'breaking-news';
 
-    public const KEY_MENU_ITEM = 'menu-item';
+    public const MODEL_TREND = 'trend';
 
-    public const KEY_COUNT = 'count';
+    public const MODEL_NEWS_PLACEMENT = 'news-placement';
 
-    public const KEY_LATEST = 'latest';
+    public const MODEL_MEDIA = 'media';
 
-    public const KEY_POPULER = 'populer';
+    public const TAG_NEWS_POPULAR = 'news-popular';
 
-    public const KEY_LAST_PAGE_NO = 'last-page-no';
-
-    public const KEY_PAGE_NO = 'page-no';
-
-    public const KEY_LIMIT = 'limit';
-
-    public const KEY_PER_PAGE = 'per-page';
-
-    public const KEY_NAME = 'event';
-
-    public const KEY_TYPE = 'type';
-
-    public const KEY_POSITION = 'position';
-
-    public const KEY_PLACEMENT = 'placement';
-
-
-    public const KEY_BREAKING_NEWS = 'breaking-news';
-
-    public const KEY_CURSOR = 'cursor';
-
-    public const KEY_BY_ID = 'by:id';
-
-    public const KEY_USE_AS = 'by:use-as';
-
-    public const KEY_BY_SLUG = 'by:slug';
-    public const KEY_BY_DATE = 'by:date';
-    public const KEY_BY_NAME = 'by:name';
-
-    public const KEY_BY_SLUG_TREE = 'by:slug-tree';
-
-    public const KEY_BY_MENU_TYPE_CODE = 'by:menu-type-code';
-
-    public const KEY_BY_DEFAULT = 'by:default';
-
-    public const KEY_MAX_DEPTH_AND_LEVEL = 'max-depth-and-level';
-
-    public const KEY_QUIZ_WINNER_RESULTS = 'quiz-winner-results';
-
-    public const TAG_PAGE = 'page';
-
-    public const TAG_SITEMAP = 'sitemap';
-
-    public const TAG_FEED = 'feed';
-
-    public const TAG_NEWS = 'news';
-
-    public const TAG_CATEGORY = 'category';
-
-    public const TAG_NEWS_TYPE = 'news-type';
-
-    public const TAG_TAG = 'tag';
-
-    public const TAG_EVENT = 'event';
-
-    public const TAG_SETTING = 'setting';
-
-    public const TAG_LOCATION = 'location';
-
-    public const TAG_CONTRIBUTOR = 'contributor';
-
-    public const TAG_SURVEY = 'survey';
-
-    public const TAG_SURVEY_QUESTION = 'survey-question';
-
-    public const TAG_QUIZ = 'quiz';
-
-    public const TAG_QUIZ_QUESTION = 'quiz-question';
-
-    public const TAG_MENU = 'menu';
-
-    public const TAG_GOOGLE_AD = 'google-ad';
-
-    public const TAG_LANGUAGE = 'language';
-
-    public const GET_ALL = 'all';
-
-    public static function cacheKeyGenerateSingleRecordById(string $key, string $secondKey, string | int $id, ?Language $language = null): string
+    public static function key(string $resource, string $model, string $action, array $parameters = []): string
     {
-        $cacheKey = "{$key}:{$secondKey}:";
+        $key = implode(':', [$resource, $model, $action]);
 
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
+        if ($parameters !== []) {
+            $key .= ':'.self::hash($parameters);
         }
 
-        $cacheKey .= ':' . CacheHelper::KEY_BY_ID . ":{$id}";
-
-        return $cacheKey;
+        return $key;
     }
 
-    public static function cacheKeyGenerateSingleRecordBySlug(string $key, string $secondKey, string | int $slug, ?Language $language = null): string
+    public static function tags(array $tags): array
     {
-        $cacheKey = "{$key}:{$secondKey}:";
+        $normalized = [];
 
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
+        foreach ($tags as $tag) {
+            if (! is_string($tag) && ! is_int($tag)) {
+                continue;
+            }
+
+            $tag = Str::lower(Str::slug((string) $tag));
+
+            if ($tag !== '') {
+                $normalized[$tag] = $tag;
+            }
         }
 
-        $cacheKey .= ':' . CacheHelper::KEY_BY_SLUG . ":{$slug}";
-
-        return $cacheKey;
+        return array_values($normalized);
     }
 
-    public static function cacheKeyGenerateSingleRecordByName(string $key, string $secondKey, string | int $name, ?Language $language = null): string
+    public static function requestFingerprint(Request $request, array $except = ['_token'], array $only = []): ?string
     {
-        $cacheKey = "{$key}:{$secondKey}:";
+        $parameters = $request->except($except);
 
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
+        if ($only !== []) {
+            $parameters = array_intersect_key($parameters, array_fill_keys($only, true));
         }
 
-        $cacheKey .= ':' . CacheHelper::KEY_BY_NAME . ":{$name}";
-
-        return $cacheKey;
+        return $parameters === [] ? null : self::hash($parameters);
     }
 
-
-    public static function cacheKeyGenerateSingleRecordByCode(string $key, string $secondKey, string | int $slug, ?Language $language = null): string
+    public static function hash(mixed $value): string
     {
-        $cacheKey = "{$key}:{$secondKey}:";
+        $serialized = json_encode(
+            self::normalize($value),
+            JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION
+        );
 
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
-        }
-
-        $cacheKey .= ':' . CacheHelper::KEY_BY_SLUG . ":{$slug}";
-
-        return $cacheKey;
+        return md5($serialized);
     }
 
-    public static function cacheKeyGenerateSingleRecordBySlugTree(string $key, string $secondKey, string | int $slugTree, ?Language $language = null): string
+    private static function normalize(mixed $value): mixed
     {
-        $safeSlugTreeForCache = str_replace('/', '_', trim($slugTree, '/'));
-
-        $cacheKey = "{$key}:{$secondKey}:";
-
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
+        if (! is_array($value)) {
+            return $value;
         }
 
-        $cacheKey .= ':' . CacheHelper::KEY_BY_SLUG_TREE . ":{$safeSlugTreeForCache}";
+        if (array_is_list($value)) {
+            return array_map(self::normalize(...), $value);
+        }
 
-        return $cacheKey;
+        ksort($value, SORT_STRING);
+
+        foreach ($value as $key => $item) {
+            $value[$key] = self::normalize($item);
+        }
+
+        return $value;
     }
-
-    public static function cacheKeyGenerateSingleRecordByUseAs(string $key, string $secondKey, string $useAs, ?Language $language = null): string
-    {
-        $cacheKey = "{$key}:{$secondKey}:";
-
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
-        }
-
-        $cacheKey .= ':' . CacheHelper::KEY_USE_AS . ":{$useAs}";
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateSingleRecordByIdWithoutLanguage(string $key, string $secondKey, string | int $id): string
-    {
-        $cacheKey = "{$key}:{$secondKey}:";
-
-        $cacheKey .= ':' . CacheHelper::KEY_BY_ID . ":{$id}";
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateSingleRecordBySlugWithoutLanguage(string $key, string $secondKey, string | int $slug,): string
-    {
-        $cacheKey = "{$key}:{$secondKey}:";
-
-        $cacheKey .= ':' . CacheHelper::KEY_BY_SLUG . ":{$slug}";
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateSingleRecordByCodeWithoutLanguage(string $key, string $secondKey, string | int $slug): string
-    {
-        $cacheKey = "{$key}:{$secondKey}:";
-
-        $cacheKey .= ':' . CacheHelper::KEY_BY_SLUG . ":{$slug}";
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateSingleDefaultRecordByCodeWithoutLanguage(string $key, string $secondKey): string
-    {
-        $cacheKey = "{$key}:{$secondKey}:";
-
-        $cacheKey .= ':' . CacheHelper::KEY_BY_DEFAULT;
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateData(string $key, string $secondKey, string $nameCodeString): string
-    {
-        return "{$key}" . self::SEPARATOR . "{$secondKey}". self::SEPARATOR . "{$nameCodeString}";
-    }
-
-    public static function cacheKeyGenerateForRecordByLimit(string $key, string $secondKey, NewsType | Category | Tag | Contributor | Event | Location | null $filterModel = null, ?Request $request = null, ?Language $language = null, int $limit = 4): string
-    {
-        $request ??= request();
-        $cacheKey = "{$key}:{$secondKey}";
-
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
-        }
-
-        if ($filterModel instanceof Category && $filterModel->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_CATEGORY . ":{$filterModel?->slug}";
-        }
-
-        if ($filterModel instanceof Tag && $filterModel->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_TAG . ":{$filterModel?->slug}";
-        }
-
-        if ($filterModel instanceof Event && $filterModel->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_EVENT . ":{$filterModel?->slug}";
-        }
-
-        if ($filterModel instanceof Location && $filterModel->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LOCATION . ":{$filterModel?->slug}";
-        }
-
-        if ($filterModel instanceof Contributor && $filterModel->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_CONTRIBUTOR . ":{$filterModel?->slug}";
-        }
-
-        if ($filterModel instanceof NewsType && $filterModel->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_NEWS_TYPE . ":{$filterModel?->slug}";
-        }
-
-        if ($request->input()) {
-            $cacheData = $request->except([
-                '_token',
-            ]);
-
-            ksort($cacheData);
-
-            $cacheKey .= ':' . md5(json_encode($cacheData));
-        }
-
-        $cacheKey .= ':' . CacheHelper::KEY_LIMIT . ":{$limit}";
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateForRecordByLimitAccrodingNewsPlacement(string $key, string $secondKey, ?string $pageName = null, ?string $pageSection = null, ?Category $category = null, int $limit = 4, ?Language $language = null): string
-    {
-        $pageSectionSlugKey = Str::lower(Str::slug($pageSection));
-
-        $cacheKey = "{$key}:{$secondKey}";
-
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
-        }
-
-        if ($pageName) {
-            $cacheKey .= ':' . CacheHelper::KEY_PAGE_NAME . ":{$pageName}";
-        }
-
-        if ($pageSection && $pageSectionSlugKey) {
-            $cacheKey .= ':' . CacheHelper::KEY_PAGE_SECTION_NAME . ":{$pageSectionSlugKey}";
-        }
-
-        if ($category && $category?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_CATEGORY . ":{$category->slug}";
-        }
-
-        $cacheKey .= ':' . CacheHelper::KEY_LIMIT . ":{$limit}";
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateForLatest(string $key, string $secondKey, ?Language $language = null, bool $isCursorPaginate = false): string
-    {
-        $cacheKey = "{$key}:{$secondKey}";
-
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
-        }
-
-        if ($isCursorPaginate) {
-            $cacheKey .= ':' . CacheHelper::KEY_CURSOR;
-        }
-
-        $cacheKey .= ':' . CacheHelper::KEY_LATEST;
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateForPopuler(string $key, string $secondKey, ?Language $language = null): string
-    {
-        $cacheKey = "{$key}:{$secondKey}";
-
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
-        }
-
-        $cacheKey .= ':' . CacheHelper::KEY_POPULER;
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateForRecordPerPage(string $key, string $secondKey, string | int $page = 1, ?Language $language = null): string
-    {
-        $cacheKey = "{$key}:{$secondKey}";
-
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
-        }
-
-        $cacheKey .= ':' . CacheHelper::KEY_PAGE_NO . ":{$page}";
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateForRecordCount(string $key, string $secondKey, ?Language $language = null): string
-    {
-        $cacheKey = "{$key}:{$secondKey}";
-
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
-        }
-
-        $cacheKey .= ':' . CacheHelper::KEY_COUNT;
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateForLastPageNo(string $key, string $secondKey, ?Language $language = null): string
-    {
-        $cacheKey = "{$key}:{$secondKey}";
-
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
-        }
-
-        $cacheKey .= ':' . CacheHelper::KEY_LAST_PAGE_NO;
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateForMaxDepthAndLevel(string $key, string $secondKey, ?Category $category = null, ?Language $language = null): string
-    {
-        $cacheKey = "{$key}:{$secondKey}";
-
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
-        }
-
-        if ($category && $category?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_CATEGORY . ':' . $category->slug;
-        }
-
-        $cacheKey .= ':' . CacheHelper::KEY_MAX_DEPTH_AND_LEVEL;
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateForNews(string $key, string $secondKey, ?Request $request = null, NewsType | Category | Tag | Contributor | Event | Location | null $filterModel = null, ?Language $language = null, ?int $perPage = null): string
-    {
-        $request ??= request();
-        $cacheKey = "{$key}:{$secondKey}";
-
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
-        }
-
-        if ($filterModel instanceof Category && $filterModel->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_CATEGORY . ":{$filterModel?->slug}";
-        }
-
-        if ($filterModel instanceof Tag && $filterModel->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_TAG . ":{$filterModel?->slug}";
-        }
-
-        if ($filterModel instanceof Event && $filterModel->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_EVENT . ":{$filterModel?->slug}";
-        }
-
-        if ($filterModel instanceof Location && $filterModel->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LOCATION . ":{$filterModel?->slug}";
-        }
-
-        if ($filterModel instanceof Contributor && $filterModel->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_CONTRIBUTOR . ":{$filterModel?->slug}";
-        }
-
-        if ($filterModel instanceof NewsType && $filterModel->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_NEWS_TYPE . ":{$filterModel?->slug}";
-        }
-
-        if ($perPage) {
-            $cacheKey .= ':' . CacheHelper::KEY_PER_PAGE . ":{$perPage}";
-        }
-
-        if ($request->input()) {
-            $cacheData = $request->except([
-                '_token',
-            ]);
-
-            ksort($cacheData);
-
-            $cacheKey .= ':' . md5(json_encode($cacheData));
-        }
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateForRecordsRequest(string $key, string $secondKey, Request $request, ?Language $language = null): string
-    {
-        $request ??= request();
-        $cacheKey = "{$key}:{$secondKey}";
-
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
-        }
-
-        if ($request->input()) {
-            $cacheData = $request->except([
-                '_token',
-            ]);
-
-            ksort($cacheData);
-
-            $cacheKey .= ':' . md5(json_encode($cacheData));
-        }
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateForRecordsRequestWithoutLanguage(string $key, string $secondKey, Request $request): string
-    {
-        $request ??= request();
-        $cacheKey = "{$key}:{$secondKey}";
-
-        if ($request->input()) {
-            $cacheData = $request->except([
-                '_token',
-            ]);
-
-
-            ksort($cacheData);
-
-            $cacheKey .= ':' . md5(json_encode($cacheData));
-        }
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateForLastPageNoByFilter(string $key, string $secondKey, ?Request $request = null, NewsType | Category | Tag | Contributor | Event | Location | null $filterModel = null, ?Language $language = null): string
-    {
-        $request ??= request();
-
-        $cacheKey = "{$key}:{$secondKey}";
-
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
-        }
-
-        if ($filterModel instanceof Category && $filterModel->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_CATEGORY . ":{$filterModel?->slug}";
-        }
-
-        if ($filterModel instanceof Tag && $filterModel->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_TAG . ":{$filterModel?->slug}";
-        }
-
-        if ($filterModel instanceof Event && $filterModel->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_EVENT . ":{$filterModel?->slug}";
-        }
-
-        if ($filterModel instanceof Location && $filterModel->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LOCATION . ":{$filterModel?->slug}";
-        }
-
-        if ($filterModel instanceof Contributor && $filterModel->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_CONTRIBUTOR . ":{$filterModel?->slug}";
-        }
-
-        if ($filterModel instanceof NewsType && $filterModel->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_NEWS_TYPE . ":{$filterModel?->slug}";
-        }
-
-        $cacheKey .= ':' . CacheHelper::KEY_LAST_PAGE_NO;
-
-        if ($request->input()) {
-            $cacheData = $request->except([
-                '_token',
-            ]);
-
-            ksort($cacheData);
-
-            $cacheKey .= ':' . md5(json_encode($cacheData));
-        }
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateForEventByPosition(string $key, string $secondKey, string $position, ?Language $language = null): string
-    {
-        $cacheKey = "{$key}:{$secondKey}";
-
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
-        }
-        $cacheKey .= ':' . CacheHelper::KEY_EVENT;
-
-        $cacheKey .= ':' . CacheHelper::KEY_POSITION . ':' . Str::lower($position);
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateForRecordsLimitForTrend(string $key, string $secondKey, ?Language $language = null, ?int $limit = null): string
-    {
-        $cacheKey = "{$key}:{$secondKey}";
-
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
-        }
-        $cacheKey .= ':' . CacheHelper::KEY_TREND;
-
-        if ($limit) {
-            $cacheKey .= ':' . CacheHelper::KEY_LIMIT . ":{$limit}";
-        }
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateSurveysByDate(string $key, string $secondKey, string $date, ?Language $language = null): string
-    {
-        $cacheKey = "{$key}:{$secondKey}";
-        $cacheKey .= ':' . CacheHelper::KEY_SURVEY;
-
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
-        }
-
-        if ($date) {
-            $cacheKey .= ':' . CacheHelper::KEY_DATE . ":{$date}";
-        }
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateSurveyQuestionBySlugForSurvey(string $key, string $secondKey, Survey $survey, string $slug, ?Language $language = null): string
-    {
-        $cacheKey = "{$key}:{$secondKey}";
-        $cacheKey .= ':' . CacheHelper::KEY_SURVEY;
-
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
-        }
-
-        if ($survey) {
-            $cacheKey .= ':' . CacheHelper::KEY_BY_SLUG . ":{$survey?->slug}";
-        }
-
-        if ($slug) {
-            $cacheKey .= ':' . CacheHelper::KEY_SURVEY_QUESTION . ":{$slug}";
-        }
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateForQuizzesByDate(string $key, string $secondKey, string $date, ?Language $language = null, Request|null $request = null): string
-    {
-        $request ??= request();
-
-        $cacheKey = "{$key}:{$secondKey}";
-        $cacheKey .= ':' . CacheHelper::KEY_QUIZ;
-
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
-        }
-
-        if ($date) {
-            $cacheKey .= ':' . CacheHelper::KEY_DATE . ":{$date}";
-        }
-        if ($request) {
-            $cacheData = $request->except([
-                '_token',
-            ]);
-
-            ksort($cacheData);
-
-            $cacheKey .= ':' . md5(json_encode($cacheData));
-        }
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateForQuizQuestionByQuiz(string $key, string $secondKey, Quiz $quiz, ?Language $language = null, ?Request $request = null,  int $perPage = 10): string
-    {
-        $request ??= request();
-
-        $cacheKey = "{$key}:{$secondKey}";
-
-        $cacheKey .= ':' . CacheHelper::KEY_SURVEY_QUESTION;
-
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
-        }
-
-
-        if ($quiz && $quiz?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_QUIZ . ":{$quiz?->slug}";
-        }
-
-        if ($request->input()) {
-            $cacheData = $request->except([
-                '_token',
-            ]);
-
-            ksort($cacheData);
-
-            $cacheKey .= ':' . md5(json_encode($cacheData));
-        }
-        $cacheKey .= ':' . CacheHelper::KEY_PER_PAGE . ":{$perPage}";
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateForQuizWinnerResultsByQuiz(string $key, string $secondKey,  Quiz $quiz, ?Language $language = null,)
-    {
-        $cacheKey = "{$key}:{$secondKey}";
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
-        }
-        $cacheKey .= ':' . CacheHelper::KEY_QUIZ .':' . CacheHelper::KEY_BY_SLUG . ":{$quiz->slug}";
-
-        $cacheKey .= ':' . CacheHelper::KEY_QUIZ_WINNER_RESULTS;
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateForPreviousQuiz(string $key, string $secondKey, string $nowDate, ?Language $language = null,)
-    {
-        $cacheKey = "{$key}:{$secondKey}";
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
-        }
-
-        $cacheKey .= ':' . CacheHelper::KEY_PREVIOUS_QUIZ .':' . CacheHelper::KEY_BY_DATE . ":{$nowDate}";
-
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateSingleRecordByMenuTypeCode(string $key, string $secondKey, string $menuTypeCode, ?Language $language = null): string
-    {
-        $cacheKey = "{$key}:{$secondKey}";
-
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
-        }
-
-        $cacheKey .= ':' . CacheHelper::KEY_BY_MENU_TYPE_CODE . ":{$menuTypeCode}";
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateSingleMenuItemBySlug(string $key, string $secondKey, string $slug, ?Language $language = null): string
-    {
-        $cacheKey = "{$key}:{$secondKey}";
-
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
-        }
-
-        $cacheKey .= ':' . CacheHelper::KEY_MENU_ITEM;
-
-        $cacheKey .= ':' . CacheHelper::KEY_BY_SLUG . ":{$slug}";
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateSingleMenuItems(string $key, string $secondKey, Menu $menu, ?MenuItem $menuItem = null, ?Language $language = null): string
-    {
-        $cacheKey = "{$key}:{$secondKey}";
-
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
-        }
-
-        if ($menu && $menu?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_MENU . ":{$menu?->slug}";
-        }
-
-        if ($menuItem && $menuItem?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_MENU_ITEM . ":{$menuItem?->slug}";
-        }
-
-        $cacheKey .= ':' . CacheHelper::KEY_MENU_ITEM;
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateForBreakingNews(string $key, string $secondKey, ?Request $request = null, ?Language $language = null, int $perPage = 10): string
-    {
-        $request ??= request();
-
-        $cacheKey = "{$key}:{$secondKey}";
-
-        $cacheKey .= ':' . CacheHelper::KEY_BREAKING_NEWS;
-
-        if ($language && $language?->id) {
-            $cacheKey .= ':' . CacheHelper::KEY_LANGUAGE . ":{$language?->slug}";
-        }
-
-        if ($request->input()) {
-            $cacheData = $request->except([
-                '_token',
-            ]);
-
-            ksort($cacheData);
-
-            $cacheKey .= ':' . md5(json_encode($cacheData));
-        }
-        $cacheKey .= ':' . CacheHelper::KEY_PER_PAGE . ":{$perPage}";
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateGoogleAdsByTypeAndPlacement(string $key, string $secondKey,string $page, string $type, string|int|null $placement): string
-    {
-        $cacheKey = "{$key}:{$secondKey}";
-
-        $cacheKey .= ':' . CacheHelper::KEY_PAGE . ":{$page}";
-        $cacheKey .= ':' . CacheHelper::KEY_TYPE . ":{$type}";
-        if($placement){
-            $cacheKey .= ':' . CacheHelper::KEY_PLACEMENT . ":{$placement}";
-        }
-
-        $cacheKey .= ':' . CacheHelper::KEY_GOOGLE_AD;
-
-        return $cacheKey;
-    }
-
-    public static function cacheKeyGenerateSettings(string $key, string $secondKey): string
-    {
-        $cacheKey = "{$key}:{$secondKey}";
-
-        $cacheKey .= ':' . CacheHelper::GET_ALL;
-
-        return $cacheKey;
-    }
-
 }

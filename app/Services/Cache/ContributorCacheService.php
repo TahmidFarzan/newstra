@@ -14,9 +14,6 @@ class ContributorCacheService
     private int $perPage   = 5000;
     private int $cachedTTL = 86400;
 
-    private string $mainTag   = CacheHelper::TAG_CONTRIBUTOR;
-    private string $secondKey = CacheHelper::KEY_CONTRIBUTOR;
-
     public function isConnected(): bool
     {
         return CacheServerHelper::isConnected();
@@ -24,9 +21,7 @@ class ContributorCacheService
 
     public function clearCached(): void
     {
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_PAGE]);
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_SITEMAP]);
-        CacheServerHelper::clearCachedByTag([$this->mainTag, CacheHelper::TAG_FEED]);
+        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_CONTRIBUTOR]));
     }
 
     private function getPerPage(int | null $perPage = null): int
@@ -76,11 +71,14 @@ class ContributorCacheService
 
     public function getLastPageNo(string $key, Language $language, int | null $perPage = null, int | null $cachedTTL = null): int
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateForLastPageNo($key, $this->secondKey, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_CONTRIBUTOR, 'last-page', [
+            'language' => $language->id,
+            'per_page' => $perPage ?? $this->perPage,
+        ]);
 
         $lastPage = CacheServerHelper::getCachedData(
             $cacheKey,
-            [$this->mainTag, $key]
+            CacheHelper::tags([CacheHelper::MODEL_CONTRIBUTOR, CacheHelper::MODEL_LANGUAGE])
         );
 
         if ($lastPage === null) {
@@ -90,7 +88,7 @@ class ContributorCacheService
                 $cacheKey,
                 $lastPage,
                 $cachedTTL ?? $this->cachedTTL,
-                [$this->mainTag, $key]
+                CacheHelper::tags([CacheHelper::MODEL_CONTRIBUTOR, CacheHelper::MODEL_LANGUAGE])
             );
         }
 
@@ -99,11 +97,14 @@ class ContributorCacheService
 
     public function getRecords(string $key, Request $request, Language $language, int | null $cachedTTL = null): LengthAwarePaginator
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateForRecordsRequest($key, $this->secondKey, $request, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_CONTRIBUTOR, 'records', [
+            'language' => $language->id,
+            'request' => CacheHelper::requestFingerprint($request, only: ['page', 'per_page']),
+        ]);
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
-            [$this->mainTag, $key]
+            CacheHelper::tags([CacheHelper::MODEL_CONTRIBUTOR, CacheHelper::MODEL_LANGUAGE])
         );
 
         if ($records === null) {
@@ -113,7 +114,7 @@ class ContributorCacheService
                 $cacheKey,
                 $records,
                 $cachedTTL ?? $this->cachedTTL,
-                [$this->mainTag, $key]
+                CacheHelper::tags([CacheHelper::MODEL_CONTRIBUTOR, CacheHelper::MODEL_LANGUAGE])
             );
         }
 
@@ -122,14 +123,14 @@ class ContributorCacheService
 
     public function getRecordById(string $key, Language $language, int | string $id, int | null $cachedTTL = null): Contributor
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlug($key, $this->secondKey, $id, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_CONTRIBUTOR, 'record-by-id', [
+            'identity' => (string) $id,
+            'language' => $language->id,
+        ]);
 
         $record = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_CONTRIBUTOR, CacheHelper::MODEL_LANGUAGE])
         );
 
         if (! $record) {
@@ -139,10 +140,7 @@ class ContributorCacheService
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_CONTRIBUTOR, CacheHelper::MODEL_LANGUAGE])
             );
         }
 
@@ -151,14 +149,14 @@ class ContributorCacheService
 
     public function getRecordBySlug(string $key, Language $language, int | string $slug, int | null $cachedTTL = null): Contributor
     {
-        $cacheKey = CacheHelper::cacheKeyGenerateSingleRecordBySlug($key, $this->secondKey, $slug, $language);
+        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_CONTRIBUTOR, 'record-by-slug', [
+            'identity' => $slug,
+            'language' => $language->id,
+        ]);
 
         $record = CacheServerHelper::getCachedData(
             $cacheKey,
-            [
-                $key,
-                $this->mainTag,
-            ]
+            CacheHelper::tags([CacheHelper::MODEL_CONTRIBUTOR, CacheHelper::MODEL_LANGUAGE])
         );
 
         if (! $record) {
@@ -168,10 +166,7 @@ class ContributorCacheService
                 $cacheKey,
                 $record,
                 $cachedTTL ?? $this->cachedTTL,
-                [
-                    $key,
-                    $this->mainTag,
-                ]
+                CacheHelper::tags([CacheHelper::MODEL_CONTRIBUTOR, CacheHelper::MODEL_LANGUAGE])
             );
         }
 
