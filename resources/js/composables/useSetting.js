@@ -3,19 +3,6 @@ export const settings = Object.freeze({
     THEME_SETTING: 'Theme Setting',
 })
 
-export const optionValueTypes = Object.freeze({
-    TEXT: 'text',
-    STRING: 'string',
-    BOOLEAN: 'boolean',
-    INTEGER: 'integer',
-    FLOAT: 'float',
-    DECIMAL: 'decimal',
-    JSON: 'json',
-    ARRAY: 'array',
-    URL: 'url',
-    COLOR: 'color',
-})
-
 export const themeNames = Object.freeze({
     HEADER_MENU: 'header-menu',
     GOOGLE_AD: 'google-ad',
@@ -123,8 +110,6 @@ export const formatThemeValue = (value) => {
 }
 
 export function useTheme() {
-    const optionValueTypeOptions = Object.values(optionValueTypes)
-
     const isEmpty = (value) => {
         return value === null ||
             value === undefined ||
@@ -146,26 +131,6 @@ export function useTheme() {
             String(value).toLowerCase() === 'on'
     }
 
-    const getDefaultValueByType = (type) => {
-        if (type === optionValueTypes.BOOLEAN) {
-            return false
-        }
-
-        if (type === optionValueTypes.ARRAY) {
-            return []
-        }
-
-        if (type === optionValueTypes.JSON) {
-            return {}
-        }
-
-        if (type === optionValueTypes.COLOR) {
-            return '#000000'
-        }
-
-        return null
-    }
-
     const formatLabel = (value) => {
         return String(value || '')
             .replace(/[-_]+/g, ' ')
@@ -185,8 +150,6 @@ export function useTheme() {
     }
 
     return {
-        optionValueTypes,
-        optionValueTypeOptions,
         themeOptions,
         themeNames,
         themeNameLabels,
@@ -199,7 +162,6 @@ export function useTheme() {
         isEmpty,
         hasValue,
         isTruthyValue,
-        getDefaultValueByType,
         formatThemeValue,
     }
 }

@@ -190,32 +190,6 @@ const form = useForm({
     ),
 })
 
-const socialLinkFields = computed(() => [
-    { key: 'fb_social_link', option: themeOptions.FB_SOCIAL_LINK },
-    { key: 'youtube_social_link', option: themeOptions.YOUTUBE_SOCIAL_LINK },
-    { key: 'google_news_social_link', option: themeOptions.GOOGLE_NEWS_SOCIAL_LINK },
-    { key: 'instagram_social_link', option: themeOptions.INSTAGRAM_SOCIAL_LINK },
-    { key: 'x_social_link', option: themeOptions.X_SOCIAL_LINK },
-    { key: 'linkedin_social_link', option: themeOptions.LINKEDIN_SOCIAL_LINK },
-    { key: 'tiktok_social_link', option: themeOptions.TIKTOK_SOCIAL_LINK },
-    { key: 'whatsapp_social_link', option: themeOptions.WHATSAPP_SOCIAL_LINK },
-    { key: 'telegram_social_link', option: themeOptions.TELEGRAM_SOCIAL_LINK },
-    { key: 'pinterest_social_link', option: themeOptions.PINTEREST_SOCIAL_LINK },
-    { key: 'threads_social_link', option: themeOptions.THREADS_SOCIAL_LINK },
-    { key: 'reddit_social_link', option: themeOptions.REDDIT_SOCIAL_LINK },
-    { key: 'snapchat_social_link', option: themeOptions.SNAPCHAT_SOCIAL_LINK },
-    { key: 'discord_social_link', option: themeOptions.DISCORD_SOCIAL_LINK },
-    { key: 'messenger_social_link', option: themeOptions.MESSENGER_SOCIAL_LINK },
-    { key: 'github_social_link', option: themeOptions.GITHUB_SOCIAL_LINK },
-])
-
-const siteFeatureFields = computed(() => [
-    { key: 'show_breaking_news', option: themeOptions.SHOW_BREAKING_NEWS },
-    { key: 'show_trends', option: themeOptions.SHOW_TRENDS },
-    { key: 'show_surveys', option: themeOptions.SHOW_SURVEYS },
-    { key: 'show_quizzes', option: themeOptions.SHOW_QUIZZES },
-])
-
 const submit = () => {
     form.post(route('back-office.settings.theme.save'), {
         preserveScroll: true,
@@ -322,16 +296,211 @@ onMounted(async () => {
                 </h3>
 
                 <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    <div v-for="field in socialLinkFields" :key="field.key">
-                        <label :for="field.key" class="mb-1 block text-sm font-medium text-gray-700">
-                            {{ getThemeOptionLabel(field.option) }}
+                    <div>
+                        <label for="fb_social_link" class="mb-1 block text-sm font-medium text-gray-700">
+                            {{ getThemeOptionLabel(themeOptions.FB_SOCIAL_LINK) }}
                         </label>
 
-                        <input :id="field.key" v-model="form[field.key]" type="url"
+                        <input id="fb_social_link" v-model="form.fb_social_link" type="url"
                             class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" />
 
-                        <p v-if="form.errors[field.key]" class="mt-1 text-sm text-red-600">
-                            {{ form.errors[field.key] }}
+                        <p v-if="form.errors.fb_social_link" class="mt-1 text-sm text-red-600">
+                            {{ form.errors.fb_social_link }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="youtube_social_link" class="mb-1 block text-sm font-medium text-gray-700">
+                            {{ getThemeOptionLabel(themeOptions.YOUTUBE_SOCIAL_LINK) }}
+                        </label>
+
+                        <input id="youtube_social_link" v-model="form.youtube_social_link" type="url"
+                            class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" />
+
+                        <p v-if="form.errors.youtube_social_link" class="mt-1 text-sm text-red-600">
+                            {{ form.errors.youtube_social_link }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="google_news_social_link" class="mb-1 block text-sm font-medium text-gray-700">
+                            {{ getThemeOptionLabel(themeOptions.GOOGLE_NEWS_SOCIAL_LINK) }}
+                        </label>
+
+                        <input id="google_news_social_link" v-model="form.google_news_social_link" type="url"
+                            class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" />
+
+                        <p v-if="form.errors.google_news_social_link" class="mt-1 text-sm text-red-600">
+                            {{ form.errors.google_news_social_link }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="instagram_social_link" class="mb-1 block text-sm font-medium text-gray-700">
+                            {{ getThemeOptionLabel(themeOptions.INSTAGRAM_SOCIAL_LINK) }}
+                        </label>
+
+                        <input id="instagram_social_link" v-model="form.instagram_social_link" type="url"
+                            class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" />
+
+                        <p v-if="form.errors.instagram_social_link" class="mt-1 text-sm text-red-600">
+                            {{ form.errors.instagram_social_link }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="x_social_link" class="mb-1 block text-sm font-medium text-gray-700">
+                            {{ getThemeOptionLabel(themeOptions.X_SOCIAL_LINK) }}
+                        </label>
+
+                        <input id="x_social_link" v-model="form.x_social_link" type="url"
+                            class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" />
+
+                        <p v-if="form.errors.x_social_link" class="mt-1 text-sm text-red-600">
+                            {{ form.errors.x_social_link }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="linkedin_social_link" class="mb-1 block text-sm font-medium text-gray-700">
+                            {{ getThemeOptionLabel(themeOptions.LINKEDIN_SOCIAL_LINK) }}
+                        </label>
+
+                        <input id="linkedin_social_link" v-model="form.linkedin_social_link" type="url"
+                            class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" />
+
+                        <p v-if="form.errors.linkedin_social_link" class="mt-1 text-sm text-red-600">
+                            {{ form.errors.linkedin_social_link }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="tiktok_social_link" class="mb-1 block text-sm font-medium text-gray-700">
+                            {{ getThemeOptionLabel(themeOptions.TIKTOK_SOCIAL_LINK) }}
+                        </label>
+
+                        <input id="tiktok_social_link" v-model="form.tiktok_social_link" type="url"
+                            class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" />
+
+                        <p v-if="form.errors.tiktok_social_link" class="mt-1 text-sm text-red-600">
+                            {{ form.errors.tiktok_social_link }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="whatsapp_social_link" class="mb-1 block text-sm font-medium text-gray-700">
+                            {{ getThemeOptionLabel(themeOptions.WHATSAPP_SOCIAL_LINK) }}
+                        </label>
+
+                        <input id="whatsapp_social_link" v-model="form.whatsapp_social_link" type="url"
+                            class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" />
+
+                        <p v-if="form.errors.whatsapp_social_link" class="mt-1 text-sm text-red-600">
+                            {{ form.errors.whatsapp_social_link }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="telegram_social_link" class="mb-1 block text-sm font-medium text-gray-700">
+                            {{ getThemeOptionLabel(themeOptions.TELEGRAM_SOCIAL_LINK) }}
+                        </label>
+
+                        <input id="telegram_social_link" v-model="form.telegram_social_link" type="url"
+                            class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" />
+
+                        <p v-if="form.errors.telegram_social_link" class="mt-1 text-sm text-red-600">
+                            {{ form.errors.telegram_social_link }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="pinterest_social_link" class="mb-1 block text-sm font-medium text-gray-700">
+                            {{ getThemeOptionLabel(themeOptions.PINTEREST_SOCIAL_LINK) }}
+                        </label>
+
+                        <input id="pinterest_social_link" v-model="form.pinterest_social_link" type="url"
+                            class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" />
+
+                        <p v-if="form.errors.pinterest_social_link" class="mt-1 text-sm text-red-600">
+                            {{ form.errors.pinterest_social_link }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="threads_social_link" class="mb-1 block text-sm font-medium text-gray-700">
+                            {{ getThemeOptionLabel(themeOptions.THREADS_SOCIAL_LINK) }}
+                        </label>
+
+                        <input id="threads_social_link" v-model="form.threads_social_link" type="url"
+                            class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" />
+
+                        <p v-if="form.errors.threads_social_link" class="mt-1 text-sm text-red-600">
+                            {{ form.errors.threads_social_link }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="reddit_social_link" class="mb-1 block text-sm font-medium text-gray-700">
+                            {{ getThemeOptionLabel(themeOptions.REDDIT_SOCIAL_LINK) }}
+                        </label>
+
+                        <input id="reddit_social_link" v-model="form.reddit_social_link" type="url"
+                            class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" />
+
+                        <p v-if="form.errors.reddit_social_link" class="mt-1 text-sm text-red-600">
+                            {{ form.errors.reddit_social_link }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="snapchat_social_link" class="mb-1 block text-sm font-medium text-gray-700">
+                            {{ getThemeOptionLabel(themeOptions.SNAPCHAT_SOCIAL_LINK) }}
+                        </label>
+
+                        <input id="snapchat_social_link" v-model="form.snapchat_social_link" type="url"
+                            class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" />
+
+                        <p v-if="form.errors.snapchat_social_link" class="mt-1 text-sm text-red-600">
+                            {{ form.errors.snapchat_social_link }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="discord_social_link" class="mb-1 block text-sm font-medium text-gray-700">
+                            {{ getThemeOptionLabel(themeOptions.DISCORD_SOCIAL_LINK) }}
+                        </label>
+
+                        <input id="discord_social_link" v-model="form.discord_social_link" type="url"
+                            class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" />
+
+                        <p v-if="form.errors.discord_social_link" class="mt-1 text-sm text-red-600">
+                            {{ form.errors.discord_social_link }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="messenger_social_link" class="mb-1 block text-sm font-medium text-gray-700">
+                            {{ getThemeOptionLabel(themeOptions.MESSENGER_SOCIAL_LINK) }}
+                        </label>
+
+                        <input id="messenger_social_link" v-model="form.messenger_social_link" type="url"
+                            class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" />
+
+                        <p v-if="form.errors.messenger_social_link" class="mt-1 text-sm text-red-600">
+                            {{ form.errors.messenger_social_link }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="github_social_link" class="mb-1 block text-sm font-medium text-gray-700">
+                            {{ getThemeOptionLabel(themeOptions.GITHUB_SOCIAL_LINK) }}
+                        </label>
+
+                        <input id="github_social_link" v-model="form.github_social_link" type="url"
+                            class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" />
+
+                        <p v-if="form.errors.github_social_link" class="mt-1 text-sm text-red-600">
+                            {{ form.errors.github_social_link }}
                         </p>
                     </div>
                 </div>
@@ -343,16 +512,51 @@ onMounted(async () => {
                 </h3>
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div v-for="field in siteFeatureFields" :key="field.key"
-                        class="rounded-lg border border-gray-100 p-4">
+                    <div class="rounded-lg border border-gray-100 p-4">
                         <label class="flex items-center gap-3 text-sm text-gray-700">
-                            <input :id="field.key" v-model="form[field.key]" type="checkbox"
+                            <input id="show_breaking_news" v-model="form.show_breaking_news" type="checkbox"
                                 class="h-4 w-4 rounded border-gray-300" />
-                            <span>{{ getThemeOptionLabel(field.option) }}</span>
+                            <span>{{ getThemeOptionLabel(themeOptions.SHOW_BREAKING_NEWS) }}</span>
                         </label>
 
-                        <p v-if="form.errors[field.key]" class="mt-2 text-sm text-red-600">
-                            {{ form.errors[field.key] }}
+                        <p v-if="form.errors.show_breaking_news" class="mt-2 text-sm text-red-600">
+                            {{ form.errors.show_breaking_news }}
+                        </p>
+                    </div>
+
+                    <div class="rounded-lg border border-gray-100 p-4">
+                        <label class="flex items-center gap-3 text-sm text-gray-700">
+                            <input id="show_trends" v-model="form.show_trends" type="checkbox"
+                                class="h-4 w-4 rounded border-gray-300" />
+                            <span>{{ getThemeOptionLabel(themeOptions.SHOW_TRENDS) }}</span>
+                        </label>
+
+                        <p v-if="form.errors.show_trends" class="mt-2 text-sm text-red-600">
+                            {{ form.errors.show_trends }}
+                        </p>
+                    </div>
+
+                    <div class="rounded-lg border border-gray-100 p-4">
+                        <label class="flex items-center gap-3 text-sm text-gray-700">
+                            <input id="show_surveys" v-model="form.show_surveys" type="checkbox"
+                                class="h-4 w-4 rounded border-gray-300" />
+                            <span>{{ getThemeOptionLabel(themeOptions.SHOW_SURVEYS) }}</span>
+                        </label>
+
+                        <p v-if="form.errors.show_surveys" class="mt-2 text-sm text-red-600">
+                            {{ form.errors.show_surveys }}
+                        </p>
+                    </div>
+
+                    <div class="rounded-lg border border-gray-100 p-4">
+                        <label class="flex items-center gap-3 text-sm text-gray-700">
+                            <input id="show_quizzes" v-model="form.show_quizzes" type="checkbox"
+                                class="h-4 w-4 rounded border-gray-300" />
+                            <span>{{ getThemeOptionLabel(themeOptions.SHOW_QUIZZES) }}</span>
+                        </label>
+
+                        <p v-if="form.errors.show_quizzes" class="mt-2 text-sm text-red-600">
+                            {{ form.errors.show_quizzes }}
                         </p>
                     </div>
                 </div>

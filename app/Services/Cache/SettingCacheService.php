@@ -40,7 +40,10 @@ class SettingCacheService
         if ($name === SettingHelper::NAME_GOOGLE_SEO_SETTING) {
             return Setting::create([
                 'name' => $name,
-                'options' => SettingHelper::googleSEOOptions(),
+                'options' => array_map(
+                    fn ($value) => ['value' => $value],
+                    SettingHelper::googleSEOOptions()
+                ),
             ]);
         }
 

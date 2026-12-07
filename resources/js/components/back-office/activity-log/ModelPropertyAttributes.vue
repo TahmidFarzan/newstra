@@ -52,7 +52,6 @@ function isThemeOption(value) {
     return (
         isThemeSubject() &&
         isObject(value) &&
-        Object.prototype.hasOwnProperty.call(value, 'valueType') &&
         Object.prototype.hasOwnProperty.call(value, 'value')
     )
 }

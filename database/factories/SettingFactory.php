@@ -21,7 +21,6 @@ class SettingFactory extends Factory
             'name' => $this->faker->unique()->words(2, true),
             'options' => [
                 'demo-option' => [
-                    'valueType' => 'String',
                     'value' => $this->faker->sentence(),
                 ],
             ],

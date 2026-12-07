@@ -342,29 +342,39 @@ class SettingService
 
     private static function compareAndUpdateThemeOptions(array $currentOptions, array $validatedData): array
     {
-        $defaultOptions = SettingHelper::themeOptions();
-
-        foreach ($defaultOptions as $defaultGroup) {
+        foreach (SettingHelper::themeOptions() as $groupName => $defaultOptions) {
             $groupIndex = null;
 
             foreach ($currentOptions as $index => $group) {
-                if (($group['name'] ?? null) === $defaultGroup['name']) {
+                if (($group['name'] ?? null) === $groupName) {
                     $groupIndex = $index;
                     break;
                 }
             }
 
             if ($groupIndex === null) {
-                $currentOptions[] = $defaultGroup;
+                $currentOptions[] = [
+                    'name' => $groupName,
+                    'options' => [],
+                ];
                 $groupIndex = array_key_last($currentOptions);
             }
 
-            $currentOptions[$groupIndex]['options'] = array_replace_recursive(
-                $defaultGroup['options'],
-                $currentOptions[$groupIndex]['options'] ?? []
-            );
+            $options = $currentOptions[$groupIndex]['options'] ?? [];
 
-            foreach ($currentOptions[$groupIndex]['options'] as $optionName => &$option) {
+            foreach ($defaultOptions as $optionName => $defaultValue) {
+                if (! array_key_exists($optionName, $options)) {
+                    $options[$optionName] = ['value' => $defaultValue];
+                }
+            }
+
+            foreach ($options as $optionName => $option) {
+                if (! is_array($option) || ! array_key_exists('value', $option)) {
+                    $options[$optionName] = ['value' => $option];
+                }
+            }
+
+            foreach ($options as $optionName => &$option) {
                 $requestKey = str_replace('-', '_', $optionName);
 
                 if (array_key_exists($requestKey, $validatedData)) {
@@ -373,6 +383,8 @@ class SettingService
             }
 
             unset($option);
+
+            $currentOptions[$groupIndex]['options'] = $options;
         }
 
         return array_values($currentOptions);
@@ -402,10 +414,25 @@ class SettingService
 
     private static function compareAndUpdateGoogleSEOOptions(array $currentOptions, array $validatedData): array
     {
-        $options = array_replace_recursive(
-            SettingHelper::googleSEOOptions(),
-            $currentOptions
-        );
+        $options = [];
+
+        foreach (SettingHelper::googleSEOOptions() as $optionName => $defaultValue) {
+            $options[$optionName] = array_key_exists($optionName, $currentOptions)
+                ? $currentOptions[$optionName]
+                : ['value' => $defaultValue];
+        }
+
+        foreach ($currentOptions as $optionName => $option) {
+            if (! array_key_exists($optionName, $options)) {
+                $options[$optionName] = $option;
+            }
+        }
+
+        foreach ($options as $optionName => $option) {
+            if (! is_array($option) || ! array_key_exists('value', $option)) {
+                $options[$optionName] = ['value' => $option];
+            }
+        }
 
         foreach ($options as $optionName => &$option) {
             $requestKey = str_replace('-', '_', $optionName);

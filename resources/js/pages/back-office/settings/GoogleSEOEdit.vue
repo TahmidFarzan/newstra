@@ -64,25 +64,6 @@ const form = useForm({
     ) ?? '',
 })
 
-const fields = computed(() => [
-    {
-        key: 'google_search_console_header',
-        option: googleSEOOptions.GOOGLE_SEARCH_CONSOLE_HEADER,
-    },
-    {
-        key: 'google_analytic_header',
-        option: googleSEOOptions.GOOGLE_ANALYTIC_HEADER,
-    },
-    {
-        key: 'google_tag_manager_header',
-        option: googleSEOOptions.GOOGLE_TAG_MANAGER_HEADER,
-    },
-    {
-        key: 'google_tag_manager_body',
-        option: googleSEOOptions.GOOGLE_TAG_MANAGER_BODY,
-    },
-])
-
 const submit = () => {
     form.post(route('back-office.settings.google-seo.save'), {
         preserveScroll: true,
@@ -142,16 +123,55 @@ onMounted(async () => {
                     Google SEO
                 </h3>
 
-                <div v-for="field in fields" :key="field.key">
-                    <label :for="field.key" class="mb-1 block text-sm font-medium text-gray-700">
-                        {{ getGoogleSEOOptionLabel(field.option) }}
+                <div>
+                    <label for="google_search_console_header" class="mb-1 block text-sm font-medium text-gray-700">
+                        {{ getGoogleSEOOptionLabel(googleSEOOptions.GOOGLE_SEARCH_CONSOLE_HEADER) }}
                     </label>
 
-                    <textarea :id="field.key" v-model="form[field.key]" rows="4"
+                    <textarea id="google_search_console_header" v-model="form.google_search_console_header" rows="4"
                         class="w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-sm"></textarea>
 
-                    <p v-if="form.errors[field.key]" class="mt-1 text-sm text-red-600">
-                        {{ form.errors[field.key] }}
+                    <p v-if="form.errors.google_search_console_header" class="mt-1 text-sm text-red-600">
+                        {{ form.errors.google_search_console_header }}
+                    </p>
+                </div>
+
+                <div>
+                    <label for="google_analytic_header" class="mb-1 block text-sm font-medium text-gray-700">
+                        {{ getGoogleSEOOptionLabel(googleSEOOptions.GOOGLE_ANALYTIC_HEADER) }}
+                    </label>
+
+                    <textarea id="google_analytic_header" v-model="form.google_analytic_header" rows="4"
+                        class="w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-sm"></textarea>
+
+                    <p v-if="form.errors.google_analytic_header" class="mt-1 text-sm text-red-600">
+                        {{ form.errors.google_analytic_header }}
+                    </p>
+                </div>
+
+                <div>
+                    <label for="google_tag_manager_header" class="mb-1 block text-sm font-medium text-gray-700">
+                        {{ getGoogleSEOOptionLabel(googleSEOOptions.GOOGLE_TAG_MANAGER_HEADER) }}
+                    </label>
+
+                    <textarea id="google_tag_manager_header" v-model="form.google_tag_manager_header" rows="4"
+                        class="w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-sm"></textarea>
+
+                    <p v-if="form.errors.google_tag_manager_header" class="mt-1 text-sm text-red-600">
+                        {{ form.errors.google_tag_manager_header }}
+                    </p>
+                </div>
+
+                <div>
+                    <label for="google_tag_manager_body" class="mb-1 block text-sm font-medium text-gray-700">
+                        {{ getGoogleSEOOptionLabel(googleSEOOptions.GOOGLE_TAG_MANAGER_BODY) }}
+                    </label>
+
+                    <textarea id="google_tag_manager_body" v-model="form.google_tag_manager_body" rows="4"
+                        class="w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-sm"></textarea>
+
+                    <p v-if="form.errors.google_tag_manager_body" class="mt-1 text-sm text-red-600">
+                        {{ form.errors.google_tag_manager_body }}
                     </p>
                 </div>
             </section>

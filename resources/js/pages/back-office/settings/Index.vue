@@ -227,7 +227,6 @@ const themeSections = computed(() => {
             options: Object.entries(section.options || {}).map(([key, option]) => ({
                 key,
                 label: getThemeOptionLabel(key),
-                valueType: option?.valueType || 'text',
                 value: option?.value ?? null,
             })),
         }))
@@ -251,15 +250,18 @@ const googleSEOSections = computed(() => {
             options: Object.entries(options).map(([key, option]) => ({
                 key,
                 label: getGoogleSEOOptionLabel(key),
-                valueType: option?.valueType || 'text',
                 value: option?.value ?? null,
             })),
         },
     ]
 })
 
+const isBooleanValue = (value) => {
+    return typeof value === 'boolean'
+}
+
 const displayThemeValue = (option) => {
-    if (option.valueType === 'boolean') {
+    if (isBooleanValue(option.value)) {
         return isTruthyValue(option.value) ? 'Yes' : 'No'
     }
 
@@ -279,7 +281,7 @@ const displayThemeValue = (option) => {
 }
 
 const isUrlValue = (option) => {
-    if (option.valueType !== 'url' || !option.value) {
+    if (typeof option.value !== 'string' || !option.value) {
         return false
     }
 
@@ -838,7 +840,7 @@ onMounted(async () => {
                                     </p>
 
                                     <div class="min-w-0 text-sm font-medium sm:max-w-[55%] sm:text-right">
-                                        <span v-if="option.valueType === 'boolean'"
+                                        <span v-if="isBooleanValue(option.value)"
                                             class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold"
                                             :class="isTruthyValue(option.value)
                                                 ? 'bg-green-50 text-green-700'
@@ -904,7 +906,7 @@ onMounted(async () => {
                                     </p>
 
                                     <div class="min-w-0 text-sm font-medium sm:max-w-[55%] sm:text-right">
-                                        <span v-if="option.valueType === 'boolean'"
+                                        <span v-if="isBooleanValue(option.value)"
                                             class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold"
                                             :class="isTruthyValue(option.value)
                                                 ? 'bg-green-50 text-green-700'
