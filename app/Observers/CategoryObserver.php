@@ -1,10 +1,9 @@
 <?php
+
 namespace App\Observers;
 
-
+use App\Services\Cache\CategoryCacheService;
 use App\Models\Category;
-use App\Helpers\CacheServerHelper;
-use App\Helpers\CacheHelper;
 use Illuminate\Support\Str;
 use App\Jobs\DeleteCategoryRelationsJob;
 
@@ -12,12 +11,12 @@ class CategoryObserver
 {
     public function saved(Category $category): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_CATEGORY]));
+        CategoryCacheService::clearCached();
     }
 
     public function deleted(Category $category): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_CATEGORY]));
+        CategoryCacheService::clearCached();
     }
 
     public function creating(Category $category): void
@@ -35,9 +34,7 @@ class CategoryObserver
         DeleteCategoryRelationsJob::dispatchSync($category->id);
     }
 
-    public function created(Category $category): void
-    {
-    }
+    public function created(Category $category): void {}
 
     private function treeUpdate(Category $category)
     {

@@ -2,9 +2,7 @@
 namespace App\Observers;
 
 use App\Models\Quiz;
-use App\Helpers\CacheHelper;
-use App\Helpers\CacheServerHelper;
-use Illuminate\Support\Str;
+use App\Services\Cache\QuizCacheService;
 use App\Jobs\DeleteQuizRelationsJob;
 
 class QuizObserver
@@ -12,12 +10,12 @@ class QuizObserver
 
     public function saved(Quiz $quiz): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_QUIZ]));
+        QuizCacheService::clearCached();
     }
 
     public function deleted(Quiz $quiz): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_QUIZ]));
+        QuizCacheService::clearCached();
     }
 
     public function deleting(Quiz $quiz): void

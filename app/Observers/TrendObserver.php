@@ -2,9 +2,7 @@
 namespace App\Observers;
 
 use App\Models\Trend;
-use App\Helpers\CacheHelper;
-use App\Helpers\CacheServerHelper;
-use Illuminate\Support\Str;
+use App\Services\Cache\TrendCacheService;
 use App\Jobs\DeleteTrendRelationsJob;
 
 class TrendObserver
@@ -12,12 +10,12 @@ class TrendObserver
 
     public function saved(Trend $trend): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_TREND]));
+        TrendCacheService::clearCached();
     }
 
     public function deleted(Trend $trend): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_TREND]));
+        TrendCacheService::clearCached();
     }
 
     public function deleting(Trend $trend): void

@@ -1,10 +1,8 @@
 <?php
 namespace App\Observers;
 
-
 use App\Models\Location;
-use App\Helpers\CacheServerHelper;
-use App\Helpers\CacheHelper;
+use App\Services\Cache\LocationCacheService;
 use Illuminate\Support\Str;
 use App\Jobs\DeleteLocationRelationsJob;
 
@@ -12,12 +10,12 @@ class LocationObserver
 {
     public function saved(Location $location): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_LOCATION]));
+        LocationCacheService::clearCached();
     }
 
     public function deleted(Location $location): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_LOCATION]));
+        LocationCacheService::clearCached();
     }
 
     public function creating(Location $location): void

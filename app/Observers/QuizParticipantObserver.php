@@ -2,20 +2,18 @@
 namespace App\Observers;
 
 use App\Models\QuizParticipant;
-use App\Helpers\CacheHelper;
-use App\Helpers\CacheServerHelper;
-use Illuminate\Support\Str;
+use App\Services\Cache\QuizCacheService;
 
 class QuizParticipantObserver
 {
 
     public function saved(QuizParticipant $quizparticipant): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_QUIZ_PARTICIPANT]));
+        QuizCacheService::clearQuizParticipantCached();
     }
 
     public function deleted(QuizParticipant $quizparticipant): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_QUIZ_PARTICIPANT]));
+        QuizCacheService::clearQuizParticipantCached();
     }
 }

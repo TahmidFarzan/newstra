@@ -10,45 +10,45 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class LanguageCacheService
 {
-    private int $perPage   = 5000;
-    private int $cachedTTL = 86400;
+    private static int $perPage   = 5000;
+    private static int $cachedTTL = 86400;
 
-    public function isConnected(): bool
+    public static function isConnected(): bool
     {
         return CacheServerHelper::isConnected();
     }
 
-    public function clearCached(): void
+    public static function clearCached(): void
     {
         CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_LANGUAGE]));
     }
 
-    private function getPerPage(int | null $perPage = null): int
+    private static function getPerPage(int | null $perPage = null): int
     {
-        return $perPage ?? $this->perPage;
+        return $perPage ?? static::$perPage;
     }
 
-    private function dbRecords(Request $request, int | null $perPage = null): LengthAwarePaginator
+    private static function dbRecords(Request $request, int | null $perPage = null): LengthAwarePaginator
     {
-        return Language::query()->orderBy('id', 'asc')->paginate($this->getPerPage($request->input("per_page", $perPage)));;
+        return Language::query()->orderBy('id', 'asc')->paginate(static::getPerPage($request->input("per_page", $perPage)));;
     }
 
-    private function dbRecordByIdOrSlug(string | int $idOrSlug): Language
+    private static function dbRecordByIdOrSlug(string | int $idOrSlug): Language
     {
         return Language::where('id', $idOrSlug)->orWhere('slug', $idOrSlug)->firstOrFail();
     }
 
-    private function dbRecordByCodeFirst(string $code): Language|null
+    private static function dbRecordByCodeFirst(string $code): Language|null
     {
         return Language::where('code', $code)->first() ?? null;
     }
 
-    private function dbRecordByDefault(): Language
+    private static function dbRecordByDefault(): Language
     {
         return Language::where('is_default', true)->firstOrFail();
     }
 
-    public function getRecords(string $key, Request $request, int | null $cachedTTL = null): LengthAwarePaginator
+    public static function getRecords(string $key, Request $request, int | null $cachedTTL = null): LengthAwarePaginator
     {
         $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_LANGUAGE, 'records', [
             'request' => CacheHelper::requestFingerprint($request, only: ['page', 'per_page']),
@@ -60,12 +60,12 @@ class LanguageCacheService
         );
 
         if ($records === null) {
-            $records = $this->dbRecords($request);
+            $records = static::dbRecords($request);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 CacheHelper::tags([CacheHelper::MODEL_LANGUAGE])
             );
         }
@@ -73,7 +73,7 @@ class LanguageCacheService
         return $records;
     }
 
-    public function getRecordById(string $key, int | string $id, int | null $cachedTTL = null): Language
+    public static function getRecordById(string $key, int | string $id, int | null $cachedTTL = null): Language
     {
         $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_LANGUAGE, 'record-by-id', [
             'identity' => (string) $id,
@@ -85,12 +85,12 @@ class LanguageCacheService
         );
 
         if (! $record) {
-            $record = $this->dbRecordByIdOrSlug($id);
+            $record = static::dbRecordByIdOrSlug($id);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 CacheHelper::tags([CacheHelper::MODEL_LANGUAGE])
             );
         }
@@ -98,7 +98,7 @@ class LanguageCacheService
         return $record;
     }
 
-    public function getRecordBySlug(string $key, string $slug, int | null $cachedTTL = null): Language
+    public static function getRecordBySlug(string $key, string $slug, int | null $cachedTTL = null): Language
     {
         $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_LANGUAGE, 'record-by-slug', [
             'identity' => $slug,
@@ -110,12 +110,12 @@ class LanguageCacheService
         );
 
         if (! $record) {
-            $record = $this->dbRecordByIdOrSlug($slug);
+            $record = static::dbRecordByIdOrSlug($slug);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 CacheHelper::tags([CacheHelper::MODEL_LANGUAGE])
             );
         }
@@ -123,7 +123,7 @@ class LanguageCacheService
         return $record;
     }
 
-    public function getRecordByCodeFirst(string $key, string $code, int | null $cachedTTL = null): Language | null
+    public static function getRecordByCodeFirst(string $key, string $code, int | null $cachedTTL = null): Language | null
     {
         $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_LANGUAGE, 'record-by-code', [
             'code' => $code,
@@ -135,12 +135,12 @@ class LanguageCacheService
         );
 
         if (! $record) {
-            $record = $this->dbRecordByCodeFirst($code);
+            $record = static::dbRecordByCodeFirst($code);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 CacheHelper::tags([CacheHelper::MODEL_LANGUAGE])
             );
         }
@@ -148,7 +148,7 @@ class LanguageCacheService
         return $record;
     }
 
-    public function getRecordByDefault(string $key, int | null $cachedTTL = null): Language
+    public static function getRecordByDefault(string $key, int | null $cachedTTL = null): Language
     {
         $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_LANGUAGE, 'default-record');
 
@@ -158,12 +158,12 @@ class LanguageCacheService
         );
 
         if (! $record) {
-            $record = $this->dbRecordByDefault();
+            $record = static::dbRecordByDefault();
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 CacheHelper::tags([CacheHelper::MODEL_LANGUAGE])
             );
         }

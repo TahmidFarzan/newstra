@@ -2,21 +2,19 @@
 namespace App\Observers;
 
 use App\Models\MenuType;
-use App\Helpers\CacheHelper;
-use App\Helpers\CacheServerHelper;
-use Illuminate\Support\Str;
+use App\Services\Cache\MenuCacheService;
 
 class MenuTypeObserver
 {
 
     public function saved(MenuType $menutype): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_MENU_TYPE]));
+        MenuCacheService::clearMenuTypeCached();
     }
 
     public function deleted(MenuType $menutype): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_MENU_TYPE]));
+        MenuCacheService::clearMenuTypeCached();
     }
 
 }

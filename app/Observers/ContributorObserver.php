@@ -2,9 +2,7 @@
 namespace App\Observers;
 
 use App\Models\Contributor;
-use App\Helpers\CacheHelper;
-use App\Helpers\CacheServerHelper;
-use Illuminate\Support\Str;
+use App\Services\Cache\ContributorCacheService;
 use App\Jobs\DeleteContributorRelationsJob;
 
 class ContributorObserver
@@ -12,12 +10,12 @@ class ContributorObserver
 
     public function saved(Contributor $contributor): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_CONTRIBUTOR]));
+        ContributorCacheService::clearCached();
     }
 
     public function deleted(Contributor $contributor): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_CONTRIBUTOR]));
+        ContributorCacheService::clearCached();
     }
 
     public function deleting(Contributor $contributor): void

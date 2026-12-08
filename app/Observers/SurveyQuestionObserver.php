@@ -2,9 +2,7 @@
 namespace App\Observers;
 
 use App\Models\SurveyQuestion;
-use App\Helpers\CacheHelper;
-use App\Helpers\CacheServerHelper;
-use Illuminate\Support\Str;
+use App\Services\Cache\SurveyCacheService;
 use App\Jobs\DeleteSurveyQuestionRelationsJob;
 
 class SurveyQuestionObserver
@@ -12,12 +10,12 @@ class SurveyQuestionObserver
 
     public function saved(SurveyQuestion $surveyQuestion): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_SURVEY_QUESTION]));
+        SurveyCacheService::clearSurveyQuestionCached();
     }
 
     public function deleted(SurveyQuestion $surveyQuestion): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_SURVEY_QUESTION]));
+        SurveyCacheService::clearSurveyQuestionCached();
     }
 
     public function deleting(SurveyQuestion $surveyQuestion): void

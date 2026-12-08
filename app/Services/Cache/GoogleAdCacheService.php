@@ -9,19 +9,19 @@ use Illuminate\Support\Collection;
 
 class GoogleAdCacheService
 {
-    private int $cachedTTL = 86400;
+    private static int $cachedTTL = 86400;
 
-    public function isConnected(): bool
+    public static function isConnected(): bool
     {
         return CacheServerHelper::isConnected();
     }
 
-    public function clearCached(): void
+    public static function clearCached(): void
     {
         CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_GOOGLE_AD]));
     }
 
-    private function dbGoogleAdsByTypeAndPlacement(string $page, string $type, string|int|null $placement): Collection
+    private static function dbGoogleAdsByTypeAndPlacement(string $page, string $type, string|int|null $placement): Collection
     {
         $googleAds = GoogleAd::where('page', $page)->where('type', $type);
         if ($placement) {
@@ -31,7 +31,7 @@ class GoogleAdCacheService
         return $googleAds;
     }
 
-    public function getGoogleAdsByTypeAndPlacement(string $key, string $page, string $type, string|int|null $placement, ?int $cachedTTL = null): Collection
+    public static function getGoogleAdsByTypeAndPlacement(string $key, string $page, string $type, string|int|null $placement, ?int $cachedTTL = null): Collection
     {
         $parameters = [
             'page' => $page,
@@ -50,12 +50,12 @@ class GoogleAdCacheService
         );
 
         if (! $records) {
-            $records = $this->dbGoogleAdsByTypeAndPlacement($page, $type, $placement);
+            $records = static::dbGoogleAdsByTypeAndPlacement($page, $type, $placement);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 CacheHelper::tags([CacheHelper::MODEL_GOOGLE_AD])
             );
         }

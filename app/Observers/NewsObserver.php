@@ -2,9 +2,7 @@
 namespace App\Observers;
 
 use App\Models\News;
-use App\Helpers\CacheHelper;
-use App\Helpers\CacheServerHelper;
-use Illuminate\Support\Str;
+use App\Services\Cache\NewsCacheService;
 use App\Jobs\DeleteNewsRelationsJob;
 
 class NewsObserver
@@ -12,12 +10,12 @@ class NewsObserver
 
     public function saved(News $news): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_NEWS]));
+        NewsCacheService::clearCached();
     }
 
     public function deleted(News $news): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_NEWS]));
+        NewsCacheService::clearCached();
     }
 
     public function deleting(News $news): void

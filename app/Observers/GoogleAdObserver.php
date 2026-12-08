@@ -2,9 +2,7 @@
 namespace App\Observers;
 
 use App\Models\GoogleAd;
-use App\Helpers\CacheHelper;
-use App\Helpers\CacheServerHelper;
-use Illuminate\Support\Str;
+use App\Services\Cache\GoogleAdCacheService;
 use App\Jobs\DeleteGoogleAdRelationsJob;
 
 class GoogleAdObserver
@@ -12,12 +10,12 @@ class GoogleAdObserver
 
     public function saved(GoogleAd $googlead): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_GOOGLE_AD]));
+        GoogleAdCacheService::clearCached();
     }
 
     public function deleted(GoogleAd $googlead): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_GOOGLE_AD]));
+        GoogleAdCacheService::clearCached();
     }
 
     public function deleting(GoogleAd $googlead): void

@@ -2,9 +2,7 @@
 namespace App\Observers;
 
 use App\Models\Tag;
-use App\Helpers\CacheHelper;
-use App\Helpers\CacheServerHelper;
-use Illuminate\Support\Str;
+use App\Services\Cache\TagCacheService;
 use App\Jobs\DeleteTagRelationsJob;
 
 class TagObserver
@@ -12,12 +10,12 @@ class TagObserver
 
     public function saved(Tag $tag): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_TAG]));
+        TagCacheService::clearCached();
     }
 
     public function deleted(Tag $tag): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_TAG]));
+        TagCacheService::clearCached();
     }
 
     public function deleting(Tag $tag): void

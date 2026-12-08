@@ -2,8 +2,6 @@
 namespace App\Services\BackOffice;
 
 use App\Helpers\MediaHelper;
-use App\Helpers\CacheHelper;
-use App\Helpers\CacheServerHelper;
 use App\Helpers\NewsHelper;
 use App\Helpers\PageHelper;
 use App\Helpers\TagifyHelper;
@@ -39,14 +37,11 @@ class NewsService
     protected MediaService $mediaService;
     protected CategoryService $categoryService;
     protected LocationService $locationService;
-    protected NewsCacheService $newsCacheService;
-
-    public function __construct(MediaService $mediaService, NewsCacheService $newsCacheService, CategoryService $categoryService, LocationService $locationService)
+    public function __construct(MediaService $mediaService, CategoryService $categoryService, LocationService $locationService)
     {
-        $this->mediaService     = $mediaService;
-        $this->newsCacheService = $newsCacheService;
-        $this->categoryService  = $categoryService;
-        $this->locationService  = $locationService;
+        $this->mediaService    = $mediaService;
+        $this->categoryService = $categoryService;
+        $this->locationService = $locationService;
     }
 
     public function new (): News
@@ -249,7 +244,7 @@ class NewsService
                 $this->syncNewPlacementAfterNewsCreate($news);
             }
 
-            $this->newsCacheService->clearCached();
+            NewsCacheService::clearCached();
 
             return [
                 'status'  => 'success',
@@ -671,7 +666,7 @@ class NewsService
                 }
             });
 
-            CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_NEWS_PLACEMENT]));
+            NewsCacheService::clearNewsPlacementCached();
 
             return [
                 'status'  => 'success',

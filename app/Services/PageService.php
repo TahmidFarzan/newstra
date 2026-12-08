@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Helpers\CacheHelper;
-use App\Helpers\CacheServerHelper;
 use App\Helpers\SessionHelper;
 use App\Helpers\EventHelper;
 use App\Helpers\PageHelper;
@@ -52,51 +51,10 @@ class PageService
 
     protected SiteService $siteService;
 
-    protected NewsCacheService $newsCacheService;
-
-    protected NewsTypeCacheService $newsTypeCacheService;
-
-    protected CategoryCacheService $categoryCacheService;
-
-    protected TagCacheService $tagCacheService;
-
-    protected EventCacheService $eventCacheService;
-
-    protected ContributorCacheService $contributorCacheService;
-
-    protected PageCacheService $pageCacheService;
-
-    protected LocationCacheService $locationCacheService;
-
-    protected SurveyCacheService $surveyCacheService;
-
-    protected QuizCacheService $quizCacheService;
-
-
     public function __construct(
-        SiteService $siteService,
-        NewsCacheService $newsCacheService,
-        CategoryCacheService $categoryCacheService,
-        TagCacheService $tagCacheService,
-        EventCacheService $eventCacheService,
-        ContributorCacheService $contributorCacheService,
-        PageCacheService $pageCacheService,
-        NewsTypeCacheService $newsTypeCacheService,
-        LocationCacheService $locationCacheService,
-        SurveyCacheService $surveyCacheService,
-        QuizCacheService $quizCacheService
+        SiteService $siteService
     ) {
-        $this->siteService             = $siteService;
-        $this->newsCacheService        = $newsCacheService;
-        $this->categoryCacheService    = $categoryCacheService;
-        $this->tagCacheService         = $tagCacheService;
-        $this->eventCacheService       = $eventCacheService;
-        $this->contributorCacheService = $contributorCacheService;
-        $this->pageCacheService        = $pageCacheService;
-        $this->newsTypeCacheService    = $newsTypeCacheService;
-        $this->locationCacheService    = $locationCacheService;
-        $this->surveyCacheService      = $surveyCacheService;
-        $this->quizCacheService      = $quizCacheService;
+        $this->siteService = $siteService;
     }
 
     public function language(string $code): Language
@@ -111,7 +69,7 @@ class PageService
 
     public function page(Language $language, string $slugTree): Page
     {
-        return $this->pageCacheService->getRecordBySlugTree(
+        return PageCacheService::getRecordBySlugTree(
             CacheHelper::SCOPE_PAGE,
             $language,
             $slugTree,
@@ -121,7 +79,7 @@ class PageService
 
     public function homePage(Language $language): Page
     {
-        return $this->pageCacheService->getRecordByUseAs(
+        return PageCacheService::getRecordByUseAs(
             CacheHelper::SCOPE_PAGE,
             $language,
             PageHelper::DAFAULT_USE_AS_HOME,
@@ -131,7 +89,7 @@ class PageService
 
     public function latestPage(Language $language): Page
     {
-        return $this->pageCacheService->getRecordByUseAs(
+        return PageCacheService::getRecordByUseAs(
             CacheHelper::SCOPE_PAGE,
             $language,
             PageHelper::DAFAULT_USE_AS_LATEST,
@@ -141,7 +99,7 @@ class PageService
 
     public function searchPage(Language $language): Page
     {
-        return $this->pageCacheService->getRecordByUseAs(
+        return PageCacheService::getRecordByUseAs(
             CacheHelper::SCOPE_PAGE,
             $language,
             PageHelper::DAFAULT_USE_AS_SEARCH,
@@ -151,7 +109,7 @@ class PageService
 
     public function newsType(string $slug): NewsType
     {
-        return $this->newsTypeCacheService->getRecordBySlug(
+        return NewsTypeCacheService::getRecordBySlug(
             CacheHelper::SCOPE_PAGE,
             $slug,
             $this->cachedTTL
@@ -160,7 +118,7 @@ class PageService
 
     public function category(Language $language, string $slugTree): Category
     {
-        return $this->categoryCacheService->getRecordBySlugTree(
+        return CategoryCacheService::getRecordBySlugTree(
             CacheHelper::SCOPE_PAGE,
             $language,
             $slugTree,
@@ -171,7 +129,7 @@ class PageService
 
     public function categoryById(Language $language, string $id): Category
     {
-        return $this->categoryCacheService->getRecordById(
+        return CategoryCacheService::getRecordById(
             CacheHelper::SCOPE_PAGE,
             $language,
             $id,
@@ -182,7 +140,7 @@ class PageService
 
     public function categoryBySlug(Language $language, string $slug): Category
     {
-        return $this->categoryCacheService->getRecordBySlug(
+        return CategoryCacheService::getRecordBySlug(
             CacheHelper::SCOPE_PAGE,
             $language,
             $slug,
@@ -192,7 +150,7 @@ class PageService
 
     public function event(Language $language, string $slug): Event
     {
-        return $this->eventCacheService->getRecordBySlug(
+        return EventCacheService::getRecordBySlug(
             CacheHelper::SCOPE_PAGE,
             $language,
             $slug,
@@ -202,7 +160,7 @@ class PageService
 
     public function tag(Language $language, string $slug): Tag
     {
-        return $this->tagCacheService->getRecordBySlug(
+        return TagCacheService::getRecordBySlug(
             CacheHelper::SCOPE_PAGE,
             $language,
             $slug,
@@ -212,7 +170,7 @@ class PageService
 
     public function contributor(Language $language, string $slug): Contributor
     {
-        return $this->contributorCacheService->getRecordBySlug(
+        return ContributorCacheService::getRecordBySlug(
             CacheHelper::SCOPE_PAGE,
             $language,
             $slug,
@@ -222,7 +180,7 @@ class PageService
 
     public function location(Language $language, string $slugTree): Location
     {
-        return $this->locationCacheService->getRecordBySlugTree(
+        return LocationCacheService::getRecordBySlugTree(
             CacheHelper::SCOPE_PAGE,
             $language,
             $slugTree,
@@ -233,7 +191,7 @@ class PageService
 
     public function locationById(Language $language, string $id): Location
     {
-        return $this->locationCacheService->getRecordById(
+        return LocationCacheService::getRecordById(
             CacheHelper::SCOPE_PAGE,
             $language,
             $id,
@@ -244,7 +202,7 @@ class PageService
 
     public function news(Language $language, string $slug): News
     {
-        return $this->newsCacheService->getRecordBySlug(
+        return NewsCacheService::getRecordBySlug(
             CacheHelper::SCOPE_PAGE,
             $language,
             $slug,
@@ -255,7 +213,7 @@ class PageService
 
     public function categoryLocationMaxDepthAndLevel(Language $language, Category $category): object
     {
-        return $this->locationCacheService->getMaxDepthAndLevel(
+        return LocationCacheService::getMaxDepthAndLevel(
             CacheHelper::SCOPE_PAGE,
             $language,
             $category,
@@ -265,7 +223,7 @@ class PageService
 
     public function categoryNewsPlacement(Language $language, Category $category): Collection
     {
-        return $this->newsCacheService->getRecordsLimitAccrodingNewsPlacement(
+        return NewsCacheService::getRecordsLimitAccrodingNewsPlacement(
             CacheHelper::SCOPE_PAGE,
             $language,
             PageHelper::PAGE_CATEGORY,
@@ -279,7 +237,7 @@ class PageService
 
     public function recentNews(Language $language): CursorPaginator
     {
-        return $this->newsCacheService->getLatestRecord(
+        return NewsCacheService::getLatestRecord(
             CacheHelper::SCOPE_PAGE,
             $language,
             15,
@@ -290,7 +248,7 @@ class PageService
 
     public function popularNews(Language $language): Collection
     {
-        return $this->newsCacheService->getPopulerRecord(
+        return NewsCacheService::getPopulerRecord(
             CacheHelper::SCOPE_PAGE,
             $language,
             15,
@@ -300,7 +258,7 @@ class PageService
 
     public function newsTypeNews(Request $request, NewsType $newsType, Language $language): CursorPaginator
     {
-        return $this->newsCacheService->getRecords(
+        return NewsCacheService::getRecords(
             CacheHelper::SCOPE_PAGE,
             $language,
             $request,
@@ -314,7 +272,7 @@ class PageService
 
     public function categoryNews(Request $request, Language $language, Category $category): CursorPaginator
     {
-        return $this->newsCacheService->getRecords(
+        return NewsCacheService::getRecords(
             CacheHelper::SCOPE_PAGE,
             $language,
             $request,
@@ -328,7 +286,7 @@ class PageService
 
     public function eventNews(Request $request, Event $event, Language $language): CursorPaginator
     {
-        return $this->newsCacheService->getRecords(
+        return NewsCacheService::getRecords(
             CacheHelper::SCOPE_PAGE,
             $language,
             $request,
@@ -342,7 +300,7 @@ class PageService
 
     public function locationNews(Request $request, Location $location, Language $language): CursorPaginator
     {
-        return $this->newsCacheService->getRecords(
+        return NewsCacheService::getRecords(
             CacheHelper::SCOPE_PAGE,
             $language,
             $request,
@@ -356,7 +314,7 @@ class PageService
 
     public function tagNews(Request $request, Tag $tag, Language $language): CursorPaginator
     {
-        return $this->newsCacheService->getRecords(
+        return NewsCacheService::getRecords(
             CacheHelper::SCOPE_PAGE,
             $language,
             $request,
@@ -370,7 +328,7 @@ class PageService
 
     public function contributorNews(Request $request, Contributor $contributor, Language $language): CursorPaginator
     {
-        return $this->newsCacheService->getRecords(
+        return NewsCacheService::getRecords(
             CacheHelper::SCOPE_PAGE,
             $language,
             $request,
@@ -384,7 +342,7 @@ class PageService
 
     public function newsSearch(Request $request, Language $language): CursorPaginator
     {
-        return $this->newsCacheService->getRecords(
+        return NewsCacheService::getRecords(
             CacheHelper::SCOPE_PAGE,
             $language,
             $request,
@@ -398,7 +356,7 @@ class PageService
 
     public function homeCategoryBySlug(Language $language, string $slug): Category
     {
-        return $this->categoryCacheService->getRecordBySlug(
+        return CategoryCacheService::getRecordBySlug(
             CacheHelper::SCOPE_HOME_PAGE,
             $language,
             $slug,
@@ -408,7 +366,7 @@ class PageService
 
     public function homeTopEvents(Language $language): Collection
     {
-        return $this->eventCacheService->getRecordsByPosition(
+        return EventCacheService::getRecordsByPosition(
             CacheHelper::SCOPE_HOME_PAGE,
             $language,
             EventHelper::POSITION_TOP,
@@ -418,7 +376,7 @@ class PageService
 
     public function homeBottomEvents(Language $language): Collection
     {
-        return $this->eventCacheService->getRecordsByPosition(
+        return EventCacheService::getRecordsByPosition(
             CacheHelper::SCOPE_HOME_PAGE,
             $language,
             EventHelper::POSITION_BOTTOM,
@@ -428,7 +386,7 @@ class PageService
 
     public function homeLeadNews(Language $language): Collection
     {
-        return $this->newsCacheService->getRecordsLimitAccrodingNewsPlacement(
+        return NewsCacheService::getRecordsLimitAccrodingNewsPlacement(
             CacheHelper::SCOPE_HOME_PAGE,
             $language,
             PageHelper::PAGE_HOME,
@@ -441,7 +399,7 @@ class PageService
 
     public function homeEventNews(Event $event, Language $language): Collection
     {
-        return $this->newsCacheService->getRecordsLimit(
+        return NewsCacheService::getRecordsLimit(
             CacheHelper::SCOPE_HOME_PAGE,
             $language,
             null,
@@ -453,7 +411,7 @@ class PageService
 
     public function homeCategoryNews(Request $request, Language $language, Category $category): Collection
     {
-        $news = $this->newsCacheService->getRecordsLimitAccrodingNewsPlacement(
+        $news = NewsCacheService::getRecordsLimitAccrodingNewsPlacement(
             CacheHelper::SCOPE_HOME_PAGE,
             $language,
             PageHelper::PAGE_HOME,
@@ -467,7 +425,7 @@ class PageService
 
     public function homeNewsTypeNews(NewsType $newsType, Language $language): Collection
     {
-        return $this->newsCacheService->getRecordsLimit(
+        return NewsCacheService::getRecordsLimit(
             CacheHelper::SCOPE_HOME_PAGE,
             $language,
             null,
@@ -479,7 +437,7 @@ class PageService
 
     public function homeTrends(Language $language): Collection
     {
-        return $this->tagCacheService->getRecordsLimitForTrend(
+        return TagCacheService::getRecordsLimitForTrend(
             CacheHelper::SCOPE_HOME_PAGE,
             $language,
             15,
@@ -489,7 +447,7 @@ class PageService
 
     public function homeSurveys(Language $language): Collection
     {
-        return $this->surveyCacheService->getRecordsByDate(
+        return SurveyCacheService::getRecordsByDate(
             CacheHelper::SCOPE_HOME_PAGE,
             $language,
             now()->toDateString(),
@@ -499,7 +457,7 @@ class PageService
 
     public function homeSurvey(Language $language, string $slug): Survey
     {
-        return $this->surveyCacheService->getSurveyBySlug(
+        return SurveyCacheService::getSurveyBySlug(
             CacheHelper::SCOPE_HOME_PAGE,
             $language,
             $slug,
@@ -510,7 +468,7 @@ class PageService
 
     public function homeSurveyQuestion(Language $language, Survey $survey, string $slug): SurveyQuestion
     {
-        return $this->surveyCacheService->getSurveyQuestionByQuestion(
+        return SurveyCacheService::getSurveyQuestionByQuestion(
             CacheHelper::SCOPE_HOME_PAGE,
             $language,
             $survey,
@@ -584,7 +542,7 @@ class PageService
                 return $surveyQuestionResult;
             });
 
-            CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_SURVEY_QUESTION_RESULT]));
+            SurveyCacheService::clearSurveyQuestionResultCached();
 
             $resultData = [
                 'yes' => (int) $surveyQuestionResult->yes,
@@ -612,7 +570,7 @@ class PageService
 
     public function homeQuizzes(Language $language, Request $request): Collection
     {
-        return $this->quizCacheService->getQuizzesByDate(
+        return QuizCacheService::getQuizzesByDate(
             CacheHelper::SCOPE_HOME_PAGE,
             $language,
             now()->toDateString(),
@@ -623,7 +581,7 @@ class PageService
 
     public function homeQuiz(Language $language, string $slug): Quiz
     {
-        return $this->quizCacheService->getQuizBySlug(
+        return QuizCacheService::getQuizBySlug(
             CacheHelper::SCOPE_HOME_PAGE,
             $language,
             $slug,
@@ -633,7 +591,7 @@ class PageService
 
     public function homeQuizPrevious(Language $language): Quiz|null
     {
-        return $this->quizCacheService->getPreviousQuiz(
+        return QuizCacheService::getPreviousQuiz(
             CacheHelper::SCOPE_HOME_PAGE,
             $language,
             now()->toDateString(),
@@ -643,7 +601,7 @@ class PageService
 
     public function homeQuizWinnserResultsByQuiz(Language $language, Quiz $quiz)
     {
-        return $this->quizCacheService->getQuizWinnerResultsByQuiz(
+        return QuizCacheService::getQuizWinnerResultsByQuiz(
             CacheHelper::SCOPE_HOME_PAGE,
             $language,
             $quiz,
@@ -653,7 +611,7 @@ class PageService
 
     public function homeQuizQuestions(Language $language, Quiz $quiz, Request $request): LengthAwarePaginator
     {
-        return $this->quizCacheService->getQuizQuestionsByQuiz(
+        return QuizCacheService::getQuizQuestionsByQuiz(
             CacheHelper::SCOPE_HOME_PAGE,
             $language,
             $quiz,
@@ -865,7 +823,7 @@ class PageService
 
         if (! session()->has($sessionKey)) {
             $news->increment('hit_count');
-            CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::TAG_NEWS_POPULAR]));
+            NewsCacheService::clearPopularNewsCached();
 
             session()->put($sessionKey, true);
         }
@@ -873,7 +831,7 @@ class PageService
 
     public function recentNewsSidebar(Language $language): Collection
     {
-        return $this->newsCacheService->getLatestRecord(
+        return NewsCacheService::getLatestRecord(
             CacheHelper::SCOPE_PAGE,
             $language,
             15,
@@ -884,7 +842,7 @@ class PageService
 
     public function popularNewsSidebar(Language $language): Collection
     {
-        return $this->newsCacheService->getPopulerRecord(
+        return NewsCacheService::getPopulerRecord(
             CacheHelper::SCOPE_PAGE,
             $language,
             15,

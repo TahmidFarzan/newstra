@@ -2,20 +2,19 @@
 namespace App\Observers;
 
 use App\Models\MenuItem;
-use App\Helpers\CacheServerHelper;
-use App\Helpers\CacheHelper;
+use App\Services\Cache\MenuCacheService;
 use Illuminate\Support\Str;
 
 class MenuItemObserver
 {
     public function saved(MenuItem $menuItem): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_MENU_ITEM]));
+        MenuCacheService::clearMenuItemCached();
     }
 
     public function deleted(MenuItem $menuItem): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_MENU_ITEM]));
+        MenuCacheService::clearMenuItemCached();
     }
 
     public function creating(MenuItem $menuItem): void

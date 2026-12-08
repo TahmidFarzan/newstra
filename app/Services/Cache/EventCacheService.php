@@ -14,26 +14,26 @@ use Illuminate\Support\Collection;
 
 class EventCacheService
 {
-    private int $perPage = 5000;
+    private static int $perPage = 5000;
 
-    private int $cachedTTL = 86400;
+    private static int $cachedTTL = 86400;
 
-    public function isConnected(): bool
+    public static function isConnected(): bool
     {
         return CacheServerHelper::isConnected();
     }
 
-    public function clearCached(): void
+    public static function clearCached(): void
     {
         CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_EVENT]));
     }
 
-    private function getPerPage(?int $perPage = null): int
+    private static function getPerPage(?int $perPage = null): int
     {
-        return $perPage ?? $this->perPage;
+        return $perPage ?? static::$perPage;
     }
 
-    private function generalQueryRecords(Language $language): Builder
+    private static function generalQueryRecords(Language $language): Builder
     {
         $records = Event::query()->with('language');
         if ($language && $language?->id) {
@@ -43,24 +43,24 @@ class EventCacheService
         return $records;
     }
 
-    private function dbLastPageNo(Language $language, ?int $perPage = null): int
+    private static function dbLastPageNo(Language $language, ?int $perPage = null): int
     {
-        return (int) ceil($this->generalQueryRecords($language)->count() / $this->getPerPage($perPage));
+        return (int) ceil(static::generalQueryRecords($language)->count() / static::getPerPage($perPage));
     }
 
-    private function dbRecords(Request $request, Language $language, ?int $perPage = null): LengthAwarePaginator
+    private static function dbRecords(Request $request, Language $language, ?int $perPage = null): LengthAwarePaginator
     {
         $records = Event::query()->with('language');
         if ($language && $language?->id) {
             $records = $records->where('language_id', $language?->id);
         }
 
-        $records = $records->paginate($this->getPerPage($request->input('per_page', $perPage)));
+        $records = $records->paginate(static::getPerPage($request->input('per_page', $perPage)));
 
         return $records;
     }
 
-    private function dbRecordsByPosition(Language $language, string $position = EventHelper::POSITION_TOP, ): Collection
+    private static function dbRecordsByPosition(Language $language, string $position = EventHelper::POSITION_TOP, ): Collection
     {
         return Event::with(['desktopBannerImage', 'mobileBannerImage'])->where('language_id', $language->id)
             ->where('position', $position)
@@ -72,7 +72,7 @@ class EventCacheService
             ->get();
     }
 
-    private function dbRecordByIdOrSlug(Language $language,string|int $idOrSlug, ): Event
+    private static function dbRecordByIdOrSlug(Language $language,string|int $idOrSlug, ): Event
     {
         $record = Event::with(['language', 'desktopBannerImage', 'mobileBannerImage'])->where('is_active', true);
 
@@ -87,11 +87,11 @@ class EventCacheService
         return $record;
     }
 
-    public function getLastPageNo(string $key, Language $language, ?int $perPage = null, ?int $cachedTTL = null): int
+    public static function getLastPageNo(string $key, Language $language, ?int $perPage = null, ?int $cachedTTL = null): int
     {
         $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_EVENT, 'last-page', [
             'language' => $language->id,
-            'per_page' => $perPage ?? $this->perPage,
+            'per_page' => $perPage ?? static::$perPage,
         ]);
 
         $lastPage = CacheServerHelper::getCachedData(
@@ -100,12 +100,12 @@ class EventCacheService
         );
 
         if ($lastPage === null) {
-            $lastPage = $this->dbLastPageNo($language, $perPage);
+            $lastPage = static::dbLastPageNo($language, $perPage);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $lastPage,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 CacheHelper::tags([CacheHelper::MODEL_EVENT, CacheHelper::MODEL_LANGUAGE])
             );
         }
@@ -113,7 +113,7 @@ class EventCacheService
         return (int) $lastPage;
     }
 
-    public function getRecords(string $key, Request $request, Language $language, ?int $cachedTTL = null): LengthAwarePaginator
+    public static function getRecords(string $key, Request $request, Language $language, ?int $cachedTTL = null): LengthAwarePaginator
     {
         $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_EVENT, 'records', [
             'language' => $language->id,
@@ -126,12 +126,12 @@ class EventCacheService
         );
 
         if ($records === null) {
-            $records = $this->dbRecords($request, $language);
+            $records = static::dbRecords($request, $language);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 CacheHelper::tags([CacheHelper::MODEL_EVENT, CacheHelper::MODEL_LANGUAGE])
             );
         }
@@ -139,7 +139,7 @@ class EventCacheService
         return $records;
     }
 
-    public function getRecordsByPosition(string $key, Language $language,string $position = EventHelper::POSITION_TOP,  ?int $cachedTTL = null): Collection
+    public static function getRecordsByPosition(string $key, Language $language,string $position = EventHelper::POSITION_TOP,  ?int $cachedTTL = null): Collection
     {
         $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_EVENT, 'records-by-position', [
             'language' => $language->id,
@@ -152,12 +152,12 @@ class EventCacheService
         );
 
         if ($records === null) {
-            $records = $this->dbRecordsByPosition($language, $position);
+            $records = static::dbRecordsByPosition($language, $position);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 CacheHelper::tags([CacheHelper::MODEL_EVENT, CacheHelper::MODEL_LANGUAGE])
             );
         }
@@ -165,7 +165,7 @@ class EventCacheService
         return $records;
     }
 
-    public function getRecordById(string $key, int|string $id, Language $language, ?int $cachedTTL = null): Event
+    public static function getRecordById(string $key, int|string $id, Language $language, ?int $cachedTTL = null): Event
     {
         $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_EVENT, 'record-by-id', [
             'identity' => (string) $id,
@@ -178,12 +178,12 @@ class EventCacheService
         );
 
         if (! $record) {
-            $record = $this->dbRecordByIdOrSlug($language, $id, );
+            $record = static::dbRecordByIdOrSlug($language, $id, );
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 CacheHelper::tags([CacheHelper::MODEL_EVENT, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_MEDIA])
             );
         }
@@ -191,7 +191,7 @@ class EventCacheService
         return $record;
     }
 
-    public function getRecordBySlug(string $key, Language $language, string $slug,  ?int $cachedTTL = null): Event
+    public static function getRecordBySlug(string $key, Language $language, string $slug,  ?int $cachedTTL = null): Event
     {
         $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_EVENT, 'record-by-slug', [
             'identity' => $slug,
@@ -204,12 +204,12 @@ class EventCacheService
         );
 
         if (! $record) {
-            $record = $this->dbRecordByIdOrSlug($language, $slug, );
+            $record = static::dbRecordByIdOrSlug($language, $slug, );
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 CacheHelper::tags([CacheHelper::MODEL_EVENT, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_MEDIA])
             );
         }

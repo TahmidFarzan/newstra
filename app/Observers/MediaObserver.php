@@ -1,9 +1,8 @@
 <?php
 namespace App\Observers;
 
-use App\Helpers\CacheHelper;
-use App\Helpers\CacheServerHelper;
 use App\Events\MediaUpdatedEvent;
+use App\Services\Cache\MediaCacheService;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class MediaObserver
@@ -11,12 +10,12 @@ class MediaObserver
 
     public function saved(Media $media): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_MEDIA]));
+        MediaCacheService::clearCached();
     }
 
     public function deleted(Media $media): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_MEDIA]));
+        MediaCacheService::clearCached();
     }
 
     public function updating(Media $media): void

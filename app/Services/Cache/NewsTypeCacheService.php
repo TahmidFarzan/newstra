@@ -10,48 +10,48 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class NewsTypeCacheService
 {
-    private int $perPage   = 5000;
-    private int $cachedTTL = 86400;
+    private static int $perPage   = 5000;
+    private static int $cachedTTL = 86400;
 
-    public function isConnected(): bool
+    public static function isConnected(): bool
     {
         return CacheServerHelper::isConnected();
     }
 
-    public function clearCached(): void
+    public static function clearCached(): void
     {
         CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_NEWS_TYPE]));
     }
 
-    private function getPerPage(int | null $perPage = null): int
+    private static function getPerPage(int | null $perPage = null): int
     {
-        return $perPage ?? $this->perPage;
+        return $perPage ?? static::$perPage;
     }
 
-    private function generalQueryRecords(): Builder
+    private static function generalQueryRecords(): Builder
     {
         return NewsType::query()->orderBy('id', 'asc');
     }
 
-    private function dbLastPageNo(int | null $perPage = null): int
+    private static function dbLastPageNo(int | null $perPage = null): int
     {
-        return (int) ceil($this->generalQueryRecords()->count() / $this->getPerPage($perPage));
+        return (int) ceil(static::generalQueryRecords()->count() / static::getPerPage($perPage));
     }
 
-    private function dbRecords(Request $request, int | null $perPage = null): LengthAwarePaginator
+    private static function dbRecords(Request $request, int | null $perPage = null): LengthAwarePaginator
     {
-        return NewsType::query()->orderBy('id', 'asc')->paginate($this->getPerPage($request->input("per_page", $perPage)));;
+        return NewsType::query()->orderBy('id', 'asc')->paginate(static::getPerPage($request->input("per_page", $perPage)));;
     }
 
-    private function dbRecordByIdOrSlug(string | int $idOrSlug): NewsType
+    private static function dbRecordByIdOrSlug(string | int $idOrSlug): NewsType
     {
         return NewsType::where('id', $idOrSlug)->orWhere('slug', $idOrSlug)->firstOrFail();
     }
 
-    public function getLastPageNo(string $key, int | null $perPage = null, int | null $cachedTTL = null): int
+    public static function getLastPageNo(string $key, int | null $perPage = null, int | null $cachedTTL = null): int
     {
         $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_NEWS_TYPE, 'last-page', [
-            'per_page' => $perPage ?? $this->perPage,
+            'per_page' => $perPage ?? static::$perPage,
         ]);
 
         $lastPage = CacheServerHelper::getCachedData(
@@ -60,12 +60,12 @@ class NewsTypeCacheService
         );
 
         if ($lastPage === null) {
-            $lastPage = $this->dbLastPageNo($perPage);
+            $lastPage = static::dbLastPageNo($perPage);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $lastPage,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 CacheHelper::tags([CacheHelper::MODEL_NEWS_TYPE])
             );
         }
@@ -73,7 +73,7 @@ class NewsTypeCacheService
         return (int) $lastPage;
     }
 
-    public function getRecords(string $key, Request $request, int | null $cachedTTL = null): LengthAwarePaginator
+    public static function getRecords(string $key, Request $request, int | null $cachedTTL = null): LengthAwarePaginator
     {
         $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_NEWS_TYPE, 'records', [
             'request' => CacheHelper::requestFingerprint($request, only: ['page', 'per_page']),
@@ -85,12 +85,12 @@ class NewsTypeCacheService
         );
 
         if ($records === null) {
-            $records = $this->dbRecords($request);
+            $records = static::dbRecords($request);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 CacheHelper::tags([CacheHelper::MODEL_NEWS_TYPE])
             );
         }
@@ -98,7 +98,7 @@ class NewsTypeCacheService
         return $records;
     }
 
-    public function getRecordById(string $key, int | string $id, int | null $cachedTTL = null): NewsType
+    public static function getRecordById(string $key, int | string $id, int | null $cachedTTL = null): NewsType
     {
         $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_NEWS_TYPE, 'record-by-id', [
             'identity' => (string) $id,
@@ -110,12 +110,12 @@ class NewsTypeCacheService
         );
 
         if (! $record) {
-            $record = $this->dbRecordByIdOrSlug($id);
+            $record = static::dbRecordByIdOrSlug($id);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 CacheHelper::tags([CacheHelper::MODEL_NEWS_TYPE])
             );
         }
@@ -123,7 +123,7 @@ class NewsTypeCacheService
         return $record;
     }
 
-    public function getRecordBySlug(string $key, string $slug, int | null $cachedTTL = null): NewsType
+    public static function getRecordBySlug(string $key, string $slug, int | null $cachedTTL = null): NewsType
     {
         $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_NEWS_TYPE, 'record-by-slug', [
             'identity' => $slug,
@@ -135,12 +135,12 @@ class NewsTypeCacheService
         );
 
         if (! $record) {
-            $record = $this->dbRecordByIdOrSlug($slug);
+            $record = static::dbRecordByIdOrSlug($slug);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 CacheHelper::tags([CacheHelper::MODEL_NEWS_TYPE])
             );
         }

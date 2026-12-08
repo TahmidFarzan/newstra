@@ -128,8 +128,6 @@ class CacheServerHelperTest extends TestCase
         $language = new Language;
         $language->id = 2;
 
-        $service = app(NewsCacheService::class);
-
-        $this->assertSame($cachedRecords, $service->getLatestRecord(CacheHelper::SCOPE_PAGE, $language, 15));
+        $this->assertSame($cachedRecords, NewsCacheService::getLatestRecord(CacheHelper::SCOPE_PAGE, $language, 15));
     }
 }

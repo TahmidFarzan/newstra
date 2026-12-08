@@ -23,38 +23,43 @@ use Illuminate\Support\Collection as SupportCollection;
 
 class NewsCacheService
 {
-    private int $perPage = 5000;
+    private static int $perPage = 5000;
 
-    private int $limit = 1000;
+    private static int $limit = 1000;
 
-    private int $cachedTTL = 86400;
+    private static int $cachedTTL = 86400;
 
-    private CategoryCacheService $categoryCacheService;
-
-    private LocationCacheService $locationCacheService;
-
-    public function __construct(CategoryCacheService $categoryCacheService, LocationCacheService $locationCacheService)
-    {
-        $this->categoryCacheService = $categoryCacheService;
-        $this->locationCacheService = $locationCacheService;
-    }
-
-    public function isConnected(): bool
+    public static function isConnected(): bool
     {
         return CacheServerHelper::isConnected();
     }
 
-    public function clearCached(): void
+    public static function clearCached(): void
     {
         CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_NEWS]));
     }
 
-    private function perPage(?int $perPage = null): int
+    public static function clearBreakingNewsCached(): void
     {
-        return $perPage ?? $this->perPage;
+        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_BREAKING_NEWS]));
     }
 
-    private function cacheTags(bool $includeRelationships = true, array $dependencies = []): array
+    public static function clearNewsPlacementCached(): void
+    {
+        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_NEWS_PLACEMENT]));
+    }
+
+    public static function clearPopularNewsCached(): void
+    {
+        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::TAG_NEWS_POPULAR]));
+    }
+
+    private static function perPage(?int $perPage = null): int
+    {
+        return $perPage ?? static::$perPage;
+    }
+
+    private static function cacheTags(bool $includeRelationships = true, array $dependencies = []): array
     {
         $tags = [
             CacheHelper::MODEL_NEWS,
@@ -78,7 +83,7 @@ class NewsCacheService
         return CacheHelper::tags(array_merge($tags, $dependencies));
     }
 
-    private function filterRequestFingerprint(Request $request, array $parameters, NewsType | Category | Tag | Contributor | Event | Location | null $filterModel = null): ?string
+    private static function filterRequestFingerprint(Request $request, array $parameters, NewsType | Category | Tag | Contributor | Event | Location | null $filterModel = null): ?string
     {
         $modelParameter = match (true) {
             $filterModel instanceof NewsType => 'news_type_id',
@@ -97,7 +102,7 @@ class NewsCacheService
         return CacheHelper::requestFingerprint($request, only: $parameters);
     }
 
-    private function dbRecordsGeneralQuery(Language $language): Builder
+    private static function dbRecordsGeneralQuery(Language $language): Builder
     {
         $records = News::where('is_published', true);
         if ($language && $language?->id) {
@@ -107,10 +112,10 @@ class NewsCacheService
         return $records;
     }
 
-    private function dbRecords(Language $language, ?Request $request = null, NewsType | Category | Tag | Contributor | Event | Location | null $filterModel = null, ?int $perPage = null, bool $isCursorPaginate = false): LengthAwarePaginator | CursorPaginator
+    private static function dbRecords(Language $language, ?Request $request = null, NewsType | Category | Tag | Contributor | Event | Location | null $filterModel = null, ?int $perPage = null, bool $isCursorPaginate = false): LengthAwarePaginator | CursorPaginator
     {
         $request ??= request();
-        $sPerPage = $this->perPage($request->input('per_page', $perPage));
+        $sPerPage = static::perPage($request->input('per_page', $perPage));
 
         $records = News::with([
             'newsType',
@@ -145,12 +150,12 @@ class NewsCacheService
 
             $categoryIds = [$categoryId];
 
-            $category = $this->categoryCacheService->getRecordById(
+            $category = categoryCacheService::getRecordById(
                 CacheHelper::MODEL_NEWS,
                 $language,
                 $categoryId,
 
-                $this->cachedTTL
+                static::$cachedTTL
             );
 
             if ($category) {
@@ -183,11 +188,11 @@ class NewsCacheService
 
             $locationIds = [$locationId];
 
-            $location = $this->locationCacheService->getRecordById(
+            $location = locationCacheService::getRecordById(
                 CacheHelper::MODEL_NEWS,
                 $language,
                 $locationId,
-                $this->cachedTTL
+                static::$cachedTTL
             );
 
             if ($location) {
@@ -243,7 +248,7 @@ class NewsCacheService
             ->paginate($sPerPage);
     }
 
-    private function dbRecordsLimit(Language $language, ?Request $request = null, NewsType | Category | Tag | Contributor | Event | Location | null $filterModel = null, int $limit = 4): EloquentCollection
+    private static function dbRecordsLimit(Language $language, ?Request $request = null, NewsType | Category | Tag | Contributor | Event | Location | null $filterModel = null, int $limit = 4): EloquentCollection
     {
         $request ??= request();
 
@@ -274,12 +279,12 @@ class NewsCacheService
 
             $categoryIds = [$categoryId];
 
-            $category = $this->categoryCacheService->getRecordById(
+            $category = categoryCacheService::getRecordById(
                 CacheHelper::MODEL_NEWS,
                 $language,
                 $categoryId,
 
-                $this->cachedTTL
+                static::$cachedTTL
             );
 
             if ($category) {
@@ -312,12 +317,12 @@ class NewsCacheService
 
             $locationIds = [$locationId];
 
-            $location = $this->locationCacheService->getRecordById(
+            $location = locationCacheService::getRecordById(
                 CacheHelper::MODEL_NEWS,
                 $language,
                 $locationId,
 
-                $this->cachedTTL
+                static::$cachedTTL
             );
 
             if ($location) {
@@ -362,7 +367,7 @@ class NewsCacheService
         return $records;
     }
 
-    private function dbRecordsLimitAccrodingNewsPlacement(Language $language, ?string $pageName = null, ?string $pageSection = null, ?Category $category = null, int $limit = 4): EloquentCollection
+    private static function dbRecordsLimitAccrodingNewsPlacement(Language $language, ?string $pageName = null, ?string $pageSection = null, ?Category $category = null, int $limit = 4): EloquentCollection
     {
         $newsPlacementTable = (new NewsPlacement)->getTable();
 
@@ -411,9 +416,9 @@ class NewsCacheService
         return $records;
     }
 
-    private function dbLatest(Language $language, ?int $limit = null, bool $isCursorPaginate = false): EloquentCollection | CursorPaginator
+    private static function dbLatest(Language $language, ?int $limit = null, bool $isCursorPaginate = false): EloquentCollection | CursorPaginator
     {
-        $limit = $limit ?? $this->limit;
+        $limit = $limit ?? static::$limit;
 
         $records = News::with([
             'newsType',
@@ -449,9 +454,9 @@ class NewsCacheService
         return $records;
     }
 
-    private function dbPopuler(Language $language, ?int $limit = null,): EloquentCollection
+    private static function dbPopuler(Language $language, ?int $limit = null,): EloquentCollection
     {
-        $limit = $limit ?? $this->limit;
+        $limit = $limit ?? static::$limit;
 
         $records = News::with([
             'newsType',
@@ -491,20 +496,20 @@ class NewsCacheService
         return $records;
     }
 
-    private function dbLastPageNo(Language $language, ?int $perPage = null): int
+    private static function dbLastPageNo(Language $language, ?int $perPage = null): int
     {
-        $perPage = $this->perPage($perPage);
+        $perPage = static::perPage($perPage);
 
-        return (int) ceil($this->dbRecordsGeneralQuery($language)->count() / $perPage);
+        return (int) ceil(static::dbRecordsGeneralQuery($language)->count() / $perPage);
     }
 
-    private function dbLastPageNoFilter(Language $language, ?Request $request = null, NewsType | Category | Tag | Contributor | Event | Location | null $filterModel = null, ?int $perPage = null): int
+    private static function dbLastPageNoFilter(Language $language, ?Request $request = null, NewsType | Category | Tag | Contributor | Event | Location | null $filterModel = null, ?int $perPage = null): int
     {
 
         $request ??= request();
-        $perPage = $this->perPage($request->input('per_page', $perPage));
+        $perPage = static::perPage($request->input('per_page', $perPage));
 
-        $records = $this->dbRecordsGeneralQuery($language);
+        $records = static::dbRecordsGeneralQuery($language);
 
         if (
             ($filterModel instanceof NewsType && $filterModel->id) ||
@@ -527,11 +532,11 @@ class NewsCacheService
 
             $categoryIds = [$categoryId];
 
-            $category = $this->categoryCacheService->getRecordById(
+            $category = categoryCacheService::getRecordById(
                 CacheHelper::MODEL_NEWS,
                 $categoryId,
                 $language,
-                $this->cachedTTL
+                static::$cachedTTL
             );
 
             if ($category) {
@@ -564,11 +569,11 @@ class NewsCacheService
 
             $locationIds = [$locationId];
 
-            $location = $this->locationCacheService->getRecordById(
+            $location = locationCacheService::getRecordById(
                 CacheHelper::MODEL_NEWS,
                 $locationId,
                 $language,
-                $this->cachedTTL
+                static::$cachedTTL
             );
 
             if ($location) {
@@ -609,7 +614,7 @@ class NewsCacheService
         return (int) ceil($records->count() / $perPage);
     }
 
-    private function dbRecordByIdOrSlug(Language $language, string | int $idOrSlug,): News
+    private static function dbRecordByIdOrSlug(Language $language, string | int $idOrSlug,): News
     {
         $record = News::with([
             'newsType',
@@ -648,7 +653,7 @@ class NewsCacheService
         return $record;
     }
 
-    private function dbBreakingNews(Language $language, ?Request $request = null, int $perPage = 10): CursorPaginator
+    private static function dbBreakingNews(Language $language, ?Request $request = null, int $perPage = 10): CursorPaginator
     {
         $records = BreakingNews::with(
             'news',
@@ -672,12 +677,12 @@ class NewsCacheService
         return $records;
     }
 
-    public function getLastPageNo(string $cacheKey, Language $language, ?int $perPage = null, ?int $cachedTTL = null): int
+    public static function getLastPageNo(string $cacheKey, Language $language, ?int $perPage = null, ?int $cachedTTL = null): int
     {
-        $tags = $this->cacheTags(false);
+        $tags = static::cacheTags(false);
         $cacheKey = CacheHelper::key($cacheKey, CacheHelper::MODEL_NEWS, 'last-page', [
             'language' => $language->id,
-            'per_page' => $perPage ?? $this->perPage,
+            'per_page' => $perPage ?? static::$perPage,
         ]);
 
         $lastPage = CacheServerHelper::getCachedData(
@@ -686,12 +691,12 @@ class NewsCacheService
         );
 
         if ($lastPage === null) {
-            $lastPage = $this->dbLastPageNo($language, $perPage);
+            $lastPage = static::dbLastPageNo($language, $perPage);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $lastPage,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 $tags
             );
         }
@@ -699,16 +704,16 @@ class NewsCacheService
         return (int) $lastPage;
     }
 
-    public function getLastPageNoByFilter(string $cacheKey, Language $language, ?Request $request = null, NewsType | Category | Tag | Contributor | Event | Location | null $filterModel = null, ?int $perPage = null, ?int $cachedTTL = null): int
+    public static function getLastPageNoByFilter(string $cacheKey, Language $language, ?Request $request = null, NewsType | Category | Tag | Contributor | Event | Location | null $filterModel = null, ?int $perPage = null, ?int $cachedTTL = null): int
     {
         $request ??= request();
-        $tags = $this->cacheTags();
+        $tags = static::cacheTags();
         $cacheKey = CacheHelper::key($cacheKey, CacheHelper::MODEL_NEWS, 'last-page-by-filter', [
             'filter_model' => $filterModel ? class_basename($filterModel) : null,
             'filter_id' => $filterModel?->id,
             'language' => $language->id,
-            'per_page' => $request->input('per_page', $perPage ?? $this->perPage),
-            'request' => $this->filterRequestFingerprint($request, [
+            'per_page' => $request->input('per_page', $perPage ?? static::$perPage),
+            'request' => static::filterRequestFingerprint($request, [
                 'news_type_id',
                 'category_id',
                 'event_id',
@@ -724,12 +729,12 @@ class NewsCacheService
         );
 
         if ($lastPage === null) {
-            $lastPage = $this->dbLastPageNoFilter($language, $request, $filterModel, $perPage);
+            $lastPage = static::dbLastPageNoFilter($language, $request, $filterModel, $perPage);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $lastPage,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 $tags
             );
         }
@@ -737,12 +742,12 @@ class NewsCacheService
         return (int) $lastPage;
     }
 
-    public function getRecords(string $cacheKey, Language $language, ?Request $request = null, NewsType | Category | Tag | Contributor | Event | Location | null $filterModel = null, ?int $perPage = null, ?int $cachedTTL = null, bool $isCursorPaginate = false): LengthAwarePaginator | CursorPaginator
+    public static function getRecords(string $cacheKey, Language $language, ?Request $request = null, NewsType | Category | Tag | Contributor | Event | Location | null $filterModel = null, ?int $perPage = null, ?int $cachedTTL = null, bool $isCursorPaginate = false): LengthAwarePaginator | CursorPaginator
     {
         $request ??= request();
         $requestFingerprint = $isCursorPaginate
             ? CacheHelper::requestFingerprint($request)
-            : $this->filterRequestFingerprint($request, [
+            : static::filterRequestFingerprint($request, [
                 'page',
                 'per_page',
                 'news_type_id',
@@ -758,11 +763,11 @@ class NewsCacheService
             'filter_model' => $filterModel ? class_basename($filterModel) : null,
             'filter_id' => $filterModel?->id,
             'language' => $language->id,
-            'per_page' => $request->input('per_page', $perPage ?? $this->perPage),
+            'per_page' => $request->input('per_page', $perPage ?? static::$perPage),
             'request' => $requestFingerprint,
         ]);
 
-        $tags = $this->cacheTags();
+        $tags = static::cacheTags();
 
         $records = CacheServerHelper::getCachedData(
             $cacheKey,
@@ -770,12 +775,12 @@ class NewsCacheService
         );
 
         if ($records === null) {
-            $records = $this->dbRecords($language, $request, $filterModel, $perPage, $isCursorPaginate);
+            $records = static::dbRecords($language, $request, $filterModel, $perPage, $isCursorPaginate);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 $tags
             );
         }
@@ -783,16 +788,16 @@ class NewsCacheService
         return $records;
     }
 
-    public function getRecordsLimit(string $cacheKey, Language $language, ?Request $request = null, NewsType | Category | Tag | Contributor | Event | Location | null $filterModel = null, int $limit = 4, ?int $cachedTTL = null): SupportCollection
+    public static function getRecordsLimit(string $cacheKey, Language $language, ?Request $request = null, NewsType | Category | Tag | Contributor | Event | Location | null $filterModel = null, int $limit = 4, ?int $cachedTTL = null): SupportCollection
     {
         $request ??= request();
-        $tags = $this->cacheTags();
+        $tags = static::cacheTags();
         $cacheKey = CacheHelper::key($cacheKey, CacheHelper::MODEL_NEWS, 'records-limit', [
             'filter_model' => $filterModel ? class_basename($filterModel) : null,
             'filter_id' => $filterModel?->id,
             'language' => $language->id,
             'limit' => $limit,
-            'request' => $this->filterRequestFingerprint($request, [
+            'request' => static::filterRequestFingerprint($request, [
                 'news_type_id',
                 'category_id',
                 'event_id',
@@ -808,12 +813,12 @@ class NewsCacheService
         );
 
         if ($records === null) {
-            $records = $this->dbRecordsLimit($language, $request, $filterModel, $limit);
+            $records = static::dbRecordsLimit($language, $request, $filterModel, $limit);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 $tags
             );
         }
@@ -821,9 +826,9 @@ class NewsCacheService
         return $records;
     }
 
-    public function getRecordsLimitAccrodingNewsPlacement(string $cacheKey, Language $language, ?string $pageName = null, ?string $pageSection = null, ?Category $category = null, int $limit = 4, ?int $cachedTTL = null): SupportCollection
+    public static function getRecordsLimitAccrodingNewsPlacement(string $cacheKey, Language $language, ?string $pageName = null, ?string $pageSection = null, ?Category $category = null, int $limit = 4, ?int $cachedTTL = null): SupportCollection
     {
-        $tags = $this->cacheTags();
+        $tags = static::cacheTags();
         $cacheKey = CacheHelper::key($cacheKey, CacheHelper::MODEL_NEWS, 'records-by-placement', [
             'category' => $category?->id,
             'language' => $language->id,
@@ -838,12 +843,12 @@ class NewsCacheService
         );
 
         if ($records === null) {
-            $records = $this->dbRecordsLimitAccrodingNewsPlacement($language, $pageName, $pageSection, $category, $limit);
+            $records = static::dbRecordsLimitAccrodingNewsPlacement($language, $pageName, $pageSection, $category, $limit);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 $tags
             );
         }
@@ -851,13 +856,13 @@ class NewsCacheService
         return $records;
     }
 
-    public function getLatestRecord(string $cacheKey, Language $language, ?int $limit = null, bool $isCursorPaginate = false, ?int $cachedTTL = null): SupportCollection | CursorPaginator
+    public static function getLatestRecord(string $cacheKey, Language $language, ?int $limit = null, bool $isCursorPaginate = false, ?int $cachedTTL = null): SupportCollection | CursorPaginator
     {
-        $tags = $this->cacheTags();
+        $tags = static::cacheTags();
         $cacheKey = CacheHelper::key($cacheKey, CacheHelper::MODEL_NEWS, 'latest', [
             'cursor_paginate' => $isCursorPaginate,
             'language' => $language->id,
-            'limit' => $limit ?? $this->limit,
+            'limit' => $limit ?? static::$limit,
             'request' => $isCursorPaginate ? CacheHelper::requestFingerprint(request()) : null,
         ]);
 
@@ -867,12 +872,12 @@ class NewsCacheService
         );
 
         if ($records === null) {
-            $records = $this->dbLatest($language, $limit, $isCursorPaginate);
+            $records = static::dbLatest($language, $limit, $isCursorPaginate);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 $tags
             );
         }
@@ -880,12 +885,12 @@ class NewsCacheService
         return $records;
     }
 
-    public function getPopulerRecord(string $cacheKey, Language $language, ?int $limit = null, ?int $cachedTTL = null): SupportCollection
+    public static function getPopulerRecord(string $cacheKey, Language $language, ?int $limit = null, ?int $cachedTTL = null): SupportCollection
     {
-        $tags = CacheHelper::tags(array_merge($this->cacheTags(), [CacheHelper::TAG_NEWS_POPULAR]));
+        $tags = CacheHelper::tags(array_merge(static::cacheTags(), [CacheHelper::TAG_NEWS_POPULAR]));
         $cacheKey = CacheHelper::key($cacheKey, CacheHelper::MODEL_NEWS, 'popular', [
             'language' => $language->id,
-            'limit' => $limit ?? $this->limit,
+            'limit' => $limit ?? static::$limit,
         ]);
 
         $records = CacheServerHelper::getCachedData(
@@ -894,12 +899,12 @@ class NewsCacheService
         );
 
         if ($records === null) {
-            $records = $this->dbPopuler($language, $limit);
+            $records = static::dbPopuler($language, $limit);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 $tags
             );
         }
@@ -907,9 +912,9 @@ class NewsCacheService
         return $records;
     }
 
-    public function getRecordBySlug(string $cacheKey, Language $language, string $slug, ?int $cachedTTL = null): News
+    public static function getRecordBySlug(string $cacheKey, Language $language, string $slug, ?int $cachedTTL = null): News
     {
-        $tags = $this->cacheTags();
+        $tags = static::cacheTags();
         $cacheKey = CacheHelper::key($cacheKey, CacheHelper::MODEL_NEWS, 'record-by-slug', [
             'language' => $language->id,
             'slug' => $slug,
@@ -921,12 +926,12 @@ class NewsCacheService
         );
 
         if (! $record) {
-            $record = $this->dbRecordByIdOrSlug($language, $slug,);
+            $record = static::dbRecordByIdOrSlug($language, $slug,);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 $tags
             );
         }
@@ -934,9 +939,9 @@ class NewsCacheService
         return $record;
     }
 
-    public function getRecordById(string $cacheKey, Language $language, string $id, ?int $cachedTTL = null): News
+    public static function getRecordById(string $cacheKey, Language $language, string $id, ?int $cachedTTL = null): News
     {
-        $tags = $this->cacheTags();
+        $tags = static::cacheTags();
         $cacheKey = CacheHelper::key($cacheKey, CacheHelper::MODEL_NEWS, 'record-by-id', [
             'id' => $id,
             'language' => $language->id,
@@ -948,12 +953,12 @@ class NewsCacheService
         );
 
         if (! $record) {
-            $record = $this->dbRecordByIdOrSlug($language, $id,);
+            $record = static::dbRecordByIdOrSlug($language, $id,);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 $tags
             );
         }
@@ -961,10 +966,10 @@ class NewsCacheService
         return $record;
     }
 
-    public function getBreakingNews(string $cacheKey, Language $language, ?Request $request = null, int $limit = 10, ?int $cachedTTL = null): CursorPaginator
+    public static function getBreakingNews(string $cacheKey, Language $language, ?Request $request = null, int $limit = 10, ?int $cachedTTL = null): CursorPaginator
     {
         $request ??= request();
-        $tags = $this->cacheTags(true, [CacheHelper::MODEL_BREAKING_NEWS]);
+        $tags = static::cacheTags(true, [CacheHelper::MODEL_BREAKING_NEWS]);
         $cacheKey = CacheHelper::key($cacheKey, CacheHelper::MODEL_NEWS, 'breaking-news', [
             'language' => $language->id,
             'per_page' => $limit,
@@ -977,12 +982,12 @@ class NewsCacheService
         );
 
         if ($records === null) {
-            $records = $this->dbBreakingNews($language, $request, $limit);
+            $records = static::dbBreakingNews($language, $request, $limit);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 $tags
             );
         }
@@ -990,40 +995,40 @@ class NewsCacheService
         return $records;
     }
 
-    public function cachedLatestNews(string $cacheKey, bool $isCursorPaginate = false, ?int $cachedTTL = null): void
+    public static function cachedLatestNews(string $cacheKey, bool $isCursorPaginate = false, ?int $cachedTTL = null): void
     {
         $resource = $cacheKey;
         $languages = Language::orderBy("id", "desc")->get();
         foreach ($languages as $language) {
-            $tags = $this->cacheTags();
+            $tags = static::cacheTags();
             $cacheKey = CacheHelper::key($resource, CacheHelper::MODEL_NEWS, 'latest', [
                 'cursor_paginate' => $isCursorPaginate,
                 'language' => $language->id,
-                'limit' => $this->limit,
+                'limit' => static::$limit,
                 'request' => $isCursorPaginate ? CacheHelper::requestFingerprint(request()) : null,
             ]);
 
-            $records = $this->dbLatest($language, null, $isCursorPaginate);
+            $records = static::dbLatest($language, null, $isCursorPaginate);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 $tags
             );
         }
     }
 
-    public function clearLatestNews(string $cacheKey, bool $isCursorPaginate = false): void
+    public static function clearLatestNews(string $cacheKey, bool $isCursorPaginate = false): void
     {
         $resource = $cacheKey;
         $languages = Language::orderBy("id", "desc")->get();
         foreach ($languages as $language) {
-            $tags = $this->cacheTags();
+            $tags = static::cacheTags();
             $cacheKey = CacheHelper::key($resource, CacheHelper::MODEL_NEWS, 'latest', [
                 'cursor_paginate' => $isCursorPaginate,
                 'language' => $language->id,
-                'limit' => $this->limit,
+                'limit' => static::$limit,
                 'request' => $isCursorPaginate ? CacheHelper::requestFingerprint(request()) : null,
             ]);
             CacheServerHelper::clearCached($cacheKey, $tags);

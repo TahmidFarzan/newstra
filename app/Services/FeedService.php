@@ -23,34 +23,10 @@ class FeedService
     private int $cachedTTL = 300;
 
     protected SiteService $siteService;
-    protected NewsCacheService $newsCacheService;
-
-    protected CategoryCacheService $categoryCacheService;
-
-    protected LocationCacheService $locationCacheService;
-
-    protected EventCacheService $eventCacheService;
-
-    protected TagCacheService $tagCacheService;
-
-    protected ContributorCacheService $contributorCacheService;
-
     public function __construct(
-        SiteService $siteService,
-        NewsCacheService $newsCacheService,
-        CategoryCacheService $categoryCacheService,
-        LocationCacheService $locationCacheService,
-        EventCacheService $eventCacheService,
-        TagCacheService $tagCacheService,
-        ContributorCacheService $contributorCacheService
+        SiteService $siteService
     ) {
-        $this->siteService             = $siteService;
-        $this->newsCacheService        = $newsCacheService;
-        $this->categoryCacheService    = $categoryCacheService;
-        $this->locationCacheService    = $locationCacheService;
-        $this->eventCacheService       = $eventCacheService;
-        $this->tagCacheService         = $tagCacheService;
-        $this->contributorCacheService = $contributorCacheService;
+        $this->siteService = $siteService;
     }
 
     public function language(string $code): Language
@@ -65,74 +41,74 @@ class FeedService
 
     public function categoryBySlugTree(Language $language, string $slugTree): Category
     {
-        return $this->categoryCacheService->getRecordBySlugTree(CacheHelper::SCOPE_FEED, $language, $slugTree);
+        return CategoryCacheService::getRecordBySlugTree(CacheHelper::SCOPE_FEED, $language, $slugTree);
     }
 
     public function locationBySlugTree(Language $language, string $slugTree): Location
     {
-        return $this->locationCacheService->getRecordBySlugTree(CacheHelper::SCOPE_FEED, $language, $slugTree);
+        return LocationCacheService::getRecordBySlugTree(CacheHelper::SCOPE_FEED, $language, $slugTree);
     }
 
     public function event(Language $language, string $slug): Event
     {
-        return $this->eventCacheService->getRecordBySlug(CacheHelper::SCOPE_FEED, $language, $slug);
+        return EventCacheService::getRecordBySlug(CacheHelper::SCOPE_FEED, $language, $slug);
     }
 
     public function tag(Language $language, string $slug): Tag
     {
-        return $this->tagCacheService->getRecordBySlug(CacheHelper::SCOPE_SITEMAP, $language, $slug);
+        return TagCacheService::getRecordBySlug(CacheHelper::SCOPE_SITEMAP, $language, $slug);
     }
 
     public function contributor(Language $language, string $slug): Contributor
     {
-        return $this->contributorCacheService->getRecordBySlug(CacheHelper::SCOPE_FEED, $language, $slug);
+        return ContributorCacheService::getRecordBySlug(CacheHelper::SCOPE_FEED, $language, $slug);
     }
 
     public function latestNews(Language $language): Collection
     {
-        return $this->newsCacheService->getLatestRecord(CacheHelper::SCOPE_FEED, $language, null, false, $this->cachedTTL);
+        return NewsCacheService::getLatestRecord(CacheHelper::SCOPE_FEED, $language, null, false, $this->cachedTTL);
     }
 
     public function getNews(Request $request, Language $language, ): Collection
     {
-        return $this->newsCacheService->getRecordsLimit(CacheHelper::SCOPE_FEED, $language, $request);
+        return NewsCacheService::getRecordsLimit(CacheHelper::SCOPE_FEED, $language, $request);
     }
 
     public function getNewsLastPageNo(Language $language, ): int
     {
-        return $this->newsCacheService->getLastPageNo(CacheHelper::SCOPE_FEED, $language, );
+        return NewsCacheService::getLastPageNo(CacheHelper::SCOPE_FEED, $language, );
     }
 
     public function getCategoryNews(Request $request, Language $language, Category $category): Collection
     {
-        return $this->newsCacheService->getRecordsLimit(CacheHelper::SCOPE_FEED, $language, $request, $category);
+        return NewsCacheService::getRecordsLimit(CacheHelper::SCOPE_FEED, $language, $request, $category);
     }
 
     public function getLocationNews(Request $request, Language $language, Location $location): Collection
     {
-        return $this->newsCacheService->getRecordsLimit(CacheHelper::SCOPE_FEED, $language, $request, $location);
+        return NewsCacheService::getRecordsLimit(CacheHelper::SCOPE_FEED, $language, $request, $location);
     }
 
     public function getEventNews(Request $request, Language $language, Event $event): Collection
     {
-        return $this->newsCacheService->getRecordsLimit(CacheHelper::SCOPE_FEED, $language, $request, $event);
+        return NewsCacheService::getRecordsLimit(CacheHelper::SCOPE_FEED, $language, $request, $event);
     }
 
     public function getTagNews(Request $request, Language $language, Tag $tag): Collection
     {
-        return $this->newsCacheService->getRecordsLimit(CacheHelper::SCOPE_FEED, $language, $request, $tag);
+        return NewsCacheService::getRecordsLimit(CacheHelper::SCOPE_FEED, $language, $request, $tag);
     }
 
     public function getContributorNews(Request $request, Language $language, Contributor $contributor): Collection
     {
-        return $this->newsCacheService->getRecordsLimit(CacheHelper::SCOPE_FEED, $language, $request, $contributor);
+        return NewsCacheService::getRecordsLimit(CacheHelper::SCOPE_FEED, $language, $request, $contributor);
     }
 
     public function cachedLatestNews(){
-        return $this->newsCacheService->cachedLatestNews(CacheHelper::SCOPE_FEED, false, $this->cachedTTL);
+        return NewsCacheService::cachedLatestNews(CacheHelper::SCOPE_FEED, false, $this->cachedTTL);
     }
 
     public function clearLatestNews(){
-        return $this->newsCacheService->clearLatestNews(CacheHelper::SCOPE_FEED, false);
+        return NewsCacheService::clearLatestNews(CacheHelper::SCOPE_FEED, false);
     }
 }

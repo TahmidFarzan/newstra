@@ -2,19 +2,18 @@
 
 namespace App\Observers;
 
-use App\Helpers\CacheHelper;
-use App\Helpers\CacheServerHelper;
 use App\Models\Language;
+use App\Services\Cache\LanguageCacheService;
 
 class LanguageObserver
 {
     public function saved(Language $language): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_LANGUAGE]));
+        LanguageCacheService::clearCached();
     }
 
     public function deleted(Language $language): void
     {
-        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_LANGUAGE]));
+        LanguageCacheService::clearCached();
     }
 }

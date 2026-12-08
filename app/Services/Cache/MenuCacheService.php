@@ -10,26 +10,36 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class MenuCacheService
 {
-    private int $cachedTTL = 300;
+    private static int $cachedTTL = 300;
 
-    private int $perPage = 10;
+    private static int $perPage = 10;
 
-    public function isConnected(): bool
+    public static function isConnected(): bool
     {
         return CacheServerHelper::isConnected();
     }
 
-    public function clearCached(): void
+    public static function clearCached(): void
     {
         CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_MENU]));
     }
 
-    private function getPerPage(?int $perPage = null): int
+    public static function clearMenuItemCached(): void
     {
-        return $perPage ?? $this->perPage;
+        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_MENU_ITEM]));
     }
 
-    private function dbMenuBySlug(Language $language, string $slug): Menu
+    public static function clearMenuTypeCached(): void
+    {
+        CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_MENU_TYPE]));
+    }
+
+    private static function getPerPage(?int $perPage = null): int
+    {
+        return $perPage ?? static::$perPage;
+    }
+
+    private static function dbMenuBySlug(Language $language, string $slug): Menu
     {
         $record = Menu::with([
             'menuType',
@@ -45,7 +55,7 @@ class MenuCacheService
         return $record;
     }
 
-    private function dbMenuByMenuTypeCode(Language $language, string $menuTypeCode, ): Menu
+    private static function dbMenuByMenuTypeCode(Language $language, string $menuTypeCode, ): Menu
     {
         $record = Menu::with([
             'menuType',
@@ -61,7 +71,7 @@ class MenuCacheService
         return $record;
     }
 
-    private function dbMenuItems(Language $language, Menu $menu, ?MenuItem $parentMenuItem = null, ?int $perPage = null): LengthAwarePaginator
+    private static function dbMenuItems(Language $language, Menu $menu, ?MenuItem $parentMenuItem = null, ?int $perPage = null): LengthAwarePaginator
     {
         $records = MenuItem::with([
             'model',
@@ -87,12 +97,12 @@ class MenuCacheService
 
         $records = $records->orderBy('position', 'asc')
             ->orderBy('id', 'asc')
-            ->paginate($this->getPerPage($perPage));
+            ->paginate(static::getPerPage($perPage));
 
         return $records;
     }
 
-    private function dbMenuItemBySlug(Language $language, string $slug): MenuItem
+    private static function dbMenuItemBySlug(Language $language, string $slug): MenuItem
     {
         $record = MenuItem::with([
             'model',
@@ -109,7 +119,7 @@ class MenuCacheService
         return $record;
     }
 
-    public function getMenuBySlug(string $key, Language $language, string $slug, ?int $cachedTTL = null): Menu
+    public static function getMenuBySlug(string $key, Language $language, string $slug, ?int $cachedTTL = null): Menu
     {
         $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_MENU, 'menu-by-slug', [
             'language' => $language->id,
@@ -122,12 +132,12 @@ class MenuCacheService
         );
 
         if (! $record) {
-            $record = $this->dbMenuBySlug($language, $slug);
+            $record = static::dbMenuBySlug($language, $slug);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 CacheHelper::tags([CacheHelper::MODEL_MENU, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_MENU_ITEM, CacheHelper::MODEL_MENU_TYPE])
             );
         }
@@ -135,7 +145,7 @@ class MenuCacheService
         return $record;
     }
 
-    public function getMenuByMenuTypeCode(string $key, Language $language, string $menuTypeCode, ?int $cachedTTL = null): Menu
+    public static function getMenuByMenuTypeCode(string $key, Language $language, string $menuTypeCode, ?int $cachedTTL = null): Menu
     {
         $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_MENU, 'menu-by-type-code', [
             'language' => $language->id,
@@ -148,12 +158,12 @@ class MenuCacheService
         );
 
         if (! $record) {
-            $record = $this->dbMenuByMenuTypeCode($language, $menuTypeCode);
+            $record = static::dbMenuByMenuTypeCode($language, $menuTypeCode);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 CacheHelper::tags([CacheHelper::MODEL_MENU, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_MENU_ITEM, CacheHelper::MODEL_MENU_TYPE])
             );
         }
@@ -161,7 +171,7 @@ class MenuCacheService
         return $record;
     }
 
-    public function getMenuItemBySlug(string $key, Language $language, string $slug, ?int $cachedTTL = null): MenuItem
+    public static function getMenuItemBySlug(string $key, Language $language, string $slug, ?int $cachedTTL = null): MenuItem
     {
         $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_MENU, 'menu-item-by-slug', [
             'language' => $language->id,
@@ -174,12 +184,12 @@ class MenuCacheService
         );
 
         if (! $record) {
-            $record = $this->dbMenuItemBySlug($language, $slug);
+            $record = static::dbMenuItemBySlug($language, $slug);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 CacheHelper::tags([CacheHelper::MODEL_MENU, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_MENU_ITEM, CacheHelper::MODEL_MENU_TYPE, CacheHelper::MODEL_PAGE, CacheHelper::MODEL_CATEGORY, CacheHelper::MODEL_TAG])
             );
         }
@@ -187,13 +197,13 @@ class MenuCacheService
         return $record;
     }
 
-    public function getMenuItems(string $key, Language $language, Menu $menu, ?MenuItem $parentMenuItem = null, ?int $perPage = null, ?int $cachedTTL = null): LengthAwarePaginator
+    public static function getMenuItems(string $key, Language $language, Menu $menu, ?MenuItem $parentMenuItem = null, ?int $perPage = null, ?int $cachedTTL = null): LengthAwarePaginator
     {
         $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_MENU, 'menu-items', [
             'language' => $language->id,
             'menu' => $menu->id,
             'parent' => $parentMenuItem?->id,
-            'per_page' => $this->getPerPage($perPage),
+            'per_page' => static::getPerPage($perPage),
             'page' => request()->input('page', 1),
         ]);
 
@@ -203,12 +213,12 @@ class MenuCacheService
         );
 
         if (! $records) {
-            $records = $this->dbMenuItems($language, $menu, $parentMenuItem, $perPage);
+            $records = static::dbMenuItems($language, $menu, $parentMenuItem, $perPage);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 CacheHelper::tags([CacheHelper::MODEL_MENU, CacheHelper::MODEL_LANGUAGE, CacheHelper::MODEL_MENU_ITEM, CacheHelper::MODEL_MENU_TYPE, CacheHelper::MODEL_PAGE, CacheHelper::MODEL_CATEGORY, CacheHelper::MODEL_TAG])
             );
         }

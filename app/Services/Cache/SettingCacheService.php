@@ -10,24 +10,24 @@ use Illuminate\Support\Collection;
 
 class SettingCacheService
 {
-    private int $cachedTTL = 300;
+    private static int $cachedTTL = 300;
 
-    public function isConnected(): bool
+    public static function isConnected(): bool
     {
         return CacheServerHelper::isConnected();
     }
 
-    public function clearCached(): void
+    public static function clearCached(): void
     {
         CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_SETTING]));
     }
 
-    private function dbSettings(): Collection
+    private static function dbSettings(): Collection
     {
         return Setting::orderBy('id', 'asc')->get();
     }
 
-    private function dbSettingByName(string $name): Setting
+    private static function dbSettingByName(string $name): Setting
     {
         $setting = Setting::where('name', $name)->orderBy('id', 'desc')->first();
 
@@ -48,9 +48,9 @@ class SettingCacheService
         return Setting::where('name', $name)->orderBy('id', 'desc')->firstOrFail();
     }
 
-    private function dbOptionGroup(string $settingName, string $groupName): array
+    private static function dbOptionGroup(string $settingName, string $groupName): array
     {
-        $setting = $this->dbSettingByName($settingName);
+        $setting = static::dbSettingByName($settingName);
 
         foreach ($setting->options ?? [] as $group) {
             if (($group['name'] ?? null) === $groupName) {
@@ -61,7 +61,7 @@ class SettingCacheService
         return [];
     }
 
-    public function getSettings(string $key, ?int $cachedTTL = null): Collection
+    public static function getSettings(string $key, ?int $cachedTTL = null): Collection
     {
         $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_SETTING, 'all');
 
@@ -71,12 +71,12 @@ class SettingCacheService
         );
 
         if (! $records) {
-            $records = $this->dbSettings();
+            $records = static::dbSettings();
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $records,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 CacheHelper::tags([CacheHelper::MODEL_SETTING])
             );
         }
@@ -84,7 +84,7 @@ class SettingCacheService
         return $records;
     }
 
-    public function getSettingByName(string $key, string $name, ?int $cachedTTL = null): Setting
+    public static function getSettingByName(string $key, string $name, ?int $cachedTTL = null): Setting
     {
         $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_SETTING, 'by-name', [
             'name' => $name,
@@ -96,12 +96,12 @@ class SettingCacheService
         );
 
         if (! $record) {
-            $record = $this->dbSettingByName($name);
+            $record = static::dbSettingByName($name);
 
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $record,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 CacheHelper::tags([CacheHelper::MODEL_SETTING])
             );
         }
@@ -109,7 +109,7 @@ class SettingCacheService
         return $record;
     }
 
-    public function getSettingForThemeGoogleAd(string $key, ?int $cachedTTL = null)
+    public static function getSettingForThemeGoogleAd(string $key, ?int $cachedTTL = null)
     {
         $fullOptionKey = 'setting-by:' . SettingHelper::NAME_THEME_SETTING . ':option-key-by:' . SettingHelper::THEME_OPTION_KEY_GOOGLE_AD;
 
@@ -123,7 +123,7 @@ class SettingCacheService
         );
 
         if (! $data) {
-            $data = $this->dbOptionGroup(
+            $data = static::dbOptionGroup(
                 SettingHelper::NAME_THEME_SETTING,
                 SettingHelper::THEME_OPTION_KEY_GOOGLE_AD
             );
@@ -131,7 +131,7 @@ class SettingCacheService
             CacheServerHelper::cachedData(
                 $cacheKey,
                 $data,
-                $cachedTTL ?? $this->cachedTTL,
+                $cachedTTL ?? static::$cachedTTL,
                 CacheHelper::tags([CacheHelper::MODEL_SETTING])
             );
         }
