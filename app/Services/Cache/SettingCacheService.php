@@ -29,36 +29,16 @@ class SettingCacheService
 
     private static function dbSettingByName(string $name): Setting
     {
-        $setting = Setting::where('name', $name)->orderBy('id', 'desc')->first();
-
-        if ($setting) {
-            return $setting;
-        }
-
-        if ($name === SettingHelper::NAME_GOOGLE_SEO_SETTING) {
-            return Setting::create([
-                'name' => $name,
-                'options' => array_map(
-                    fn ($value) => ['value' => $value],
-                    SettingHelper::googleSEOOptions()
-                ),
-            ]);
-        }
-
-        return Setting::where('name', $name)->orderBy('id', 'desc')->firstOrFail();
+        return Setting::where('name', $name)->firstOrFail();
     }
 
     private static function dbOptionGroup(string $settingName, string $groupName): array
     {
         $setting = static::dbSettingByName($settingName);
 
-        foreach ($setting->options ?? [] as $group) {
-            if (($group['name'] ?? null) === $groupName) {
-                return $group['options'] ?? [];
-            }
-        }
+        $group = $setting->options[$groupName] ?? null;
 
-        return [];
+        return is_array($group) ? $group : [];
     }
 
     public static function getSettings(string $key, ?int $cachedTTL = null): Collection
@@ -111,7 +91,7 @@ class SettingCacheService
 
     public static function getSettingForThemeGoogleAd(string $key, ?int $cachedTTL = null)
     {
-        $fullOptionKey = 'setting-by:' . SettingHelper::NAME_THEME_SETTING . ':option-key-by:' . SettingHelper::THEME_OPTION_KEY_GOOGLE_AD;
+        $fullOptionKey = 'setting-by:' . SettingHelper::NAME_THEME_SETTING . ':option-key-by:' . SettingHelper::THEME_OPTION_GROUP_GOOGLE_AD;
 
         $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_SETTING, 'by-option-key', [
             'option_key' => $fullOptionKey,
@@ -125,7 +105,7 @@ class SettingCacheService
         if (! $data) {
             $data = static::dbOptionGroup(
                 SettingHelper::NAME_THEME_SETTING,
-                SettingHelper::THEME_OPTION_KEY_GOOGLE_AD
+                SettingHelper::THEME_OPTION_GROUP_GOOGLE_AD
             );
 
             CacheServerHelper::cachedData(

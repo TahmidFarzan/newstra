@@ -27,8 +27,8 @@ const { setting } = defineProps({
 })
 
 const {
-    googleSEOOptions,
-    getGoogleSEOOptionLabel,
+    googleSeoOptionInputs,
+    getGoogleSeoOptionInputLabel,
 } = useTheme()
 
 const optionValues = computed(() => {
@@ -42,24 +42,24 @@ const optionValues = computed(() => {
 })
 
 const getOptionValue = (optionName, fallback = null) => {
-    return optionValues.value?.[optionName]?.value ?? fallback
+    return optionValues.value?.[optionName] ?? fallback
 }
 
 const form = useForm({
     google_search_console_header: getOptionValue(
-        googleSEOOptions.GOOGLE_SEARCH_CONSOLE_HEADER,
+        googleSeoOptionInputs.GOOGLE_SEARCH_CONSOLE_HEADER,
         '',
     ) ?? '',
     google_analytic_header: getOptionValue(
-        googleSEOOptions.GOOGLE_ANALYTIC_HEADER,
+        googleSeoOptionInputs.GOOGLE_ANALYTIC_HEADER,
         '',
     ) ?? '',
     google_tag_manager_header: getOptionValue(
-        googleSEOOptions.GOOGLE_TAG_MANAGER_HEADER,
+        googleSeoOptionInputs.GOOGLE_TAG_MANAGER_HEADER,
         '',
     ) ?? '',
     google_tag_manager_body: getOptionValue(
-        googleSEOOptions.GOOGLE_TAG_MANAGER_BODY,
+        googleSeoOptionInputs.GOOGLE_TAG_MANAGER_BODY,
         '',
     ) ?? '',
 })
@@ -125,7 +125,7 @@ onMounted(async () => {
 
                 <div>
                     <label for="google_search_console_header" class="mb-1 block text-sm font-medium text-gray-700">
-                        {{ getGoogleSEOOptionLabel(googleSEOOptions.GOOGLE_SEARCH_CONSOLE_HEADER) }}
+                        {{ getGoogleSeoOptionInputLabel(googleSeoOptionInputs.GOOGLE_SEARCH_CONSOLE_HEADER) }}
                     </label>
 
                     <textarea id="google_search_console_header" v-model="form.google_search_console_header" rows="4"
@@ -138,7 +138,7 @@ onMounted(async () => {
 
                 <div>
                     <label for="google_analytic_header" class="mb-1 block text-sm font-medium text-gray-700">
-                        {{ getGoogleSEOOptionLabel(googleSEOOptions.GOOGLE_ANALYTIC_HEADER) }}
+                        {{ getGoogleSeoOptionInputLabel(googleSeoOptionInputs.GOOGLE_ANALYTIC_HEADER) }}
                     </label>
 
                     <textarea id="google_analytic_header" v-model="form.google_analytic_header" rows="4"
@@ -151,7 +151,7 @@ onMounted(async () => {
 
                 <div>
                     <label for="google_tag_manager_header" class="mb-1 block text-sm font-medium text-gray-700">
-                        {{ getGoogleSEOOptionLabel(googleSEOOptions.GOOGLE_TAG_MANAGER_HEADER) }}
+                        {{ getGoogleSeoOptionInputLabel(googleSeoOptionInputs.GOOGLE_TAG_MANAGER_HEADER) }}
                     </label>
 
                     <textarea id="google_tag_manager_header" v-model="form.google_tag_manager_header" rows="4"
@@ -164,7 +164,7 @@ onMounted(async () => {
 
                 <div>
                     <label for="google_tag_manager_body" class="mb-1 block text-sm font-medium text-gray-700">
-                        {{ getGoogleSEOOptionLabel(googleSEOOptions.GOOGLE_TAG_MANAGER_BODY) }}
+                        {{ getGoogleSeoOptionInputLabel(googleSeoOptionInputs.GOOGLE_TAG_MANAGER_BODY) }}
                     </label>
 
                     <textarea id="google_tag_manager_body" v-model="form.google_tag_manager_body" rows="4"

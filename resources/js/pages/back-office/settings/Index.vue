@@ -68,10 +68,10 @@ const { themeSetting, googleSEOSetting } = defineProps({
 })
 
 const {
-    themeNames,
-    getThemeNameLabel,
-    getThemeOptionLabel,
-    getGoogleSEOOptionLabel,
+    themeGroup,
+    getThemeGroupLabel,
+    getThemeOptionInputLabel,
+    getGoogleSeoOptionInputLabel,
     isTruthyValue,
 } = useTheme()
 
@@ -213,21 +213,23 @@ const googleSEOAction = computed(() => ({
 }))
 
 const themeSections = computed(() => {
-    if (!Array.isArray(themeSetting?.options)) {
+    const options = themeSetting?.options
+
+    if (!options || typeof options !== 'object' || Array.isArray(options)) {
         return []
     }
 
-    const themeGroupNames = Object.values(themeNames)
+    const themeGroupNames = Object.values(themeGroup)
 
-    return themeSetting.options
-        .filter((section) => themeGroupNames.includes(section.name))
-        .map((section) => ({
-            key: section.name,
-            title: getThemeNameLabel(section.name),
-            options: Object.entries(section.options || {}).map(([key, option]) => ({
+    return Object.entries(options)
+        .filter(([name]) => themeGroupNames.includes(name))
+        .map(([name, groupOptions]) => ({
+            key: name,
+            title: getThemeGroupLabel(name),
+            options: Object.entries(groupOptions || {}).map(([key, value]) => ({
                 key,
-                label: getThemeOptionLabel(key),
-                value: option?.value ?? null,
+                label: getThemeOptionInputLabel(key),
+                value,
             })),
         }))
 })
@@ -247,10 +249,10 @@ const googleSEOSections = computed(() => {
         {
             key: 'google-seo',
             title: 'Google SEO',
-            options: Object.entries(options).map(([key, option]) => ({
+            options: Object.entries(options).map(([key, value]) => ({
                 key,
-                label: getGoogleSEOOptionLabel(key),
-                value: option?.value ?? null,
+                label: getGoogleSeoOptionInputLabel(key),
+                value,
             })),
         },
     ]

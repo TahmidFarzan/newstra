@@ -28,29 +28,14 @@ class SettingSeeder extends Seeder
             Setting::truncate();
         }
 
-        $themeOptions = [];
-
-        foreach (SettingHelper::themeOptions() as $groupName => $groupOptions) {
-            $themeOptions[] = [
-                'name' => $groupName,
-                'options' => array_map(
-                    fn ($value) => ['value' => $value],
-                    $groupOptions
-                ),
-            ];
-        }
-
         Setting::factory()->state([
             'name'          => SettingHelper::NAME_THEME_SETTING,
-            'options'          => $themeOptions,
+            'options'          => SettingHelper::themeOptions()
         ])->create();
 
         Setting::factory()->state([
             'name'          => SettingHelper::NAME_GOOGLE_SEO_SETTING,
-            'options'          => array_map(
-                fn ($value) => ['value' => $value],
-                SettingHelper::googleSEOOptions()
-            ),
+            'options'          => SettingHelper::googleSEOOptions()
         ])->create();
     }
 }

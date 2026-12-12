@@ -318,10 +318,10 @@ class SettingService
             : '';
     }
 
-        public function saveThemeSetting(SettingRequest $request, Setting $themeSetting): array
+    public function saveThemeSetting(SettingRequest $request, Setting $themeSetting): array
     {
         try {
-            $themeSetting->options = $this->compareAndUpdateThemeOptions($themeSetting->options ?? [], $request->validated());
+            $themeSetting->options = $this->compareAndUpdateGroupOptions(SettingHelper::themeOptions(), $themeSetting->options ?? [], $request->validated());
             $themeSetting->save();
 
             return [
@@ -340,60 +340,10 @@ class SettingService
         }
     }
 
-    private static function compareAndUpdateThemeOptions(array $currentOptions, array $validatedData): array
-    {
-        foreach (SettingHelper::themeOptions() as $groupName => $defaultOptions) {
-            $groupIndex = null;
-
-            foreach ($currentOptions as $index => $group) {
-                if (($group['name'] ?? null) === $groupName) {
-                    $groupIndex = $index;
-                    break;
-                }
-            }
-
-            if ($groupIndex === null) {
-                $currentOptions[] = [
-                    'name' => $groupName,
-                    'options' => [],
-                ];
-                $groupIndex = array_key_last($currentOptions);
-            }
-
-            $options = $currentOptions[$groupIndex]['options'] ?? [];
-
-            foreach ($defaultOptions as $optionName => $defaultValue) {
-                if (! array_key_exists($optionName, $options)) {
-                    $options[$optionName] = ['value' => $defaultValue];
-                }
-            }
-
-            foreach ($options as $optionName => $option) {
-                if (! is_array($option) || ! array_key_exists('value', $option)) {
-                    $options[$optionName] = ['value' => $option];
-                }
-            }
-
-            foreach ($options as $optionName => &$option) {
-                $requestKey = str_replace('-', '_', $optionName);
-
-                if (array_key_exists($requestKey, $validatedData)) {
-                    $option['value'] = $validatedData[$requestKey];
-                }
-            }
-
-            unset($option);
-
-            $currentOptions[$groupIndex]['options'] = $options;
-        }
-
-        return array_values($currentOptions);
-    }
-
     public function saveGoogleSEOSetting(SettingRequest $request, Setting $googleSEOSetting): array
     {
         try {
-            $googleSEOSetting->options = $this->compareAndUpdateGoogleSEOOptions($googleSEOSetting->options ?? [], $request->validated());
+            $googleSEOSetting->options = $this->compareAndUpdateFlatOptions(SettingHelper::googleSEOOptions(), $googleSEOSetting->options ?? [], $request->validated());
             $googleSEOSetting->save();
 
             return [
@@ -412,38 +362,39 @@ class SettingService
         }
     }
 
-    private static function compareAndUpdateGoogleSEOOptions(array $currentOptions, array $validatedData): array
+    private static function compareAndUpdateGroupOptions(array $defaultOptions, array $currentOptions, array $validatedData): array
     {
-        $options = [];
+        foreach ($defaultOptions as $defaultOptionGroup => $defaultOption) {
+            if (! isset($currentOptions[$defaultOptionGroup]) || ! is_array($currentOptions[$defaultOptionGroup])) {
+                $currentOptions[$defaultOptionGroup] = [];
+            }
 
-        foreach (SettingHelper::googleSEOOptions() as $optionName => $defaultValue) {
-            $options[$optionName] = array_key_exists($optionName, $currentOptions)
-                ? $currentOptions[$optionName]
-                : ['value' => $defaultValue];
-        }
+            foreach ($defaultOption as $optionInput => $defaultValue) {
+                if (! array_key_exists($optionInput, $currentOptions[$defaultOptionGroup])) {
+                    $currentOptions[$defaultOptionGroup][$optionInput] = $defaultValue;
+                }
 
-        foreach ($currentOptions as $optionName => $option) {
-            if (! array_key_exists($optionName, $options)) {
-                $options[$optionName] = $option;
+                if (array_key_exists($optionInput, $validatedData)) {
+                    $currentOptions[$defaultOptionGroup][$optionInput] = $validatedData[$optionInput];
+                }
             }
         }
 
-        foreach ($options as $optionName => $option) {
-            if (! is_array($option) || ! array_key_exists('value', $option)) {
-                $options[$optionName] = ['value' => $option];
+        return $currentOptions;
+    }
+
+    private static function compareAndUpdateFlatOptions(array $defaultOptions,array $currentOptions, array $validatedData): array
+    {
+        foreach ($defaultOptions as $defaultOptionInput => $defaultValue) {
+            if (! array_key_exists($defaultOptionInput , $currentOptions)) {
+                $currentOptions[$defaultOptionInput ] = $defaultValue;
+            }
+
+            if (array_key_exists($defaultOptionInput , $validatedData)) {
+                $currentOptions[$defaultOptionInput ] = $validatedData[$defaultOptionInput];
             }
         }
 
-        foreach ($options as $optionName => &$option) {
-            $requestKey = str_replace('-', '_', $optionName);
-
-            if (array_key_exists($requestKey, $validatedData)) {
-                $option['value'] = $validatedData[$requestKey];
-            }
-        }
-
-        unset($option);
-
-        return $options;
+        return $currentOptions;
     }
 }

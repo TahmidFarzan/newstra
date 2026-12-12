@@ -1,9 +1,10 @@
 
 export const settings = Object.freeze({
     THEME_SETTING: 'Theme Setting',
+    GOOGLE_SEO_SETTING: 'Google SEO Setting',
 })
 
-export const themeNames = Object.freeze({
+export const themeGroup = Object.freeze({
     HEADER_MENU: 'header-menu',
     GOOGLE_AD: 'google-ad',
     TOPBAR_FOOTER_MENU: 'topbar-footer-menu',
@@ -11,90 +12,90 @@ export const themeNames = Object.freeze({
     SITE_EXTRA_FEATURE: 'site-extra-feature',
 })
 
-export const themeNameLabels = Object.freeze({
-    [themeNames.HEADER_MENU]: 'Header Menu',
-    [themeNames.GOOGLE_AD]: 'Google Ad',
-    [themeNames.TOPBAR_FOOTER_MENU]: 'Topbar & Footer Menu',
-    [themeNames.SOCIAL_LINK]: 'Social Links',
-    [themeNames.SITE_EXTRA_FEATURE]: 'Site Extra Feature',
+export const themeGroupLabel = Object.freeze({
+    [themeGroup.HEADER_MENU]: 'Header Menu',
+    [themeGroup.GOOGLE_AD]: 'Google Ad',
+    [themeGroup.TOPBAR_FOOTER_MENU]: 'Topbar & Footer Menu',
+    [themeGroup.SOCIAL_LINK]: 'Social Links',
+    [themeGroup.SITE_EXTRA_FEATURE]: 'Site Extra Feature',
 })
 
-export const themeOptions = Object.freeze({
-    SHOW_FOOTER_MENU: 'show-footer-menu',
-    SHOW_TOPBAR_MENU: 'show-topbar-menu',
+export const themeOptionInputs = Object.freeze({
+    SHOW_FOOTER_MENU: 'show_footer_menu',
+    SHOW_TOPBAR_MENU: 'show_topbar_menu',
 
-    FB_SOCIAL_LINK: 'fb-social-link',
-    YOUTUBE_SOCIAL_LINK: 'youtube-social-link',
-    GOOGLE_NEWS_SOCIAL_LINK: 'google-news-social-link',
-    INSTAGRAM_SOCIAL_LINK: 'instagram-social-link',
-    X_SOCIAL_LINK: 'x-social-link',
-    LINKEDIN_SOCIAL_LINK: 'linkedin-social-link',
-    TIKTOK_SOCIAL_LINK: 'tiktok-social-link',
-    WHATSAPP_SOCIAL_LINK: 'whatsapp-social-link',
-    TELEGRAM_SOCIAL_LINK: 'telegram-social-link',
-    PINTEREST_SOCIAL_LINK: 'pinterest-social-link',
-    THREADS_SOCIAL_LINK: 'threads-social-link',
-    REDDIT_SOCIAL_LINK: 'reddit-social-link',
-    SNAPCHAT_SOCIAL_LINK: 'snapchat-social-link',
-    DISCORD_SOCIAL_LINK: 'discord-social-link',
-    MESSENGER_SOCIAL_LINK: 'messenger-social-link',
-    GITHUB_SOCIAL_LINK: 'github-social-link',
+    FB_SOCIAL_LINK: 'fb_social_link',
+    YOUTUBE_SOCIAL_LINK: 'youtube_social_link',
+    GOOGLE_NEWS_SOCIAL_LINK: 'google_news_social_link',
+    INSTAGRAM_SOCIAL_LINK: 'instagram_social_link',
+    X_SOCIAL_LINK: 'x_social_link',
+    LINKEDIN_SOCIAL_LINK: 'linkedin_social_link',
+    TIKTOK_SOCIAL_LINK: 'tiktok_social_link',
+    WHATSAPP_SOCIAL_LINK: 'whatsapp_social_link',
+    TELEGRAM_SOCIAL_LINK: 'telegram_social_link',
+    PINTEREST_SOCIAL_LINK: 'pinterest_social_link',
+    THREADS_SOCIAL_LINK: 'threads_social_link',
+    REDDIT_SOCIAL_LINK: 'reddit_social_link',
+    SNAPCHAT_SOCIAL_LINK: 'snapchat_social_link',
+    DISCORD_SOCIAL_LINK: 'discord_social_link',
+    MESSENGER_SOCIAL_LINK: 'messenger_social_link',
+    GITHUB_SOCIAL_LINK: 'github_social_link',
 
-    SHOW_LOGO_ON_HEADER_MENU: 'show-logo-on-header-menu',
-    SHOW_NAME_ON_HEADER_MENU: 'show-name-on-header-menu',
+    SHOW_LOGO_ON_HEADER_MENU: 'show_logo_on_header_menu',
+    SHOW_NAME_ON_HEADER_MENU: 'show_name_on_header_menu',
 
-    GOOGLE_AD_ENABLE: 'google-ad-enable',
+    GOOGLE_AD_ENABLE: 'google_ad_enable',
 
-    SHOW_BREAKING_NEWS: 'show-breaking-news',
-    SHOW_TRENDS: 'show-trends',
-    SHOW_SURVEYS: 'show-surveys',
-    SHOW_QUIZZES: 'show-quizzes',
+    SHOW_BREAKING_NEWS: 'show_breaking_news',
+    SHOW_TRENDS: 'show_trends',
+    SHOW_SURVEYS: 'show_surveys',
+    SHOW_QUIZZES: 'show_quizzes',
 })
 
-export const themeOptionLabels = Object.freeze({
-    [themeOptions.SHOW_FOOTER_MENU]: 'Show footer menu',
-    [themeOptions.SHOW_TOPBAR_MENU]: 'Show topbar menu',
+export const themeOptionInputLabels = Object.freeze({
+    [themeOptionInputs.SHOW_FOOTER_MENU]: 'Show footer menu',
+    [themeOptionInputs.SHOW_TOPBAR_MENU]: 'Show topbar menu',
 
-    [themeOptions.FB_SOCIAL_LINK]: 'Facebook',
-    [themeOptions.YOUTUBE_SOCIAL_LINK]: 'YouTube',
-    [themeOptions.GOOGLE_NEWS_SOCIAL_LINK]: 'Google News',
-    [themeOptions.INSTAGRAM_SOCIAL_LINK]: 'Instagram',
-    [themeOptions.X_SOCIAL_LINK]: 'X',
-    [themeOptions.LINKEDIN_SOCIAL_LINK]: 'LinkedIn',
-    [themeOptions.TIKTOK_SOCIAL_LINK]: 'TikTok',
-    [themeOptions.WHATSAPP_SOCIAL_LINK]: 'WhatsApp',
-    [themeOptions.TELEGRAM_SOCIAL_LINK]: 'Telegram',
-    [themeOptions.PINTEREST_SOCIAL_LINK]: 'Pinterest',
-    [themeOptions.THREADS_SOCIAL_LINK]: 'Threads',
-    [themeOptions.REDDIT_SOCIAL_LINK]: 'Reddit',
-    [themeOptions.SNAPCHAT_SOCIAL_LINK]: 'Snapchat',
-    [themeOptions.DISCORD_SOCIAL_LINK]: 'Discord',
-    [themeOptions.MESSENGER_SOCIAL_LINK]: 'Messenger',
-    [themeOptions.GITHUB_SOCIAL_LINK]: 'GitHub',
+    [themeOptionInputs.FB_SOCIAL_LINK]: 'Facebook',
+    [themeOptionInputs.YOUTUBE_SOCIAL_LINK]: 'YouTube',
+    [themeOptionInputs.GOOGLE_NEWS_SOCIAL_LINK]: 'Google News',
+    [themeOptionInputs.INSTAGRAM_SOCIAL_LINK]: 'Instagram',
+    [themeOptionInputs.X_SOCIAL_LINK]: 'X',
+    [themeOptionInputs.LINKEDIN_SOCIAL_LINK]: 'LinkedIn',
+    [themeOptionInputs.TIKTOK_SOCIAL_LINK]: 'TikTok',
+    [themeOptionInputs.WHATSAPP_SOCIAL_LINK]: 'WhatsApp',
+    [themeOptionInputs.TELEGRAM_SOCIAL_LINK]: 'Telegram',
+    [themeOptionInputs.PINTEREST_SOCIAL_LINK]: 'Pinterest',
+    [themeOptionInputs.THREADS_SOCIAL_LINK]: 'Threads',
+    [themeOptionInputs.REDDIT_SOCIAL_LINK]: 'Reddit',
+    [themeOptionInputs.SNAPCHAT_SOCIAL_LINK]: 'Snapchat',
+    [themeOptionInputs.DISCORD_SOCIAL_LINK]: 'Discord',
+    [themeOptionInputs.MESSENGER_SOCIAL_LINK]: 'Messenger',
+    [themeOptionInputs.GITHUB_SOCIAL_LINK]: 'GitHub',
 
-    [themeOptions.SHOW_LOGO_ON_HEADER_MENU]: 'Show logo on header menu',
-    [themeOptions.SHOW_NAME_ON_HEADER_MENU]: 'Show name on header menu',
+    [themeOptionInputs.SHOW_LOGO_ON_HEADER_MENU]: 'Show logo on header menu',
+    [themeOptionInputs.SHOW_NAME_ON_HEADER_MENU]: 'Show name on header menu',
 
-    [themeOptions.GOOGLE_AD_ENABLE]: 'Google ad enable',
+    [themeOptionInputs.GOOGLE_AD_ENABLE]: 'Google ad enable',
 
-    [themeOptions.SHOW_BREAKING_NEWS]: 'Show breaking news',
-    [themeOptions.SHOW_TRENDS]: 'Show trends',
-    [themeOptions.SHOW_SURVEYS]: 'Show surveys',
-    [themeOptions.SHOW_QUIZZES]: 'Show quizzes',
+    [themeOptionInputs.SHOW_BREAKING_NEWS]: 'Show breaking news',
+    [themeOptionInputs.SHOW_TRENDS]: 'Show trends',
+    [themeOptionInputs.SHOW_SURVEYS]: 'Show surveys',
+    [themeOptionInputs.SHOW_QUIZZES]: 'Show quizzes',
 })
 
-export const googleSEOOptions = Object.freeze({
-    GOOGLE_SEARCH_CONSOLE_HEADER: 'google-search-console-header',
-    GOOGLE_ANALYTIC_HEADER: 'google-analytic-header',
-    GOOGLE_TAG_MANAGER_HEADER: 'google-tag-manager-header',
-    GOOGLE_TAG_MANAGER_BODY: 'google-tag-manager-body',
+export const googleSeoOptionInputs = Object.freeze({
+    GOOGLE_SEARCH_CONSOLE_HEADER: 'google_search_console_header',
+    GOOGLE_ANALYTIC_HEADER: 'google_analytic_header',
+    GOOGLE_TAG_MANAGER_HEADER: 'google_tag_manager_header',
+    GOOGLE_TAG_MANAGER_BODY: 'google_tag_manager_body',
 })
 
-export const googleSEOOptionLabels = Object.freeze({
-    [googleSEOOptions.GOOGLE_SEARCH_CONSOLE_HEADER]: 'Google Search Console Header',
-    [googleSEOOptions.GOOGLE_ANALYTIC_HEADER]: 'Google Analytics Header',
-    [googleSEOOptions.GOOGLE_TAG_MANAGER_HEADER]: 'Google Tag Manager Header',
-    [googleSEOOptions.GOOGLE_TAG_MANAGER_BODY]: 'Google Tag Manager Body',
+export const googleSeoOptionInputLabels = Object.freeze({
+    [googleSeoOptionInputs.GOOGLE_SEARCH_CONSOLE_HEADER]: 'Google Search Console Header',
+    [googleSeoOptionInputs.GOOGLE_ANALYTIC_HEADER]: 'Google Analytics Header',
+    [googleSeoOptionInputs.GOOGLE_TAG_MANAGER_HEADER]: 'Google Tag Manager Header',
+    [googleSeoOptionInputs.GOOGLE_TAG_MANAGER_BODY]: 'Google Tag Manager Body',
 })
 
 export const formatThemeValue = (value) => {
@@ -137,28 +138,28 @@ export function useTheme() {
             .replace(/\b\w/g, (character) => character.toUpperCase())
     }
 
-    const getThemeNameLabel = (name) => {
-        return themeNameLabels[name] || formatLabel(name)
+    const getThemeGroupLabel = (name) => {
+        return themeGroupLabel[name] || formatLabel(name)
     }
 
-    const getThemeOptionLabel = (option) => {
-        return themeOptionLabels[option] || formatLabel(option)
+    const getThemeOptionInputLabel = (option) => {
+        return themeOptionInputLabels[option] || formatLabel(option)
     }
 
-    const getGoogleSEOOptionLabel = (option) => {
-        return googleSEOOptionLabels[option] || formatLabel(option)
+    const getGoogleSeoOptionInputLabel = (option) => {
+        return googleSeoOptionInputLabels[option] || formatLabel(option)
     }
 
     return {
-        themeOptions,
-        themeNames,
-        themeNameLabels,
-        themeOptionLabels,
-        googleSEOOptions,
-        googleSEOOptionLabels,
-        getThemeNameLabel,
-        getThemeOptionLabel,
-        getGoogleSEOOptionLabel,
+        themeOptionInputs,
+        themeGroup,
+        themeGroupLabel,
+        themeOptionInputLabels,
+        googleSeoOptionInputs,
+        googleSeoOptionInputLabels,
+        getThemeGroupLabel,
+        getThemeOptionInputLabel,
+        getGoogleSeoOptionInputLabel,
         isEmpty,
         hasValue,
         isTruthyValue,

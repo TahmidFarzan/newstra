@@ -50,8 +50,8 @@ library.add(
 const page = usePage()
 
 const {
-    themeNames,
-    themeOptions,
+    themeGroup,
+    themeOptionInputs,
     isTruthyValue,
 } = useTheme()
 
@@ -59,7 +59,7 @@ const headerNavbar = ref(null)
 const footerRef = ref(null)
 const isHeaderSticky = ref(false)
 
-const themeSettingGroups = ref([])
+const themeSettingGroups = ref({})
 
 const defaultLanguage = ref({})
 const currentLanguage = ref({})
@@ -108,9 +108,9 @@ const loadThemeSetting = async () => {
         }
     )
 
-    themeSettingGroups.value = Array.isArray(response?.options)
+    themeSettingGroups.value = response?.options && typeof response.options === 'object' && !Array.isArray(response.options)
         ? response.options
-        : []
+        : {}
 }
 
 const loadDefaultLanguage = async () => {
@@ -164,17 +164,15 @@ const loadLanguageByFirstPathSegment = async () => {
 }
 
 const getTheme = (field) => {
-    return themeSettingGroups.value.find(
-        (group) => loweriseText(group?.name) === loweriseText(field)
-    ) ?? null
+    return themeSettingGroups.value?.[field] ?? null
 }
 
 const getThemeOption = (theme, option) => {
-    return theme?.options?.[option] ?? null
+    return theme?.[option] ?? null
 }
 
 const getThemeOptionValue = (theme, option) => {
-    return getThemeOption(theme, option)?.value ?? null
+    return getThemeOption(theme, option) ?? null
 }
 
 const componentRefreshKey = (componentName) => {
@@ -186,78 +184,78 @@ const componentRefreshKey = (componentName) => {
 }
 
 const headerMenuTheme = computed(() => {
-    return getTheme(themeNames.HEADER_MENU)
+    return getTheme(themeGroup.HEADER_MENU)
 })
 
 const googleAdTheme = computed(() => {
-    return getTheme(themeNames.GOOGLE_AD)
+    return getTheme(themeGroup.GOOGLE_AD)
 })
 
 const siteExtraFeaturesTheme = computed(() => {
-    return getTheme(themeNames.SITE_EXTRA_FEATURE)
+    return getTheme(themeGroup.SITE_EXTRA_FEATURE)
 })
 
 const topbarFooterMenuTheme = computed(() => {
-    return getTheme(themeNames.TOPBAR_FOOTER_MENU)
+    return getTheme(themeGroup.TOPBAR_FOOTER_MENU)
 })
 
 const socialLinksTheme = computed(() => {
-    return getTheme(themeNames.SOCIAL_LINK)
+    return getTheme(themeGroup.SOCIAL_LINK)
 })
 
 const facebookTheme = computed(() => {
     return getThemeOption(
         socialLinksTheme.value,
-        themeOptions.FB_SOCIAL_LINK
+        themeOptionInputs.FB_SOCIAL_LINK
     )
 })
 
 const youtubeTheme = computed(() => {
     return getThemeOption(
         socialLinksTheme.value,
-        themeOptions.YOUTUBE_SOCIAL_LINK
+        themeOptionInputs.YOUTUBE_SOCIAL_LINK
     )
 })
 
 const googleNewsTheme = computed(() => {
     return getThemeOption(
         socialLinksTheme.value,
-        themeOptions.GOOGLE_NEWS_SOCIAL_LINK
+        themeOptionInputs.GOOGLE_NEWS_SOCIAL_LINK
     )
 })
 
 const showTopbarMenu = computed(() => {
     return getThemeOption(
         topbarFooterMenuTheme.value,
-        themeOptions.SHOW_TOPBAR_MENU
+        themeOptionInputs.SHOW_TOPBAR_MENU
     )
 })
 
 const showFooterMenu = computed(() => {
     return getThemeOption(
         topbarFooterMenuTheme.value,
-        themeOptions.SHOW_FOOTER_MENU
+        themeOptionInputs.SHOW_FOOTER_MENU
     )
 })
 
 const showNameOnHeaderMenu = computed(() => {
     return getThemeOption(
         headerMenuTheme.value,
-        themeOptions.SHOW_NAME_ON_HEADER_MENU
+        themeOptionInputs.SHOW_NAME_ON_HEADER_MENU
     )
 })
 
 const showLogoOnHeaderMenu = computed(() => {
     return getThemeOption(
         headerMenuTheme.value,
-        themeOptions.SHOW_LOGO_ON_HEADER_MENU
+        themeOptionInputs.SHOW_LOGO_ON_HEADER_MENU
     )
 })
 
 const showBreakingNews = computed(() => {
     return getThemeOption(
         siteExtraFeaturesTheme.value,
-        themeOptions.SHOW_BREAKING_NEWS
+        themeOptionInputs.SHOW_BREAKING_NEWS
     )
 })
 
@@ -265,7 +263,7 @@ const googleAdEnable = computed(() => {
     return isTruthyValue(
         getThemeOptionValue(
             googleAdTheme.value,
-            themeOptions.GOOGLE_AD_ENABLE
+            themeOptionInputs.GOOGLE_AD_ENABLE
         )
     )
 })
@@ -275,7 +273,7 @@ const showTrends = computed(() => {
     return isTruthyValue(
         getThemeOptionValue(
             siteExtraFeaturesTheme.value,
-            themeOptions.SHOW_TRENDS
+            themeOptionInputs.SHOW_TRENDS
         )
     )
 })
@@ -284,7 +282,7 @@ const showSurveys = computed(() => {
     return isTruthyValue(
         getThemeOptionValue(
             siteExtraFeaturesTheme.value,
-            themeOptions.SHOW_SURVEYS
+            themeOptionInputs.SHOW_SURVEYS
         )
     )
 })
@@ -293,7 +291,7 @@ const showQuizzes = computed(() => {
     return isTruthyValue(
         getThemeOptionValue(
             siteExtraFeaturesTheme.value,
-            themeOptions.SHOW_QUIZZES
+            themeOptionInputs.SHOW_QUIZZES
         )
     )
 })
@@ -363,17 +361,17 @@ watch(
         <div class="public-topbar text-white">
             <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-2 max-[450px]:gap-2">
                 <div class="flex space-x-3 max-[450px]:flex-shrink-0 max-[450px]:space-x-2">
-                    <a v-if="facebookTheme?.value" :href="facebookTheme.value" target="_blank" rel="noopener noreferrer"
+                    <a v-if="facebookTheme" :href="facebookTheme" target="_blank" rel="noopener noreferrer"
                         aria-label="Facebook" class="topbar-icon">
                         <FontAwesomeIcon :icon="['fab', 'facebook']" />
                     </a>
 
-                    <a v-if="youtubeTheme?.value" :href="youtubeTheme.value" target="_blank" rel="noopener noreferrer"
+                    <a v-if="youtubeTheme" :href="youtubeTheme" target="_blank" rel="noopener noreferrer"
                         aria-label="Youtube" class="topbar-icon">
                         <FontAwesomeIcon :icon="['fab', 'youtube']" />
                     </a>
 
-                    <a v-if="googleNewsTheme?.value" :href="googleNewsTheme.value" target="_blank"
+                    <a v-if="googleNewsTheme" :href="googleNewsTheme" target="_blank"
                         rel="noopener noreferrer" aria-label="Google News" class="topbar-icon">
                         <FontAwesomeIcon :icon="['fab', 'google']" />
                     </a>
@@ -381,7 +379,7 @@ watch(
 
                 <div
                     class="relative flex items-center space-x-3 max-[450px]:flex-1 max-[450px]:min-w-0 max-[450px]:justify-end max-[450px]:gap-2 max-[450px]:space-x-0">
-                    <div v-if="isTruthyValue(showTopbarMenu?.value)" class="max-[450px]:flex-1 max-[450px]:min-w-0">
+                    <div v-if="isTruthyValue(showTopbarMenu)" class="max-[450px]:flex-1 max-[450px]:min-w-0">
                         <TopbarMenu :key="componentRefreshKey('topbar-menu')" :currentLanguage="currentLanguage"
                             class="hidden min-[300px]:inline" />
                     </div>
@@ -412,10 +410,10 @@ watch(
             <div class="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4">
                 <a :href="homeUrl"
                     class="brand-link flex h-10 flex-shrink-0 items-center pr-4 font-semibold leading-none text-white">
-                    <img v-if="isTruthyValue(showLogoOnHeaderMenu?.value) && appLogo" :src="appLogo" :alt="appName"
+                    <img v-if="isTruthyValue(showLogoOnHeaderMenu) && appLogo" :src="appLogo" :alt="appName"
                         class="h-10 max-w-40 object-contain" />
 
-                    <b v-if="isTruthyValue(showNameOnHeaderMenu?.value)" class="hidden sm:inline">
+                    <b v-if="isTruthyValue(showNameOnHeaderMenu)" class="hidden sm:inline">
                         {{ t('common.app.name') }}
                     </b>
                 </a>
@@ -441,7 +439,7 @@ watch(
             <slot />
         </main>
 
-        <BreakingNews v-if="isTruthyValue(showBreakingNews?.value)" :title="t('common.messages.breakingNews')"
+        <BreakingNews v-if="isTruthyValue(showBreakingNews)" :title="t('common.messages.breakingNews')"
             :currentLanguage="currentLanguage" :footer-element="footerRef"
             :key="componentRefreshKey('breaking-news')" />
 
@@ -453,7 +451,7 @@ watch(
                     {{ t('common.app.name') }}
                 </span>
 
-                <FooterMenu v-if="isTruthyValue(showFooterMenu?.value)" :currentLanguage="currentLanguage"
+                <FooterMenu v-if="isTruthyValue(showFooterMenu)" :currentLanguage="currentLanguage"
                     :key="componentRefreshKey('footer-menu')" />
 
                 <span class="w-full flex-shrink-0 text-center md:w-auto md:text-right">
