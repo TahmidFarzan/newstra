@@ -1,7 +1,7 @@
 <?php
 namespace App\Observers;
 
-use app\Helpers\ArtisanCommandHelper;
+use App\Helpers\ArtisanCommandHelper;
 use App\Models\Setting;
 use App\Services\Cache\SettingCacheService;
 use App\Jobs\DeleteSettingRelationsJob;
@@ -16,7 +16,7 @@ class SettingObserver
 
     public function deleted(Setting $setting): void
     {
-       $this->cacheRefresh();
+        $this->cacheRefresh();
     }
 
     public function deleting(Setting $setting): void
@@ -26,9 +26,9 @@ class SettingObserver
 
     private function cacheRefresh():void
     {
-      ArtisanCommandHelper::configClear();
-      ArtisanCommandHelper::configCache();
+        ArtisanCommandHelper::configClear();
+        ArtisanCommandHelper::configCache();
 
-      SettingCacheService::clearCached();
+        SettingCacheService::clearCached();
     }
 }
