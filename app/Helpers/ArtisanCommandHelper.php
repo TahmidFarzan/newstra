@@ -6,12 +6,12 @@ use Symfony\Component\Process\Process;
 
 class ArtisanCommandHelper
 {
-    public static function configClearCMD()
+    public static function configClear()
     {
         Artisan::call('config:clear');
     }
 
-    public static function configClearCache()
+    public static function configCache()
     {
         Artisan::call('config:cache');
     }
