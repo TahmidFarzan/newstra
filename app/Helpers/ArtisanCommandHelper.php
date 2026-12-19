@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 namespace App\Helpers;
 
 use Illuminate\Support\Facades\Artisan;
@@ -7,6 +7,11 @@ use Symfony\Component\Process\Process;
 class ArtisanCommandHelper
 {
     public static function configClear()
+    {
+        Artisan::call('config:clear');
+    }
+
+    public static function configClearCache()
     {
         Artisan::call('config:clear');
     }

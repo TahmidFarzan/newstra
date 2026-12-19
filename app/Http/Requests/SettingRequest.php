@@ -16,104 +16,126 @@ class SettingRequest extends FormRequest
 
     public function rules(): array
     {
-        $settingName = $this->routeIs('back-office.settings.google-seo.save')
-            ? SettingHelper::NAME_GOOGLE_SEO_SETTING
-            : SettingHelper::NAME_THEME_SETTING;
+        $setting = $this->resolveSetting();
+        $validationRequest = [];
 
-        if ($this->route('slug')) {
-            $setting = Setting::where('slug', $this->route('slug'))->first();
+        if ($setting && $setting->name === SettingHelper::NAME_THEME_SETTING) {
+            $validationRequest = [
+                SettingHelper::THEME_OPTION_KEY_HEADER_MENU => ['nullable', 'array'],
+                SettingHelper::THEME_OPTION_KEY_HEADER_MENU . '.' . SettingHelper::THEME_OPTION_VALUE_SHOW_LOGO_ON_HEADER_MENU => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
+                SettingHelper::THEME_OPTION_KEY_HEADER_MENU . '.' . SettingHelper::THEME_OPTION_VALUE_SHOW_NAME_ON_HEADER_MENU => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
 
-            if ($setting) {
-                $settingName = $setting->name;
-            }
-        }
+                SettingHelper::THEME_OPTION_KEY_TOPBAR_FOOTER_MENU => ['nullable', 'array'],
+                SettingHelper::THEME_OPTION_KEY_TOPBAR_FOOTER_MENU . '.' . SettingHelper::THEME_OPTION_VALUE_OPTION_SHOW_TOPBAR_MENU => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
+                SettingHelper::THEME_OPTION_KEY_TOPBAR_FOOTER_MENU . '.' . SettingHelper::THEME_OPTION_VALUE_OPTION_SHOW_FOOTER_MENU => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
 
-        if ($settingName === SettingHelper::NAME_GOOGLE_SEO_SETTING) {
-            return [
-                'google_search_console_header' => ['nullable', 'string'],
-                'google_analytic_header'       => ['nullable', 'string'],
-                'google_tag_manager_header'    => ['nullable', 'string'],
-                'google_tag_manager_body'      => ['nullable', 'string'],
+                SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK => ['nullable', 'array'],
+                SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_FB_SOCIAL_LINK => ['nullable', 'url', 'max:255'],
+                SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_YOUTUBE_SOCIAL_LINK => ['nullable', 'url', 'max:255'],
+                SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_GOOGLE_NEWS_SOCIAL_LINK => ['nullable', 'url', 'max:255'],
+                SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_INSTAGRAM_SOCIAL_LINK => ['nullable', 'url', 'max:255'],
+                SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_X_SOCIAL_LINK => ['nullable', 'url', 'max:255'],
+                SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_LINKEDIN_SOCIAL_LINK => ['nullable', 'url', 'max:255'],
+                SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_TIKTOK_SOCIAL_LINK => ['nullable', 'url', 'max:255'],
+                SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_WHATSAPP_SOCIAL_LINK => ['nullable', 'url', 'max:255'],
+                SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_TELEGRAM_SOCIAL_LINK => ['nullable', 'url', 'max:255'],
+                SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_PINTEREST_SOCIAL_LINK => ['nullable', 'url', 'max:255'],
+                SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_THREADS_SOCIAL_LINK => ['nullable', 'url', 'max:255'],
+                SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_REDDIT_SOCIAL_LINK => ['nullable', 'url', 'max:255'],
+                SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_SNAPCHAT_SOCIAL_LINK => ['nullable', 'url', 'max:255'],
+                SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_DISCORD_SOCIAL_LINK => ['nullable', 'url', 'max:255'],
+                SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_MESSENGER_SOCIAL_LINK => ['nullable', 'url', 'max:255'],
+                SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_GITHUB_SOCIAL_LINK => ['nullable', 'url', 'max:255'],
             ];
         }
 
-        return [
-            'show_logo_on_header_menu' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
-            'show_name_on_header_menu' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
+        if ($setting && $setting->name === SettingHelper::NAME_GOOGLE_SEO_SETTING) {
+            $validationRequest = [
+                SettingHelper::GOOGLE_SEO_OPTION_VALUE_GOOGLE_SEARCH_CONSOLE_HEADER => ['nullable', 'string'],
+                SettingHelper::GOOGLE_SEO_OPTION_VALUE_GOOGLE_ANALYTIC_HEADER => ['nullable', 'string'],
+                SettingHelper::GOOGLE_SEO_OPTION_VALUE_GOOGLE_TAG_MANAGER_HEADER => ['nullable', 'string'],
+                SettingHelper::GOOGLE_SEO_OPTION_VALUE_GOOGLE_TAG_MANAGER_BODY => ['nullable', 'string'],
+            ];
+        }
 
-            'show_topbar_menu' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
-            'show_footer_menu' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
+        if ($setting && $setting->name === SettingHelper::NAME_GOOGLE_AD_SETTING) {
+            $validationRequest = [
+                SettingHelper::GOOGLE_AD_OPTION_VALUE_GOOGLE_AD_ENABLE => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
+            ];
+        }
 
-            'fb_social_link'          => ['nullable', 'url', 'max:255'],
-            'youtube_social_link'     => ['nullable', 'url', 'max:255'],
-            'google_news_social_link' => ['nullable', 'url', 'max:255'],
-            'instagram_social_link'   => ['nullable', 'url', 'max:255'],
-            'x_social_link'           => ['nullable', 'url', 'max:255'],
-            'linkedin_social_link'    => ['nullable', 'url', 'max:255'],
-            'tiktok_social_link'      => ['nullable', 'url', 'max:255'],
-            'whatsapp_social_link'    => ['nullable', 'url', 'max:255'],
-            'telegram_social_link'    => ['nullable', 'url', 'max:255'],
-            'pinterest_social_link'   => ['nullable', 'url', 'max:255'],
-            'threads_social_link'     => ['nullable', 'url', 'max:255'],
-            'reddit_social_link'      => ['nullable', 'url', 'max:255'],
-            'snapchat_social_link'    => ['nullable', 'url', 'max:255'],
-            'discord_social_link'     => ['nullable', 'url', 'max:255'],
-            'messenger_social_link'   => ['nullable', 'url', 'max:255'],
-            'github_social_link'      => ['nullable', 'url', 'max:255'],
+        if ($setting && $setting->name === SettingHelper::NAME_NEWS_SETTING) {
+            $validationRequest = [
+                SettingHelper::NEWS_OPTION_VALUE_SHOW_BREAKING_NEWS => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
+                SettingHelper::NEWS_OPTION_VALUE_SHOW_TRENDS => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
+                SettingHelper::NEWS_OPTION_VALUE_SHOW_SURVEYS => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
+                SettingHelper::NEWS_OPTION_VALUE_SHOW_QUIZZES => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
+            ];
+        }
 
-            'google_ad_enable' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
-
-            'show_trends' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
-            'show_surveys' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
-            'show_quizzes' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
-            'show_breaking_news' => ['nullable', Rule::in([true, false, 1, 0, '1', '0'])],
-        ];
+        return $validationRequest;
     }
 
     public function messages(): array
     {
         $labels = [
-            'show_logo_on_header_menu' => 'Show logo on header menu',
-            'show_name_on_header_menu' => 'Show name on header menu',
-            'show_topbar_menu'         => 'Show topbar menu',
-            'show_footer_menu'         => 'Show footer menu',
-            'show_trends'              => 'Show trends',
-            'show_surveys'             => 'Show surveys',
-            'show_quizzes'             => 'Show quizzes',
-            'show_breaking_news'       => 'Show breaking news',
-            'google_ad_enable'         => 'Google ad enable',
+            SettingHelper::THEME_OPTION_KEY_HEADER_MENU . '.' . SettingHelper::THEME_OPTION_VALUE_SHOW_LOGO_ON_HEADER_MENU => 'Show logo on header menu',
+            SettingHelper::THEME_OPTION_KEY_HEADER_MENU . '.' . SettingHelper::THEME_OPTION_VALUE_SHOW_NAME_ON_HEADER_MENU => 'Show name on header menu',
+            SettingHelper::THEME_OPTION_KEY_TOPBAR_FOOTER_MENU . '.' . SettingHelper::THEME_OPTION_VALUE_OPTION_SHOW_TOPBAR_MENU => 'Show topbar menu',
+            SettingHelper::THEME_OPTION_KEY_TOPBAR_FOOTER_MENU . '.' . SettingHelper::THEME_OPTION_VALUE_OPTION_SHOW_FOOTER_MENU => 'Show footer menu',
 
-            'fb_social_link'          => 'Facebook link',
-            'youtube_social_link'     => 'YouTube link',
-            'google_news_social_link' => 'Google News link',
-            'instagram_social_link'   => 'Instagram link',
-            'x_social_link'         => 'X (Twitter) link',
-            'linkedin_social_link'  => 'LinkedIn link',
-            'tiktok_social_link'    => 'TikTok link',
-            'whatsapp_social_link'  => 'WhatsApp link',
-            'telegram_social_link'  => 'Telegram link',
-            'pinterest_social_link' => 'Pinterest link',
-            'threads_social_link'   => 'Threads link',
-            'reddit_social_link'    => 'Reddit link',
-            'snapchat_social_link'  => 'Snapchat link',
-            'discord_social_link'   => 'Discord link',
-            'messenger_social_link' => 'Messenger link',
-            'github_social_link'    => 'GitHub link',
+            SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_FB_SOCIAL_LINK => 'Facebook link',
+            SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_YOUTUBE_SOCIAL_LINK => 'YouTube link',
+            SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_GOOGLE_NEWS_SOCIAL_LINK => 'Google News link',
+            SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_INSTAGRAM_SOCIAL_LINK => 'Instagram link',
+            SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_X_SOCIAL_LINK => 'X (Twitter) link',
+            SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_LINKEDIN_SOCIAL_LINK => 'LinkedIn link',
+            SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_TIKTOK_SOCIAL_LINK => 'TikTok link',
+            SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_WHATSAPP_SOCIAL_LINK => 'WhatsApp link',
+            SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_TELEGRAM_SOCIAL_LINK => 'Telegram link',
+            SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_PINTEREST_SOCIAL_LINK => 'Pinterest link',
+            SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_THREADS_SOCIAL_LINK => 'Threads link',
+            SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_REDDIT_SOCIAL_LINK => 'Reddit link',
+            SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_SNAPCHAT_SOCIAL_LINK => 'Snapchat link',
+            SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_DISCORD_SOCIAL_LINK => 'Discord link',
+            SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_MESSENGER_SOCIAL_LINK => 'Messenger link',
+            SettingHelper::THEME_OPTION_KEY_SOCIAL_LINK . '.' . SettingHelper::THEME_OPTION_VALUE_GITHUB_SOCIAL_LINK => 'GitHub link',
 
-            'google_search_console_header' => 'Google Search Console header',
-            'google_analytic_header'       => 'Google Analytics header',
-            'google_tag_manager_header'    => 'Google Tag Manager header',
-            'google_tag_manager_body'      => 'Google Tag Manager body',
+            SettingHelper::NEWS_OPTION_VALUE_SHOW_BREAKING_NEWS => 'Show breaking news',
+            SettingHelper::NEWS_OPTION_VALUE_SHOW_TRENDS => 'Show trends',
+            SettingHelper::NEWS_OPTION_VALUE_SHOW_SURVEYS => 'Show surveys',
+            SettingHelper::NEWS_OPTION_VALUE_SHOW_QUIZZES => 'Show quizzes',
+
+            SettingHelper::GOOGLE_SEO_OPTION_VALUE_GOOGLE_SEARCH_CONSOLE_HEADER => 'Google Search Console header',
+            SettingHelper::GOOGLE_SEO_OPTION_VALUE_GOOGLE_ANALYTIC_HEADER => 'Google Analytics header',
+            SettingHelper::GOOGLE_SEO_OPTION_VALUE_GOOGLE_TAG_MANAGER_HEADER => 'Google Tag Manager header',
+            SettingHelper::GOOGLE_SEO_OPTION_VALUE_GOOGLE_TAG_MANAGER_BODY => 'Google Tag Manager body',
+
+            SettingHelper::GOOGLE_AD_OPTION_VALUE_GOOGLE_AD_ENABLE => 'Google ad enable',
         ];
 
         $messages = [];
 
         foreach ($labels as $field => $label) {
-            $messages["{$field}.url"]  = "{$label} must be a valid URL.";
-            $messages["{$field}.max"]  = "{$label} may not be greater than 255 characters.";
-            $messages["{$field}.in"]   = "{$label} must be either true or false.";
+            $messages["{$field}.url"] = "{$label} must be a valid URL.";
+            $messages["{$field}.max"] = "{$label} may not be greater than :max characters.";
+            $messages["{$field}.in"] = "{$label} must be either true or false.";
         }
 
         return $messages;
+    }
+
+    private function resolveSetting(): ?Setting
+    {
+        $routeName = (string) $this->route()?->getName();
+
+        return match (true) {
+            str_contains($routeName, 'settings.theme.') => Setting::where('name', SettingHelper::NAME_THEME_SETTING)->first(),
+            str_contains($routeName, 'settings.google-seo.') => Setting::where('name', SettingHelper::NAME_GOOGLE_SEO_SETTING)->first(),
+            str_contains($routeName, 'settings.google-ad.') => Setting::where('name', SettingHelper::NAME_GOOGLE_AD_SETTING)->first(),
+            str_contains($routeName, 'settings.news.') => Setting::where('name', SettingHelper::NAME_NEWS_SETTING)->first(),
+            (bool) $this->route('slug') => Setting::where('slug', $this->route('slug'))->first(),
+            default => Setting::where('name', SettingHelper::NAME_THEME_SETTING)->first(),
+        };
     }
 }

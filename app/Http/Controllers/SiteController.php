@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Services\SiteService;
@@ -128,17 +129,22 @@ class SiteController extends Controller
         );
     }
 
-    public function settings(): JsonResponse
-    {
-        return response()->json(
-            $this->siteService->settings()
-        );
-    }
-
     public function themeSetting(): JsonResponse
     {
         $themeSetting = $this->siteService->themeSetting();
         return response()->json($themeSetting);
+    }
+
+    public function googleAdSetting(): JsonResponse
+    {
+        $googleAdSetting = $this->siteService->googleAdSetting();
+        return response()->json($googleAdSetting);
+    }
+
+    public function newsSetting(): JsonResponse
+    {
+        $newsSetting = $this->siteService->newsSetting();
+        return response()->json($newsSetting);
     }
 
     public function languages(Request $request): JsonResponse
@@ -150,8 +156,8 @@ class SiteController extends Controller
 
     public function getGoogleAd(Request $request): JsonResponse
     {
-        $GoogleAds = $this->siteService->getGoogleAd($request);
+        $googleAds = $this->siteService->getGoogleAd($request);
 
-        return response()->json($GoogleAds);
+        return response()->json($googleAds);
     }
 }

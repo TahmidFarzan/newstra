@@ -30,6 +30,7 @@ export const apiCacheTTL = Object.freeze({
 
     // Layout
     GOOGLE_AD: 1800,
+    NEWS_SETTING: 1800,
 
     // Page
     HOME_PAGE: 30,
@@ -74,6 +75,7 @@ export const apiCacheKey = Object.freeze({
     API_LAYOUT_DEFAULT_LANGUAGE: "api:layout:default-language",
 
     API_SITE_GOOGLE_AD: "api:site-google-ad",
+    API_SITE_NEWS: "api:site-news",
 
     CURSOR_PAGINATION: "cursor-pagination",
 

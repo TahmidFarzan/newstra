@@ -10,6 +10,7 @@ import { library as FontAwesomeLibrary } from '@fortawesome/fontawesome-svg-core
 import {
     faAtom,
     faBroom,
+    faBullhorn,
     faCalendarDays,
     faCheck,
     faClock,
@@ -17,6 +18,7 @@ import {
     faFileCode,
     faGlobe,
     faMagnifyingGlass,
+    faNewspaper,
     faPenToSquare,
     faPlay,
     faRotateRight,
@@ -36,6 +38,7 @@ import { useTheme } from '@/composables/useSetting'
 FontAwesomeLibrary.add(
     faAtom,
     faBroom,
+    faBullhorn,
     faCalendarDays,
     faCheck,
     faClock,
@@ -43,6 +46,7 @@ FontAwesomeLibrary.add(
     faFileCode,
     faGlobe,
     faMagnifyingGlass,
+    faNewspaper,
     faPenToSquare,
     faPlay,
     faRotateRight,
@@ -56,7 +60,7 @@ FontAwesomeLibrary.add(
 
 defineOptions({ layout: Layout })
 
-const { themeSetting, googleSEOSetting } = defineProps({
+const { themeSetting, googleSEOSetting, googleADSetting, newsSetting } = defineProps({
     themeSetting: {
         type: Object,
         default: null,
@@ -65,14 +69,25 @@ const { themeSetting, googleSEOSetting } = defineProps({
         type: Object,
         default: null,
     },
+    googleADSetting: {
+        type: Object,
+        default: null,
+    },
+    newsSetting: {
+        type: Object,
+        default: null,
+    },
 })
 
 const {
-    themeGroup,
     getThemeGroupLabel,
     getThemeOptionInputLabel,
-    getGoogleSeoOptionInputLabel,
+    getGoogleSEOOptionInputLabel,
+    getGoogleADOptionInputLabel,
+    getNewsSettingOptionInputLabel,
     isTruthyValue,
+    normalizeFlatOptions,
+    normalizeGroupOptions,
 } = useTheme()
 
 const appUrl = String(import.meta.env.VITE_APP_URL || '').replace(/\/$/, '')
@@ -123,6 +138,16 @@ const tabs = computed(() => [
         key: 'google_seo',
         label: 'Google SEO',
         icon: faMagnifyingGlass,
+    },
+    {
+        key: 'google_ad',
+        label: 'Google Ad',
+        icon: faBullhorn,
+    },
+    {
+        key: 'news',
+        label: 'News Setting',
+        icon: faNewspaper,
     },
 ])
 
@@ -212,50 +237,62 @@ const googleSEOAction = computed(() => ({
     icon: faPenToSquare,
 }))
 
+const googleADAction = computed(() => ({
+    key: 'google_ad_edit',
+    title: 'Edit Google Ad Setting',
+    url: route('back-office.settings.google-ad.edit'),
+    icon: faPenToSquare,
+}))
+
+const newsSettingAction = computed(() => ({
+    key: 'news_setting_edit',
+    title: 'Edit News Setting',
+    url: route('back-office.settings.news.edit'),
+    icon: faPenToSquare,
+}))
+
 const themeSections = computed(() => {
-    const options = themeSetting?.options
-
-    if (!options || typeof options !== 'object' || Array.isArray(options)) {
-        return []
-    }
-
-    const themeGroupNames = Object.values(themeGroup)
-
-    return Object.entries(options)
-        .filter(([name]) => themeGroupNames.includes(name))
-        .map(([name, groupOptions]) => ({
-            key: name,
-            title: getThemeGroupLabel(name),
-            options: Object.entries(groupOptions || {}).map(([key, value]) => ({
-                key,
-                label: getThemeOptionInputLabel(key),
-                value,
-            })),
-        }))
+    return Object.entries(normalizeGroupOptions(themeSetting?.options)).map(([name, groupOptions]) => ({
+        key: name,
+        title: getThemeGroupLabel(name),
+        options: Object.entries(groupOptions).map(([key, value]) => ({
+            key,
+            label: getThemeOptionInputLabel(key),
+            value,
+        })),
+    }))
 })
 
-const googleSEOSections = computed(() => {
-    const options = googleSEOSetting?.options
+const buildFlatSections = (setting, title, getOptionLabel) => {
+    const entries = Object.entries(normalizeFlatOptions(setting?.options))
 
-    if (!options || typeof options !== 'object' || Array.isArray(options)) {
-        return []
-    }
-
-    if (Object.keys(options).length === 0) {
+    if (!entries.length) {
         return []
     }
 
     return [
         {
-            key: 'google-seo',
-            title: 'Google SEO',
-            options: Object.entries(options).map(([key, value]) => ({
+            key: title.toLowerCase().replace(/\s+/g, '-'),
+            title,
+            options: entries.map(([key, value]) => ({
                 key,
-                label: getGoogleSeoOptionInputLabel(key),
+                label: getOptionLabel(key),
                 value,
             })),
         },
     ]
+}
+
+const googleSEOSections = computed(() => {
+    return buildFlatSections(googleSEOSetting, 'Google SEO', getGoogleSEOOptionInputLabel)
+})
+
+const googleADSections = computed(() => {
+    return buildFlatSections(googleADSetting, 'Google Ad', getGoogleADOptionInputLabel)
+})
+
+const newsSettingSections = computed(() => {
+    return buildFlatSections(newsSetting, 'News Setting', getNewsSettingOptionInputLabel)
 })
 
 const isBooleanValue = (value) => {
@@ -937,6 +974,138 @@ onMounted(async () => {
                         <p class="text-sm font-medium text-gray-700">No Google SEO settings available.</p>
                         <p class="mt-1 text-sm text-gray-500">
                             Add Google SEO options to display them here.
+                        </p>
+                    </div>
+                </div>
+
+                <div v-else-if="activeTabKey === 'google_ad'" class="space-y-6">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h3 class="text-base font-semibold text-gray-950">Google Ad Setting</h3>
+                            <p class="mt-1 text-sm text-gray-500">
+                                View Google Ad options used by the public site.
+                            </p>
+                        </div>
+
+                        <a :href="googleADAction.url"
+                            class="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 sm:self-auto">
+                            <FontAwesomeIcon :icon="googleADAction.icon" class="text-xs" />
+                            <span>Edit</span>
+                        </a>
+                    </div>
+
+                    <div v-if="googleADSections.length" class="grid grid-cols-1 gap-5 md:grid-cols-2">
+                        <section v-for="section in googleADSections" :key="section.key"
+                            class="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white">
+                            <div class="border-b border-gray-100 bg-gray-50 px-4 py-3">
+                                <h4 class="text-sm font-semibold text-gray-900">
+                                    {{ section.title }}
+                                </h4>
+                            </div>
+
+                            <div class="divide-y divide-gray-100">
+                                <div v-for="option in section.options" :key="option.key"
+                                    class="flex min-w-0 flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
+                                    <p class="min-w-0 text-sm text-gray-600">
+                                        {{ option.label }}
+                                    </p>
+
+                                    <div class="min-w-0 text-sm font-medium sm:max-w-[55%] sm:text-right">
+                                        <span v-if="isBooleanValue(option.value)"
+                                            class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold"
+                                            :class="isTruthyValue(option.value)
+                                                ? 'bg-green-50 text-green-700'
+                                                : 'bg-gray-100 text-gray-600'">
+                                            {{ displayThemeValue(option) }}
+                                        </span>
+
+                                        <a v-else-if="isUrlValue(option)" :href="option.value" target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="break-all text-red-600 underline decoration-red-200 underline-offset-2 hover:text-red-700">
+                                            {{ option.value }}
+                                        </a>
+
+                                        <span v-else class="whitespace-pre-wrap break-words" :class="option.value === null || option.value === undefined || option.value === ''
+                                            ? 'font-normal italic text-gray-400'
+                                            : 'text-gray-900'">
+                                            {{ displayThemeValue(option) }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div v-else class="rounded-xl border border-dashed border-gray-300 px-4 py-10 text-center">
+                        <p class="text-sm font-medium text-gray-700">No Google Ad settings available.</p>
+                        <p class="mt-1 text-sm text-gray-500">
+                            Add Google Ad options to display them here.
+                        </p>
+                    </div>
+                </div>
+
+                <div v-else-if="activeTabKey === 'news'" class="space-y-6">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h3 class="text-base font-semibold text-gray-950">News Setting</h3>
+                            <p class="mt-1 text-sm text-gray-500">
+                                View news feature options used by the public site.
+                            </p>
+                        </div>
+
+                        <a :href="newsSettingAction.url"
+                            class="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 sm:self-auto">
+                            <FontAwesomeIcon :icon="newsSettingAction.icon" class="text-xs" />
+                            <span>Edit</span>
+                        </a>
+                    </div>
+
+                    <div v-if="newsSettingSections.length" class="grid grid-cols-1 gap-5 md:grid-cols-2">
+                        <section v-for="section in newsSettingSections" :key="section.key"
+                            class="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white">
+                            <div class="border-b border-gray-100 bg-gray-50 px-4 py-3">
+                                <h4 class="text-sm font-semibold text-gray-900">
+                                    {{ section.title }}
+                                </h4>
+                            </div>
+
+                            <div class="divide-y divide-gray-100">
+                                <div v-for="option in section.options" :key="option.key"
+                                    class="flex min-w-0 flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
+                                    <p class="min-w-0 text-sm text-gray-600">
+                                        {{ option.label }}
+                                    </p>
+
+                                    <div class="min-w-0 text-sm font-medium sm:max-w-[55%] sm:text-right">
+                                        <span v-if="isBooleanValue(option.value)"
+                                            class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold"
+                                            :class="isTruthyValue(option.value)
+                                                ? 'bg-green-50 text-green-700'
+                                                : 'bg-gray-100 text-gray-600'">
+                                            {{ displayThemeValue(option) }}
+                                        </span>
+
+                                        <a v-else-if="isUrlValue(option)" :href="option.value" target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="break-all text-red-600 underline decoration-red-200 underline-offset-2 hover:text-red-700">
+                                            {{ option.value }}
+                                        </a>
+
+                                        <span v-else class="whitespace-pre-wrap break-words" :class="option.value === null || option.value === undefined || option.value === ''
+                                            ? 'font-normal italic text-gray-400'
+                                            : 'text-gray-900'">
+                                            {{ displayThemeValue(option) }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div v-else class="rounded-xl border border-dashed border-gray-300 px-4 py-10 text-center">
+                        <p class="text-sm font-medium text-gray-700">No News Setting options available.</p>
+                        <p class="mt-1 text-sm text-gray-500">
+                            Add News Setting options to display them here.
                         </p>
                     </div>
                 </div>

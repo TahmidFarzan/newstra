@@ -2,19 +2,19 @@
 
 namespace App\Services\BackOffice;
 
+use App\Helpers\ArtisanCommandHelper;
+use App\Helpers\SettingHelper;
 use App\Http\Requests\SettingRequest;
 use App\Models\Setting;
-use App\Helpers\SettingHelper;
-use App\Helpers\ArtisanCommandHelper;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Exception;
 
 class SettingService
 {
-        public function new(): Setting
+    public function new(): Setting
     {
         return new Setting();
     }
@@ -22,9 +22,8 @@ class SettingService
     public function find(string $slug): Setting
     {
         return Setting::with([
-            'activityLogs' => fn($query) => $query->latest()->limit(10),
+            'activityLogs' => fn ($query) => $query->latest()->limit(10),
             'activityLogs.causer',
-
             'latestActivityLog',
             'latestActivityLog.causer',
         ])->where('slug', $slug)->firstOrFail();
@@ -33,14 +32,12 @@ class SettingService
     public function findByName(string $name): Setting
     {
         return Setting::with([
-            'activityLogs' => fn($query) => $query->latest()->limit(10),
+            'activityLogs' => fn ($query) => $query->latest()->limit(10),
             'activityLogs.causer',
-
             'latestActivityLog',
             'latestActivityLog.causer',
         ])->where('name', $name)->firstOrFail();
     }
-
 
     public function findTheme(): Setting
     {
@@ -50,6 +47,43 @@ class SettingService
     public function findGoogleSEO(): Setting
     {
         return $this->findByName(SettingHelper::NAME_GOOGLE_SEO_SETTING);
+    }
+
+    public function findGoogleAD(): Setting
+    {
+        return $this->findByName(SettingHelper::NAME_GOOGLE_AD_SETTING);
+    }
+
+    public function findNews(): Setting
+    {
+        $setting = Setting::with([
+            'activityLogs' => fn ($query) => $query->latest()->limit(10),
+            'activityLogs.causer',
+            'latestActivityLog',
+            'latestActivityLog.causer',
+        ])->where('name', SettingHelper::NAME_NEWS_SETTING)->first();
+
+        if ($setting) {
+            return $setting;
+        }
+
+        $defaults = SettingHelper::newsOptions();
+        $theme = Setting::where('name', SettingHelper::NAME_THEME_SETTING)->first();
+        $themeOptions = is_array($theme?->options) ? $theme->options : [];
+        $legacyGroup = is_array($themeOptions[SettingHelper::THEME_OPTION_KEY_SITE_EXTRA_FEATURE] ?? null)
+            ? $themeOptions[SettingHelper::THEME_OPTION_KEY_SITE_EXTRA_FEATURE]
+            : [];
+
+        foreach ($defaults as $key => $defaultValue) {
+            if (array_key_exists($key, $legacyGroup)) {
+                $defaults[$key] = $legacyGroup[$key];
+            }
+        }
+
+        return Setting::create([
+            'name' => SettingHelper::NAME_NEWS_SETTING,
+            'options' => $defaults,
+        ]);
     }
 
     public function queueStart(): array
@@ -321,7 +355,11 @@ class SettingService
     public function saveThemeSetting(SettingRequest $request, Setting $themeSetting): array
     {
         try {
-            $themeSetting->options = $this->compareAndUpdateGroupOptions(SettingHelper::themeOptions(), $themeSetting->options ?? [], $request->validated());
+            $themeSetting->options = $this->compareAndUpdateGroupOptions(
+                SettingHelper::themeOptions(),
+                $themeSetting->options ?? [],
+                $request->validated()
+            );
             $themeSetting->save();
 
             return [
@@ -343,7 +381,11 @@ class SettingService
     public function saveGoogleSEOSetting(SettingRequest $request, Setting $googleSEOSetting): array
     {
         try {
-            $googleSEOSetting->options = $this->compareAndUpdateFlatOptions(SettingHelper::googleSEOOptions(), $googleSEOSetting->options ?? [], $request->validated());
+            $googleSEOSetting->options = $this->compareAndUpdateFlatOptions(
+                SettingHelper::googleSEOOptions(),
+                $googleSEOSetting->options ?? [],
+                $request->validated()
+            );
             $googleSEOSetting->save();
 
             return [
@@ -362,39 +404,119 @@ class SettingService
         }
     }
 
-    private static function compareAndUpdateGroupOptions(array $defaultOptions, array $currentOptions, array $validatedData): array
+    public function saveGoogleADSetting(SettingRequest $request, Setting $googleADSetting): array
     {
-        foreach ($defaultOptions as $defaultOptionGroup => $defaultOption) {
-            if (! isset($currentOptions[$defaultOptionGroup]) || ! is_array($currentOptions[$defaultOptionGroup])) {
-                $currentOptions[$defaultOptionGroup] = [];
-            }
+        try {
+            $googleADSetting->options = $this->compareAndUpdateFlatOptions(
+                SettingHelper::googleADOptions(),
+                $googleADSetting->options ?? [],
+                $request->validated()
+            );
+            $googleADSetting->save();
 
-            foreach ($defaultOption as $optionInput => $defaultValue) {
-                if (! array_key_exists($optionInput, $currentOptions[$defaultOptionGroup])) {
-                    $currentOptions[$defaultOptionGroup][$optionInput] = $defaultValue;
-                }
+            return [
+                'status' => 'success',
+                'message' => __('status-messages.google_ad.update.success'),
+            ];
+        } catch (Exception $exception) {
+            Log::error('Failed to save google ad setting.', [
+                'exception' => $exception->getMessage(),
+            ]);
 
-                if (array_key_exists($optionInput, $validatedData)) {
-                    $currentOptions[$defaultOptionGroup][$optionInput] = $validatedData[$optionInput];
-                }
-            }
+            return [
+                'status' => 'error',
+                'message' => __('status-messages.google_ad.update.failed'),
+            ];
         }
-
-        return $currentOptions;
     }
 
-    private static function compareAndUpdateFlatOptions(array $defaultOptions,array $currentOptions, array $validatedData): array
+    public function saveNewsSetting(SettingRequest $request, Setting $newsSetting): array
     {
-        foreach ($defaultOptions as $defaultOptionInput => $defaultValue) {
-            if (! array_key_exists($defaultOptionInput , $currentOptions)) {
-                $currentOptions[$defaultOptionInput ] = $defaultValue;
+        try {
+            $newsSetting->options = $this->compareAndUpdateFlatOptions(
+                SettingHelper::newsOptions(),
+                $newsSetting->options ?? [],
+                $request->validated()
+            );
+            $newsSetting->save();
+
+            return [
+                'status' => 'success',
+                'message' => __('status-messages.news_setting.update.success'),
+            ];
+        } catch (Exception $exception) {
+            Log::error('Failed to save news setting.', [
+                'exception' => $exception->getMessage(),
+            ]);
+
+            return [
+                'status' => 'error',
+                'message' => __('status-messages.news_setting.update.failed'),
+            ];
+        }
+    }
+
+    private static function compareAndUpdateFlatOptions(array $defaultOptions, array $currentOptions, array $validatedData): array
+    {
+        $options = [];
+
+        foreach ($defaultOptions as $optionName => $defaultValue) {
+            $value = array_key_exists($optionName, $currentOptions)
+                ? $currentOptions[$optionName]
+                : $defaultValue;
+
+            if (array_key_exists($optionName, $validatedData)) {
+                $value = $validatedData[$optionName];
             }
 
-            if (array_key_exists($defaultOptionInput , $validatedData)) {
-                $currentOptions[$defaultOptionInput ] = $validatedData[$defaultOptionInput];
+            $options[$optionName] = $value;
+        }
+
+        return $options;
+    }
+
+    private static function compareAndUpdateGroupOptions(array $defaultOptions, array $currentOptions, array $validatedData): array
+    {
+        $current = [];
+
+        foreach ($currentOptions as $groupName => $groupOptions) {
+            if (
+                ! is_string($groupName)
+                || ! array_key_exists($groupName, $defaultOptions)
+                || ! is_array($groupOptions)
+            ) {
+                continue;
+            }
+
+            foreach ($groupOptions as $optionName => $optionValue) {
+                if (array_key_exists($optionName, $defaultOptions[$groupName])) {
+                    $current[$groupName][$optionName] = $optionValue;
+                }
             }
         }
 
-        return $currentOptions;
+        $options = [];
+
+        foreach ($defaultOptions as $groupName => $defaultGroupOptions) {
+            $currentGroupOptions = $current[$groupName] ?? [];
+            $validatedGroupOptions = is_array($validatedData[$groupName] ?? null) ? $validatedData[$groupName] : [];
+            $groupOptions = [];
+
+            foreach ($defaultGroupOptions as $optionName => $defaultValue) {
+                $value = array_key_exists($optionName, $currentGroupOptions)
+                    ? $currentGroupOptions[$optionName]
+                    : $defaultValue;
+
+                if (array_key_exists($optionName, $validatedGroupOptions)) {
+                    $value = $validatedGroupOptions[$optionName];
+                }
+
+                $groupOptions[$optionName] = $value;
+            }
+
+            $options[$groupName] = $groupOptions;
+        }
+
+        return $options;
     }
 }

@@ -1,23 +1,22 @@
-
 export const settings = Object.freeze({
     THEME_SETTING: 'Theme Setting',
     GOOGLE_SEO_SETTING: 'Google SEO Setting',
+    GOOGLE_AD_SETTING: 'Google Ad Setting',
+    NEWS_SETTING: 'News Setting',
 })
 
-export const themeGroup = Object.freeze({
+export const themeGroups = Object.freeze({
     HEADER_MENU: 'header-menu',
-    GOOGLE_AD: 'google-ad',
     TOPBAR_FOOTER_MENU: 'topbar-footer-menu',
     SOCIAL_LINK: 'social-link',
     SITE_EXTRA_FEATURE: 'site-extra-feature',
 })
 
-export const themeGroupLabel = Object.freeze({
-    [themeGroup.HEADER_MENU]: 'Header Menu',
-    [themeGroup.GOOGLE_AD]: 'Google Ad',
-    [themeGroup.TOPBAR_FOOTER_MENU]: 'Topbar & Footer Menu',
-    [themeGroup.SOCIAL_LINK]: 'Social Links',
-    [themeGroup.SITE_EXTRA_FEATURE]: 'Site Extra Feature',
+export const themeGroupLabels = Object.freeze({
+    [themeGroups.HEADER_MENU]: 'Header Menu',
+    [themeGroups.TOPBAR_FOOTER_MENU]: 'Topbar & Footer Menu',
+    [themeGroups.SOCIAL_LINK]: 'Social Links',
+    [themeGroups.SITE_EXTRA_FEATURE]: 'News Setting',
 })
 
 export const themeOptionInputs = Object.freeze({
@@ -43,8 +42,6 @@ export const themeOptionInputs = Object.freeze({
 
     SHOW_LOGO_ON_HEADER_MENU: 'show_logo_on_header_menu',
     SHOW_NAME_ON_HEADER_MENU: 'show_name_on_header_menu',
-
-    GOOGLE_AD_ENABLE: 'google_ad_enable',
 
     SHOW_BREAKING_NEWS: 'show_breaking_news',
     SHOW_TRENDS: 'show_trends',
@@ -76,27 +73,144 @@ export const themeOptionInputLabels = Object.freeze({
     [themeOptionInputs.SHOW_LOGO_ON_HEADER_MENU]: 'Show logo on header menu',
     [themeOptionInputs.SHOW_NAME_ON_HEADER_MENU]: 'Show name on header menu',
 
-    [themeOptionInputs.GOOGLE_AD_ENABLE]: 'Google ad enable',
-
     [themeOptionInputs.SHOW_BREAKING_NEWS]: 'Show breaking news',
     [themeOptionInputs.SHOW_TRENDS]: 'Show trends',
     [themeOptionInputs.SHOW_SURVEYS]: 'Show surveys',
     [themeOptionInputs.SHOW_QUIZZES]: 'Show quizzes',
 })
 
-export const googleSeoOptionInputs = Object.freeze({
+export const googleSEOOptionInputs = Object.freeze({
     GOOGLE_SEARCH_CONSOLE_HEADER: 'google_search_console_header',
     GOOGLE_ANALYTIC_HEADER: 'google_analytic_header',
     GOOGLE_TAG_MANAGER_HEADER: 'google_tag_manager_header',
     GOOGLE_TAG_MANAGER_BODY: 'google_tag_manager_body',
 })
 
-export const googleSeoOptionInputLabels = Object.freeze({
-    [googleSeoOptionInputs.GOOGLE_SEARCH_CONSOLE_HEADER]: 'Google Search Console Header',
-    [googleSeoOptionInputs.GOOGLE_ANALYTIC_HEADER]: 'Google Analytics Header',
-    [googleSeoOptionInputs.GOOGLE_TAG_MANAGER_HEADER]: 'Google Tag Manager Header',
-    [googleSeoOptionInputs.GOOGLE_TAG_MANAGER_BODY]: 'Google Tag Manager Body',
+export const googleSEOOptionInputLabels = Object.freeze({
+    [googleSEOOptionInputs.GOOGLE_SEARCH_CONSOLE_HEADER]: 'Google Search Console Header',
+    [googleSEOOptionInputs.GOOGLE_ANALYTIC_HEADER]: 'Google Analytics Header',
+    [googleSEOOptionInputs.GOOGLE_TAG_MANAGER_HEADER]: 'Google Tag Manager Header',
+    [googleSEOOptionInputs.GOOGLE_TAG_MANAGER_BODY]: 'Google Tag Manager Body',
 })
+
+export const googleADOptionInputs = Object.freeze({
+    GOOGLE_AD_ENABLE: 'google_ad_enable',
+})
+
+export const googleADOptionInputLabels = Object.freeze({
+    [googleADOptionInputs.GOOGLE_AD_ENABLE]: 'Google ad enable',
+})
+
+export const newsSettingOptionInputs = Object.freeze({
+    SHOW_BREAKING_NEWS: themeOptionInputs.SHOW_BREAKING_NEWS,
+    SHOW_TRENDS: themeOptionInputs.SHOW_TRENDS,
+    SHOW_SURVEYS: themeOptionInputs.SHOW_SURVEYS,
+    SHOW_QUIZZES: themeOptionInputs.SHOW_QUIZZES,
+})
+
+export const newsSettingOptionInputLabels = Object.freeze({
+    [newsSettingOptionInputs.SHOW_BREAKING_NEWS]: 'Show breaking news',
+    [newsSettingOptionInputs.SHOW_TRENDS]: 'Show trends',
+    [newsSettingOptionInputs.SHOW_SURVEYS]: 'Show surveys',
+    [newsSettingOptionInputs.SHOW_QUIZZES]: 'Show quizzes',
+})
+
+const normalizeOptionValue = (option) => {
+    if (
+        option &&
+        typeof option === 'object' &&
+        !Array.isArray(option) &&
+        Object.keys(option).length === 1 &&
+        'value' in option
+    ) {
+        return option.value
+    }
+
+    return option
+}
+
+const normalizeOptionName = (optionName) => {
+    return String(optionName).replace(/-/g, '_')
+}
+
+const normalizeOptionsMap = (options) => {
+    if (!options || typeof options !== 'object' || Array.isArray(options)) {
+        return {}
+    }
+
+    return Object.fromEntries(
+        Object.entries(options).map(([optionName, option]) => [
+            normalizeOptionName(optionName),
+            normalizeOptionValue(option),
+        ]),
+    )
+}
+
+export const normalizeGroupOptions = (options, optionGroups = {}) => {
+    if (!options || typeof options !== 'object') {
+        return {}
+    }
+
+    const groups = {}
+
+    if (Array.isArray(options)) {
+        options.forEach((group) => {
+            if (
+                !group ||
+                typeof group !== 'object' ||
+                typeof group.name !== 'string'
+            ) {
+                return
+            }
+
+            groups[group.name] = normalizeOptionsMap(group.options)
+        })
+
+        return groups
+    }
+
+    Object.entries(options).forEach(([name, value]) => {
+        const isGroup =
+            value &&
+            typeof value === 'object' &&
+            !Array.isArray(value) &&
+            !('value' in value)
+
+        if (isGroup) {
+            groups[name] = normalizeOptionsMap(value)
+            return
+        }
+
+        const groupName =
+            optionGroups[normalizeOptionName(name)] ?? optionGroups[name] ?? name
+
+        if (!groups[groupName]) {
+            groups[groupName] = {}
+        }
+
+        groups[groupName][normalizeOptionName(name)] = normalizeOptionValue(value)
+    })
+
+    return groups
+}
+
+export const normalizeFlatOptions = (options) => {
+    if (!Array.isArray(options)) {
+        return normalizeOptionsMap(options)
+    }
+
+    return options.reduce((flatOptions, group) => {
+        if (!group || typeof group !== 'object') {
+            return flatOptions
+        }
+
+        Object.entries(group.options ?? {}).forEach(([optionName, optionValue]) => {
+            flatOptions[normalizeOptionName(optionName)] = normalizeOptionValue(optionValue)
+        })
+
+        return flatOptions
+    }, {})
+}
 
 export const formatThemeValue = (value) => {
     if (value === null || value === undefined) {
@@ -110,7 +224,7 @@ export const formatThemeValue = (value) => {
     return JSON.stringify(value, null, 2)
 }
 
-export function useTheme() {
+export function useSetting() {
     const isEmpty = (value) => {
         return value === null ||
             value === undefined ||
@@ -139,30 +253,48 @@ export function useTheme() {
     }
 
     const getThemeGroupLabel = (name) => {
-        return themeGroupLabel[name] || formatLabel(name)
+        return themeGroupLabels[name] || formatLabel(name)
     }
 
     const getThemeOptionInputLabel = (option) => {
         return themeOptionInputLabels[option] || formatLabel(option)
     }
 
-    const getGoogleSeoOptionInputLabel = (option) => {
-        return googleSeoOptionInputLabels[option] || formatLabel(option)
+    const getGoogleSEOOptionInputLabel = (option) => {
+        return googleSEOOptionInputLabels[option] || formatLabel(option)
+    }
+
+    const getGoogleADOptionInputLabel = (option) => {
+        return googleADOptionInputLabels[option] || formatLabel(option)
+    }
+
+    const getNewsSettingOptionInputLabel = (option) => {
+        return newsSettingOptionInputLabels[option] || formatLabel(option)
     }
 
     return {
         themeOptionInputs,
-        themeGroup,
-        themeGroupLabel,
+        themeGroups,
+        themeGroupLabels,
         themeOptionInputLabels,
-        googleSeoOptionInputs,
-        googleSeoOptionInputLabels,
+        googleSEOOptionInputs,
+        googleSEOOptionInputLabels,
+        googleADOptionInputs,
+        googleADOptionInputLabels,
+        newsSettingOptionInputs,
+        newsSettingOptionInputLabels,
         getThemeGroupLabel,
         getThemeOptionInputLabel,
-        getGoogleSeoOptionInputLabel,
+        getGoogleSEOOptionInputLabel,
+        getGoogleADOptionInputLabel,
+        getNewsSettingOptionInputLabel,
+        normalizeGroupOptions,
+        normalizeFlatOptions,
         isEmpty,
         hasValue,
         isTruthyValue,
         formatThemeValue,
     }
 }
+
+export const useTheme = useSetting

@@ -443,8 +443,18 @@ Route::prefix('back-office')->name('back-office.')->middleware(['auth', 'verifie
         });
 
         Route::prefix('google-seo')->name('google-seo.')->group(function () {
-            Route::get('edit', [SettingController::class, 'googleSEOEdit'])->name('edit');
-            Route::post('save', [SettingController::class, 'googleSEOSave'])->name('save');
+            Route::get('edit', [SettingController::class, 'googleSEOSettingEdit'])->name('edit');
+            Route::post('save', [SettingController::class, 'googleSEOSettingSave'])->name('save');
+        });
+
+        Route::prefix('google-ad')->name('google-ad.')->group(function () {
+            Route::get('edit', [SettingController::class, 'googleADSettingEdit'])->name('edit');
+            Route::post('save', [SettingController::class, 'googleADSettingSave'])->name('save');
+        });
+
+        Route::prefix('news')->name('news.')->group(function () {
+            Route::get('edit', [SettingController::class, 'newsSettingEdit'])->name('edit');
+            Route::post('save', [SettingController::class, 'newsSettingSave'])->name('save');
         });
 
         Route::prefix('queue')->name('queue.')->group(function () {
@@ -625,6 +635,8 @@ Route::prefix('site')->name('site.')->group(function () {
 
     Route::prefix('setting')->name('setting.')->group(function () {
         Route::get('theme', [SiteController::class, 'themeSetting'])->name('theme');
+        Route::get('google-ad', [SiteController::class, 'googleAdSetting'])->name('google-ad');
+        Route::get('news', [SiteController::class, 'newsSetting'])->name('news');
     });
 
     Route::get('languages', [SiteController::class, 'languages'])->name('languages');

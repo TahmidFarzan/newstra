@@ -17,10 +17,10 @@ class SettingProvider extends ServiceProvider
         View::composer('app', function ($view) {
             $siteService = app(SiteService::class);
 
-            $settingGoogleSEO = $siteService->themeGoogleSEOSetting();
-            $settingGoogleAd = $siteService->settingThemeGoogleAd();
+            $settingGoogleSEO = $siteService->googleSEOSetting();
+            $settingGoogleAd = $siteService->googleAdSetting();
 
-            $view->with(compact('settingGoogleSEO','settingGoogleAd'));
+            $view->with(compact('settingGoogleSEO', 'settingGoogleAd'));
         });
     }
 }

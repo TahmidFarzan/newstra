@@ -3,14 +3,13 @@
 namespace App\Services\Cache;
 
 use App\Helpers\CacheHelper;
-use App\Helpers\SettingHelper;
 use App\Helpers\CacheServerHelper;
+use App\Helpers\SettingHelper;
 use App\Models\Setting;
-use Illuminate\Support\Collection;
 
 class SettingCacheService
 {
-    private static int $cachedTTL = 300;
+    private static int $ttl = 300;
 
     public static function isConnected(): bool
     {
@@ -22,101 +21,43 @@ class SettingCacheService
         CacheServerHelper::clearCachedByTag(CacheHelper::tags([CacheHelper::MODEL_SETTING]));
     }
 
-    private static function dbSettings(): Collection
+    public static function getThemeSetting(string $scope, ?int $ttl = null): ?Setting
     {
-        return Setting::orderBy('id', 'asc')->get();
+        return self::getSettingByName($scope, SettingHelper::NAME_THEME_SETTING, $ttl);
     }
 
-    private static function dbSettingByName(string $name): Setting
+    public static function getGoogleSEOSetting(string $scope, ?int $ttl = null): ?Setting
     {
-        return Setting::where('name', $name)->firstOrFail();
+        return self::getSettingByName($scope, SettingHelper::NAME_GOOGLE_SEO_SETTING, $ttl);
     }
 
-    private static function dbOptionGroup(string $settingName, string $groupName): array
+    public static function getGoogleAdSetting(string $scope, ?int $ttl = null): ?Setting
     {
-        $setting = static::dbSettingByName($settingName);
-
-        $group = $setting->options[$groupName] ?? null;
-
-        return is_array($group) ? $group : [];
+        return self::getSettingByName($scope, SettingHelper::NAME_GOOGLE_AD_SETTING, $ttl);
     }
 
-    public static function getSettings(string $key, ?int $cachedTTL = null): Collection
+    public static function getNewsSetting(string $scope, ?int $ttl = null): ?Setting
     {
-        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_SETTING, 'all');
-
-        $records = CacheServerHelper::getCachedData(
-            $cacheKey,
-            CacheHelper::tags([CacheHelper::MODEL_SETTING])
-        );
-
-        if (! $records) {
-            $records = static::dbSettings();
-
-            CacheServerHelper::cachedData(
-                $cacheKey,
-                $records,
-                $cachedTTL ?? static::$cachedTTL,
-                CacheHelper::tags([CacheHelper::MODEL_SETTING])
-            );
-        }
-
-        return $records;
+        return self::getSettingByName($scope, SettingHelper::NAME_NEWS_SETTING, $ttl);
     }
 
-    public static function getSettingByName(string $key, string $name, ?int $cachedTTL = null): Setting
+    private static function getSettingByName(string $scope, string $name, ?int $ttl = null): ?Setting
     {
-        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_SETTING, 'by-name', [
+        $key = CacheHelper::key($scope, CacheHelper::MODEL_SETTING, 'record', [
             'name' => $name,
         ]);
 
-        $record = CacheServerHelper::getCachedData(
-            $cacheKey,
-            CacheHelper::tags([CacheHelper::MODEL_SETTING])
-        );
+        $tags = CacheHelper::tags([CacheHelper::MODEL_SETTING]);
+        $cached = CacheServerHelper::getCachedData($key, $tags);
 
-        if (! $record) {
-            $record = static::dbSettingByName($name);
+        if (! $cached) {
+            $cached = Setting::where('name', $name)->orderBy('id', 'desc')->first();
 
-            CacheServerHelper::cachedData(
-                $cacheKey,
-                $record,
-                $cachedTTL ?? static::$cachedTTL,
-                CacheHelper::tags([CacheHelper::MODEL_SETTING])
-            );
+            if ($cached) {
+                CacheServerHelper::cachedData($key, $cached, $ttl ?? self::$ttl, $tags);
+            }
         }
 
-        return $record;
+        return $cached;
     }
-
-    public static function getSettingForThemeGoogleAd(string $key, ?int $cachedTTL = null)
-    {
-        $fullOptionKey = 'setting-by:' . SettingHelper::NAME_THEME_SETTING . ':option-key-by:' . SettingHelper::THEME_OPTION_GROUP_GOOGLE_AD;
-
-        $cacheKey = CacheHelper::key($key, CacheHelper::MODEL_SETTING, 'by-option-key', [
-            'option_key' => $fullOptionKey,
-        ]);
-
-        $data = CacheServerHelper::getCachedData(
-            $cacheKey,
-            CacheHelper::tags([CacheHelper::MODEL_SETTING])
-        );
-
-        if (! $data) {
-            $data = static::dbOptionGroup(
-                SettingHelper::NAME_THEME_SETTING,
-                SettingHelper::THEME_OPTION_GROUP_GOOGLE_AD
-            );
-
-            CacheServerHelper::cachedData(
-                $cacheKey,
-                $data,
-                $cachedTTL ?? static::$cachedTTL,
-                CacheHelper::tags([CacheHelper::MODEL_SETTING])
-            );
-        }
-
-        return $data;
-    }
-
 }

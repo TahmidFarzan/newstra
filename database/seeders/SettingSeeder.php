@@ -29,13 +29,23 @@ class SettingSeeder extends Seeder
         }
 
         Setting::factory()->state([
-            'name'          => SettingHelper::NAME_THEME_SETTING,
-            'options'          => SettingHelper::themeOptions()
+            'name' => SettingHelper::NAME_THEME_SETTING,
+            'options' => SettingHelper::themeOptions(),
         ])->create();
 
         Setting::factory()->state([
-            'name'          => SettingHelper::NAME_GOOGLE_SEO_SETTING,
-            'options'          => SettingHelper::googleSEOOptions()
+            'name' => SettingHelper::NAME_GOOGLE_SEO_SETTING,
+            'options' => SettingHelper::googleSEOOptions(),
+        ])->create();
+
+        Setting::factory()->state([
+            'name' => SettingHelper::NAME_GOOGLE_AD_SETTING,
+            'options' => SettingHelper::googleADOptions(),
+        ])->create();
+
+        Setting::factory()->state([
+            'name' => SettingHelper::NAME_NEWS_SETTING,
+            'options' => SettingHelper::newsOptions(),
         ])->create();
     }
 }

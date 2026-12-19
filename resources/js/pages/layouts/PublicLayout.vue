@@ -50,9 +50,12 @@ library.add(
 const page = usePage()
 
 const {
-    themeGroup,
+    themeGroups,
     themeOptionInputs,
+    googleADOptionInputs,
+    newsSettingOptionInputs,
     isTruthyValue,
+    normalizeFlatOptions,
 } = useTheme()
 
 const headerNavbar = ref(null)
@@ -60,6 +63,8 @@ const footerRef = ref(null)
 const isHeaderSticky = ref(false)
 
 const themeSettingGroups = ref({})
+const googleAdSetting = ref(null)
+const newsSetting = ref(null)
 
 const defaultLanguage = ref({})
 const currentLanguage = ref({})
@@ -111,6 +116,36 @@ const loadThemeSetting = async () => {
     themeSettingGroups.value = response?.options && typeof response.options === 'object' && !Array.isArray(response.options)
         ? response.options
         : {}
+}
+
+const loadGoogleAdSetting = async () => {
+    const apiUrl = route('site.setting.google-ad')
+
+    const response = await fetchFromApi(
+        apiUrl,
+        {},
+        {
+            key: `${apiCacheKey.API_SITE_GOOGLE_AD}:${apiUrl}`,
+            ttl: apiCacheTTL.GOOGLE_AD,
+        }
+    )
+
+    googleAdSetting.value = response?.data ?? response ?? null
+}
+
+const loadNewsSetting = async () => {
+    const apiUrl = route('site.setting.news')
+
+    const response = await fetchFromApi(
+        apiUrl,
+        {},
+        {
+            key: `${apiCacheKey.API_SITE_NEWS}:${apiUrl}`,
+            ttl: apiCacheTTL.NEWS_SETTING,
+        }
+    )
+
+    newsSetting.value = response?.data ?? response ?? null
 }
 
 const loadDefaultLanguage = async () => {
@@ -184,23 +219,19 @@ const componentRefreshKey = (componentName) => {
 }
 
 const headerMenuTheme = computed(() => {
-    return getTheme(themeGroup.HEADER_MENU)
+    return getTheme(themeGroups.HEADER_MENU)
 })
 
-const googleAdTheme = computed(() => {
-    return getTheme(themeGroup.GOOGLE_AD)
-})
-
-const siteExtraFeaturesTheme = computed(() => {
-    return getTheme(themeGroup.SITE_EXTRA_FEATURE)
+const newsSettingOptions = computed(() => {
+    return normalizeFlatOptions(newsSetting.value?.options ?? {})
 })
 
 const topbarFooterMenuTheme = computed(() => {
-    return getTheme(themeGroup.TOPBAR_FOOTER_MENU)
+    return getTheme(themeGroups.TOPBAR_FOOTER_MENU)
 })
 
 const socialLinksTheme = computed(() => {
-    return getTheme(themeGroup.SOCIAL_LINK)
+    return getTheme(themeGroups.SOCIAL_LINK)
 })
 
 const facebookTheme = computed(() => {
@@ -253,47 +284,26 @@ const showLogoOnHeaderMenu = computed(() => {
 })
 
 const showBreakingNews = computed(() => {
-    return getThemeOption(
-        siteExtraFeaturesTheme.value,
-        themeOptionInputs.SHOW_BREAKING_NEWS
-    )
+    return isTruthyValue(newsSettingOptions.value[newsSettingOptionInputs.SHOW_BREAKING_NEWS])
 })
 
 const googleAdEnable = computed(() => {
-    return isTruthyValue(
-        getThemeOptionValue(
-            googleAdTheme.value,
-            themeOptionInputs.GOOGLE_AD_ENABLE
-        )
-    )
+    const options = normalizeFlatOptions(googleAdSetting.value?.options ?? {})
+
+    return isTruthyValue(options[googleADOptionInputs.GOOGLE_AD_ENABLE])
 })
 
 
 const showTrends = computed(() => {
-    return isTruthyValue(
-        getThemeOptionValue(
-            siteExtraFeaturesTheme.value,
-            themeOptionInputs.SHOW_TRENDS
-        )
-    )
+    return isTruthyValue(newsSettingOptions.value[newsSettingOptionInputs.SHOW_TRENDS])
 })
 
 const showSurveys = computed(() => {
-    return isTruthyValue(
-        getThemeOptionValue(
-            siteExtraFeaturesTheme.value,
-            themeOptionInputs.SHOW_SURVEYS
-        )
-    )
+    return isTruthyValue(newsSettingOptions.value[newsSettingOptionInputs.SHOW_SURVEYS])
 })
 
 const showQuizzes = computed(() => {
-    return isTruthyValue(
-        getThemeOptionValue(
-            siteExtraFeaturesTheme.value,
-            themeOptionInputs.SHOW_QUIZZES
-        )
-    )
+    return isTruthyValue(newsSettingOptions.value[newsSettingOptionInputs.SHOW_QUIZZES])
 })
 
 const selectedLanguageCode = computed(() => {
@@ -342,6 +352,8 @@ onMounted(async () => {
     await loadDefaultLanguage()
     await loadLanguageByFirstPathSegment()
     await loadThemeSetting()
+    await loadGoogleAdSetting()
+    await loadNewsSetting()
 })
 
 watch(

@@ -1,22 +1,22 @@
 <?php
+
 namespace App\Observers;
 
 use App\Helpers\ArtisanCommandHelper;
+use App\Jobs\DeleteSettingRelationsJob;
 use App\Models\Setting;
 use App\Services\Cache\SettingCacheService;
-use App\Jobs\DeleteSettingRelationsJob;
 
 class SettingObserver
 {
-
-    public function saved(Setting $setting): void
+    public function created(Setting $setting): void
     {
-        $this->cacheRefresh();
+        SettingCacheService::clearCached();
     }
 
-    public function deleted(Setting $setting): void
+    public function updated(Setting $setting): void
     {
-        $this->cacheRefresh();
+        $this->syncCached();
     }
 
     public function deleting(Setting $setting): void
@@ -24,11 +24,17 @@ class SettingObserver
         DeleteSettingRelationsJob::dispatchSync($setting->id);
     }
 
-    private function cacheRefresh():void
+    public function deleted(Setting $setting): void
     {
-        ArtisanCommandHelper::configClear();
-        ArtisanCommandHelper::configCache();
+        $this->syncCached();
+    }
 
+    public function syncCached(): void
+    {
         SettingCacheService::clearCached();
+
+        ArtisanCommandHelper::configClearCache();
+
+        ArtisanCommandHelper::configCache();
     }
 }

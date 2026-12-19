@@ -2,20 +2,18 @@
 
 namespace App\Services;
 
-use App\Helpers\SettingHelper;
 use App\Helpers\CacheHelper;
 use App\Helpers\CacheServerHelper;
 use App\Helpers\GoogleAdHelper;
 use App\Helpers\MenuHelper;
-use App\Helpers\SystemHelper;
 use App\Models\Language;
 use App\Models\MenuItem;
 use App\Models\Setting;
 use App\Services\Cache\GoogleAdCacheService;
+use App\Services\Cache\LanguageCacheService;
 use App\Services\Cache\MenuCacheService;
 use App\Services\Cache\NewsCacheService;
 use App\Services\Cache\SettingCacheService;
-use App\Services\Cache\LanguageCacheService;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -23,8 +21,6 @@ use Illuminate\Support\Collection;
 class SiteService
 {
     protected int $cachedTTL = 300;
-
-
 
     public function language(string $code): Language
     {
@@ -48,157 +44,145 @@ class SiteService
 
     public function menuHeaderMenuMenuItems(Language $language): array
     {
-        $menu  = MenuCacheService::getMenuByMenuTypeCode(CacheHelper::SCOPE_LAYOUT, $language, MenuHelper::MENU_TYPE_HEADER, $this->cachedTTL);
+        $menu = MenuCacheService::getMenuByMenuTypeCode(CacheHelper::SCOPE_LAYOUT, $language, MenuHelper::MENU_TYPE_HEADER, $this->cachedTTL);
         $query = MenuCacheService::getMenuItems(CacheHelper::SCOPE_LAYOUT, $language, $menu, null, 10, $this->cachedTTL);
 
-        $list = $query->map(fn($row) => [
-            'id'              => $row->id,
-            'name'            => $row->name,
-            'slug'            => $row->slug,
-            'parent'          => $row->parent,
+        $list = $query->map(fn ($row) => [
+            'id' => $row->id,
+            'name' => $row->name,
+            'slug' => $row->slug,
+            'parent' => $row->parent,
             'has_descendants' => $row->has_descendants,
-            'public_url'      => $row->public_url,
+            'public_url' => $row->public_url,
         ]);
 
-        $data = [
-            'items'        => $list,
-            'total'        => $query->total(),
+        return [
+            'items' => $list,
+            'total' => $query->total(),
             'current_page' => $query->currentPage(),
-            'last_page'    => $query->lastPage(),
-            'per_page'     => $query->perPage(),
+            'last_page' => $query->lastPage(),
+            'per_page' => $query->perPage(),
         ];
-
-        return $data;
     }
 
     public function menuOffCanvasMenuMenuItems(Language $language): array
     {
-        $menu  = MenuCacheService::getMenuByMenuTypeCode(CacheHelper::SCOPE_LAYOUT, $language, MenuHelper::MENU_TYPE_OFFCANVAS, $this->cachedTTL);
+        $menu = MenuCacheService::getMenuByMenuTypeCode(CacheHelper::SCOPE_LAYOUT, $language, MenuHelper::MENU_TYPE_OFFCANVAS, $this->cachedTTL);
         $query = MenuCacheService::getMenuItems(CacheHelper::SCOPE_LAYOUT, $language, $menu, null, 20, $this->cachedTTL);
 
-        $list = $query->map(fn($row) => [
-            'id'              => $row->id,
-            'name'            => $row->name,
-            'slug'            => $row->slug,
-            'parent'          => $row->parent,
+        $list = $query->map(fn ($row) => [
+            'id' => $row->id,
+            'name' => $row->name,
+            'slug' => $row->slug,
+            'parent' => $row->parent,
             'has_descendants' => $row->has_descendants,
-            'public_url'      => $row->public_url,
+            'public_url' => $row->public_url,
         ]);
 
-        $data = [
-            'items'        => $list,
-            'total'        => $query->total(),
+        return [
+            'items' => $list,
+            'total' => $query->total(),
             'current_page' => $query->currentPage(),
-            'last_page'    => $query->lastPage(),
-            'per_page'     => $query->perPage(),
+            'last_page' => $query->lastPage(),
+            'per_page' => $query->perPage(),
         ];
-
-        return $data;
     }
 
     public function menuTopbarMenuMenuItems(Language $language): array
     {
-        $menu  = MenuCacheService::getMenuByMenuTypeCode(CacheHelper::SCOPE_LAYOUT, $language, MenuHelper::MENU_TYPE_TOPBAR, $this->cachedTTL);
+        $menu = MenuCacheService::getMenuByMenuTypeCode(CacheHelper::SCOPE_LAYOUT, $language, MenuHelper::MENU_TYPE_TOPBAR, $this->cachedTTL);
         $query = MenuCacheService::getMenuItems(CacheHelper::SCOPE_LAYOUT, $language, $menu, null, 20, $this->cachedTTL);
 
-        $list = $query->map(fn($row) => [
-            'id'              => $row->id,
-            'name'            => $row->name,
-            'slug'            => $row->slug,
-            'parent'          => $row->parent,
+        $list = $query->map(fn ($row) => [
+            'id' => $row->id,
+            'name' => $row->name,
+            'slug' => $row->slug,
+            'parent' => $row->parent,
             'has_descendants' => $row->has_descendants,
-            'public_url'      => $row->public_url,
+            'public_url' => $row->public_url,
         ]);
 
-        $data = [
-            'items'        => $list,
-            'total'        => $query->total(),
+        return [
+            'items' => $list,
+            'total' => $query->total(),
             'current_page' => $query->currentPage(),
-            'last_page'    => $query->lastPage(),
-            'per_page'     => $query->perPage(),
+            'last_page' => $query->lastPage(),
+            'per_page' => $query->perPage(),
         ];
-
-        return $data;
     }
 
     public function menuFooterMenuMenuItems(Language $language): array
     {
-        $menu  = MenuCacheService::getMenuByMenuTypeCode(CacheHelper::SCOPE_LAYOUT, $language, MenuHelper::MENU_TYPE_FOOTER, $this->cachedTTL);
+        $menu = MenuCacheService::getMenuByMenuTypeCode(CacheHelper::SCOPE_LAYOUT, $language, MenuHelper::MENU_TYPE_FOOTER, $this->cachedTTL);
         $query = MenuCacheService::getMenuItems(CacheHelper::SCOPE_LAYOUT, $language, $menu, null, 20, $this->cachedTTL);
 
-        $list = $query->map(fn($row) => [
-            'id'              => $row->id,
-            'name'            => $row->name,
-            'slug'            => $row->slug,
-            'parent'          => $row->parent,
+        $list = $query->map(fn ($row) => [
+            'id' => $row->id,
+            'name' => $row->name,
+            'slug' => $row->slug,
+            'parent' => $row->parent,
             'has_descendants' => $row->has_descendants,
-            'public_url'      => $row->public_url,
+            'public_url' => $row->public_url,
         ]);
 
-        $data = [
-            'items'        => $list,
-            'total'        => $query->total(),
+        return [
+            'items' => $list,
+            'total' => $query->total(),
             'current_page' => $query->currentPage(),
-            'last_page'    => $query->lastPage(),
-            'per_page'     => $query->perPage(),
+            'last_page' => $query->lastPage(),
+            'per_page' => $query->perPage(),
         ];
-
-        return $data;
     }
 
     public function menuItemSubMenuItems(MenuItem $menuItem): array
     {
         $records = MenuCacheService::getMenuItems(CacheHelper::SCOPE_LAYOUT, $menuItem->language, $menuItem->menu, $menuItem, 10, $this->cachedTTL);
 
-        $list = $records->getCollection()->map(fn($row) => [
-            'id'              => $row->id,
-            'name'            => $row->name,
-            'slug'            => $row->slug,
-            'parent'          => $row->parent,
+        $list = $records->getCollection()->map(fn ($row) => [
+            'id' => $row->id,
+            'name' => $row->name,
+            'slug' => $row->slug,
+            'parent' => $row->parent,
             'has_descendants' => $row->has_descendants,
-            'public_url'      => $row->public_url,
+            'public_url' => $row->public_url,
         ]);
 
-        $data = [
-            'items'        => $list,
-            'total'        => $records->total(),
+        return [
+            'items' => $list,
+            'total' => $records->total(),
             'current_page' => $records->currentPage(),
-            'last_page'    => $records->lastPage(),
-            'per_page'     => $records->perPage(),
+            'last_page' => $records->lastPage(),
+            'per_page' => $records->perPage(),
         ];
-
-        return $data;
     }
 
-    public function settings(): Collection
+    public function themeSetting(): ?Setting
     {
-        return SettingCacheService::getSettings(
+        return SettingCacheService::getThemeSetting(
             CacheHelper::SCOPE_LAYOUT,
             CacheServerHelper::sixHoursInSecond
         );
     }
 
-    public function themeSetting(): Setting
+    public function googleSEOSetting(): ?Setting
     {
-        return SettingCacheService::getSettingByName(
+        return SettingCacheService::getGoogleSEOSetting(
             CacheHelper::SCOPE_LAYOUT,
-            SettingHelper::NAME_THEME_SETTING,
             CacheServerHelper::sixHoursInSecond
         );
     }
 
-    public function themeGoogleSEOSetting()
+    public function googleAdSetting(): ?Setting
     {
-        return SettingCacheService::getSettingByName(
+        return SettingCacheService::getGoogleAdSetting(
             CacheHelper::SCOPE_LAYOUT,
-            SettingHelper::NAME_GOOGLE_SEO_SETTING,
             CacheServerHelper::sixHoursInSecond
         );
     }
 
-    public function settingThemeGoogleAd()
+    public function newsSetting(): ?Setting
     {
-        return SettingCacheService::getSettingForThemeGoogleAd(
+        return SettingCacheService::getNewsSetting(
             CacheHelper::SCOPE_LAYOUT,
             CacheServerHelper::sixHoursInSecond
         );
@@ -217,11 +201,11 @@ class SiteService
 
     public function getGoogleAd(Request $request): Collection
     {
-        $page     = $request->input('page', GoogleAdHelper::PAGE_HOME);
-        $type     = $request->input('type', GoogleAdHelper::TYPE_SECTION);
+        $page = $request->input('page', GoogleAdHelper::PAGE_HOME);
+        $type = $request->input('type', GoogleAdHelper::TYPE_SECTION);
         $placement = null;
 
-        if ($request->filled('placement') && !($type == GoogleAdHelper::TYPE_POPUP)) {
+        if ($request->filled('placement') && ! ($type == GoogleAdHelper::TYPE_POPUP)) {
             $placement = $request->input('placement');
         }
 
@@ -238,22 +222,20 @@ class SiteService
     {
         $records = LanguageCacheService::getRecords(CacheHelper::SCOPE_LAYOUT, $request, $this->cachedTTL);
 
-        $list = $records->map(fn($row) => [
-            'id'     => $row->id,
-            'name'   => $row->name,
-            'code'   => $row->code,
+        $list = $records->map(fn ($row) => [
+            'id' => $row->id,
+            'name' => $row->name,
+            'code' => $row->code,
             'locale' => $row->locale,
-            'slug'   => $row->slug,
+            'slug' => $row->slug,
         ]);
 
-        $data = [
-            'items'        => $list,
-            'total'        => $records->total(),
+        return [
+            'items' => $list,
+            'total' => $records->total(),
             'current_page' => $records->currentPage(),
-            'last_page'    => $records->lastPage(),
-            'per_page'     => $records->perPage(),
+            'last_page' => $records->lastPage(),
+            'per_page' => $records->perPage(),
         ];
-
-        return $data;
     }
 }

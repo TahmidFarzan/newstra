@@ -306,6 +306,20 @@ return [
         ],
     ],
 
+    'google_ad'       => [
+        'update' => [
+            'success' => 'Google Ad updated successfully.',
+            'failed'  => 'Failed to update Google Ad.',
+        ],
+    ],
+
+    'news_setting'    => [
+        'update' => [
+            'success' => 'News Setting updated successfully.',
+            'failed'  => 'Failed to update News Setting.',
+        ],
+    ],
+
     'setting'         => [
         'robots_txt'    => [
             'success'                       => 'Robots.txt saved successfully.',

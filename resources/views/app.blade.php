@@ -1,31 +1,35 @@
-@php
+﻿@php
     use App\Helpers\SettingHelper;
 
     $isPublicPage = !request()->is('back-office/*') && !request()->is('auth-user/*');
 
-    $googleAdEnable = data_get($settingGoogleAd, SettingHelper::THEME_OPTION_INPUT_GOOGLE_AD_ENABLE, false);
+    $googleAdEnable = data_get(
+        $settingGoogleAd?->options,
+        SettingHelper::GOOGLE_AD_OPTION_VALUE_GOOGLE_AD_ENABLE,
+        false,
+    );
 
     $googleSearchConsoleHeader = data_get(
-        $settingGoogleSEO->options,
-        SettingHelper::GOOGLE_SEO_OPTION_INPUT_GOOGLE_SEARCH_CONSOLE_HEADER,
+        $settingGoogleSEO?->options,
+        SettingHelper::GOOGLE_SEO_OPTION_VALUE_GOOGLE_SEARCH_CONSOLE_HEADER,
         null,
     );
 
     $googleAnalyticHeader = data_get(
-        $settingGoogleSEO->options,
-        SettingHelper::GOOGLE_SEO_OPTION_INPUT_GOOGLE_ANALYTIC_HEADER,
+        $settingGoogleSEO?->options,
+        SettingHelper::GOOGLE_SEO_OPTION_VALUE_GOOGLE_ANALYTIC_HEADER,
         null,
     );
 
     $googleTagManagerHeader = data_get(
-        $settingGoogleSEO->options,
-        SettingHelper::GOOGLE_SEO_OPTION_INPUT_GOOGLE_TAG_MANAGER_HEADER,
+        $settingGoogleSEO?->options,
+        SettingHelper::GOOGLE_SEO_OPTION_VALUE_GOOGLE_TAG_MANAGER_HEADER,
         null,
     );
 
     $googleTagManagerBody = data_get(
-        $settingGoogleSEO->options,
-        SettingHelper::GOOGLE_SEO_OPTION_INPUT_GOOGLE_TAG_MANAGER_BODY,
+        $settingGoogleSEO?->options,
+        SettingHelper::GOOGLE_SEO_OPTION_VALUE_GOOGLE_TAG_MANAGER_BODY,
         null,
     );
 

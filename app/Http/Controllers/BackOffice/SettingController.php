@@ -1,14 +1,15 @@
 <?php
+
 namespace App\Http\Controllers\BackOffice;
 
-use App\Http\Requests\SettingRequest;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SettingRequest;
 use App\Services\BackOffice\SettingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
-use Illuminate\Support\Facades\Gate;
 
 class SettingController extends Controller
 {
@@ -16,6 +17,7 @@ class SettingController extends Controller
 
     public function __construct(SettingService $settingService)
     {
+        $this->middleware(['is.super.admin']);
         $this->settingService = $settingService;
     }
 
@@ -23,9 +25,14 @@ class SettingController extends Controller
     {
         $themeSetting = $this->settingService->findTheme();
         $googleSEOSetting = $this->settingService->findGoogleSEO();
+        $googleADSetting = $this->settingService->findGoogleAD();
+        $newsSetting = $this->settingService->findNews();
+
         return Inertia::render('back-office/settings/Index', [
             'themeSetting' => $themeSetting,
             'googleSEOSetting' => $googleSEOSetting,
+            'googleADSetting' => $googleADSetting,
+            'newsSetting' => $newsSetting,
         ]);
     }
 
@@ -58,13 +65,35 @@ class SettingController extends Controller
         ]);
     }
 
-    public function googleSEOEdit(): InertiaResponse
+    public function googleSEOSettingEdit(): InertiaResponse
     {
         $setting = $this->settingService->findGoogleSEO();
 
         Gate::authorize('update', $setting);
 
         return Inertia::render('back-office/settings/GoogleSEOEdit', [
+            'setting' => $setting,
+        ]);
+    }
+
+    public function googleADSettingEdit(): InertiaResponse
+    {
+        $setting = $this->settingService->findGoogleAD();
+
+        Gate::authorize('update', $setting);
+
+        return Inertia::render('back-office/settings/GoogleADEdit', [
+            'setting' => $setting,
+        ]);
+    }
+
+    public function newsSettingEdit(): InertiaResponse
+    {
+        $setting = $this->settingService->findNews();
+
+        Gate::authorize('update', $setting);
+
+        return Inertia::render('back-office/settings/NewsSettingEdit', [
             'setting' => $setting,
         ]);
     }
@@ -182,13 +211,35 @@ class SettingController extends Controller
         return to_route('back-office.settings.index')->with('flash_message', $result);
     }
 
-    public function googleSEOSave(SettingRequest $request): RedirectResponse
+    public function googleSEOSettingSave(SettingRequest $request): RedirectResponse
     {
         $setting = $this->settingService->findGoogleSEO();
 
         Gate::authorize('update', $setting);
 
         $result = $this->settingService->saveGoogleSEOSetting($request, $setting);
+
+        return to_route('back-office.settings.index')->with('flash_message', $result);
+    }
+
+    public function googleADSettingSave(SettingRequest $request): RedirectResponse
+    {
+        $setting = $this->settingService->findGoogleAD();
+
+        Gate::authorize('update', $setting);
+
+        $result = $this->settingService->saveGoogleADSetting($request, $setting);
+
+        return to_route('back-office.settings.index')->with('flash_message', $result);
+    }
+
+    public function newsSettingSave(SettingRequest $request): RedirectResponse
+    {
+        $setting = $this->settingService->findNews();
+
+        Gate::authorize('update', $setting);
+
+        $result = $this->settingService->saveNewsSetting($request, $setting);
 
         return to_route('back-office.settings.index')->with('flash_message', $result);
     }
